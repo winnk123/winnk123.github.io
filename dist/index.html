@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./research-notes.css">
   <link rel="stylesheet" href="./robot-papers.css">
   <link rel="stylesheet" href="./agent-learning.css">
-  <link rel="stylesheet" href="./courses.css">
+  <link rel="stylesheet" href="./courses.css?v=20261202-2">
   <script src="./data.js" defer></script>
   <script src="./guide-data.js" defer></script>
   <script src="./robot-paper-data.js" defer></script>
@@ -25,7 +25,7 @@
   <script src="./robot-papers.js" defer></script>
   <script src="./agent-learning.js" defer></script>
   <script src="./handbook.js" defer></script>
-  <script src="./courses.js" defer></script>
+  <script src="./courses.js?v=20261202-2" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -98,7 +98,7 @@
   <div id="course-reading-view" hidden>
     <nav id="course-reader-breadcrumb" class="course-breadcrumb" aria-label="课程面包屑"></nav>
     <div class="course-reader-topline"><a id="course-back-home" class="text-link" href="#courses?course=cs336">← 返回课程主页与公开资料</a><span>完整笔记 · 站内阅读</span></div>
-    <div class="course-layout"><aside id="course-directory" class="course-directory" aria-label="课程目录" hidden><div class="course-directory-heading"><h2>课程目录</h2><div class="course-directory-heading-actions"><span id="course-result-count" role="status" aria-live="polite"></span><button type="button" id="course-directory-collapse" class="course-directory-btn" aria-controls="course-directory" aria-expanded="false">« 收起</button></div></div><label class="search-field course-search"><span aria-hidden="true">⌕</span><input id="course-query" type="search" aria-label="搜索当前课程讲次" placeholder="搜索讲次或主题"></label><nav id="course-list" class="course-list" aria-label="课程讲次"></nav></aside>
+    <div id="course-layout" class="course-layout is-directory-collapsed"><aside id="course-directory" class="course-directory" aria-label="课程目录" hidden><div class="course-directory-heading"><h2>课程目录</h2><div class="course-directory-heading-actions"><span id="course-result-count" role="status" aria-live="polite"></span><button type="button" id="course-directory-collapse" class="course-directory-btn" aria-controls="course-directory" aria-expanded="false">« 收起</button></div></div><label class="search-field course-search"><span aria-hidden="true">⌕</span><input id="course-query" type="search" aria-label="搜索当前课程讲次" placeholder="搜索讲次或主题"></label><nav id="course-list" class="course-list" aria-label="课程讲次"></nav></aside>
       <section class="course-reader" aria-label="课程文章阅读区"><header class="course-reader-header"><div class="eyebrow muted"><span id="course-reader-course"></span> <span aria-hidden="true">/</span> LECTURE <span id="course-lecture-number"></span></div><h1 id="course-lecture-title"></h1><p id="course-lecture-summary"></p><div id="course-lecture-resources" class="course-reader-resources"></div></header><div class="course-article-toolbar"><div id="course-lecture-meta" class="course-lecture-meta"></div><div id="course-article-progress" class="course-article-progress"></div></div><div class="course-article-layout"><aside class="course-toc-rail" aria-label="本讲导航"><button type="button" id="course-directory-expand" class="course-directory-expand" aria-controls="course-directory" aria-expanded="false">» 展开课程目录</button><nav id="course-article-toc" class="course-article-toc" aria-label="本讲目录"></nav></aside><article id="course-article-body" class="course-article-body"></article></div><nav id="course-lecture-pagination" class="course-lecture-pagination" aria-label="课程前后导航"></nav></section>
     </div>
   </div>

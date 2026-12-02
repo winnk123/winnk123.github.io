@@ -25,7 +25,7 @@ const events={};const docEvents={};const storage=new Map([['embodied-atlas-progr
 function dynamicElement(id){if(!elements.has(id)){const markup=[...elements.values()].map(e=>e.innerHTML).join('');if(markup.includes(`id="${id}"`)||id.startsWith('[data-ik-'))elements.set(id,new Element(id));}return elements.get(id)||null;}
 const document={title:'',querySelector(selector){return selector.startsWith('#')?dynamicElement(selector.slice(1)):selector.startsWith('[data-ik-')?dynamicElement(selector):elements.get(selector);},querySelectorAll(selector){return selector==='.page'?['home','library','guides','guide','robot-papers','frontier','about'].map(p=>elements.get('page-'+p)):selector==='[data-nav]'?nav:selector==='[data-news-topic]'?filters:[];},getElementById:dynamicElement,addEventListener(event,fn){(docEvents[event]??=[]).push(fn);},createElement(){return new Element('created');}};
 const ctx=vm.createContext({document,location,history:{replaceState(a,b,hash){location.hash=hash;}},window:{scrollTo(){scrollEvents.push('page-top');},addEventListener(event,fn){events[event]=fn;}},localStorage:{getItem(k){return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}},URL,URLSearchParams,Blob,console,navigator:{clipboard:{writeText:async()=>{}}},requestAnimationFrame:fn=>fn(),setTimeout:()=>1,clearTimeout(){}});
-for(const file of [...html.matchAll(/<script src="\.\/([^"]+)"/g)].map(m=>m[1]))vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),ctx,{filename:file});
+for(const file of [...html.matchAll(/<script src="\.\/([^"#?]+)(?:[?#][^"]*)?"/g)].map(m=>m[1]))vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),ctx,{filename:file});
 const run=code=>vm.runInContext(code,ctx);
 const guides=run('ATLAS_GUIDES');
 assert.equal(guides.length,26);

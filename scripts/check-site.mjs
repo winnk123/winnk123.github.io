@@ -140,6 +140,6 @@ same(dataContext.ATLAS_RESOURCES, resources, 'resource data');
 const html = read('dist/index.html');
 assert.match(html, /<html\b/);
 for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) asset(match[1], 'index.html');
-const scriptFiles = [...html.matchAll(/<script\b[^>]*src=["']\.\/([^"']+)["']/g)].map(m => m[1]);
+const scriptFiles = [...html.matchAll(/<script\b[^>]*src=["']\.\/([^"'?#]+)(?:[?#][^"']*)?["']/g)].map(m => m[1]);
 for (const file of scriptFiles) new vm.Script(read('dist/' + file), {filename: file});
 console.log(`Checked ${guides.length} guides, ${lectureCount} complete native course articles, ${courseTopicCount} source headings, ${equations} guide formulas, ${assetReferences} asset references and ${scriptFiles.length} scripts.`);

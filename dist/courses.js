@@ -14,16 +14,11 @@
   const countMaterials=course=>course.lectures.filter(lecture=>(lecture.resources||[]).some(resource=>resource.kind!=='video')).length;
   let activeCourse=null,selectedId=null,loadedLecture=null,articleRequest=0,indexCategory='all',directoryCollapsed=true;
   const articleCache=new Map();
-  const directoryStorageKey='atlas-course-directory-collapsed';
-  try{
-    const saved=globalThis.localStorage?.getItem(directoryStorageKey);
-    if(saved==='0')directoryCollapsed=false;
-    else if(saved==='1')directoryCollapsed=true;
-  }catch{}
-  function setDirectoryCollapsed(collapsed,persist=false){
+  const legacyDirectoryStorageKey='atlas-course-directory-collapsed';
+  function setDirectoryCollapsed(collapsed){
     directoryCollapsed=collapsed;
-    if(persist){try{globalThis.localStorage?.setItem(directoryStorageKey,collapsed?'1':'0');}catch{}}
-    const directory=byId('course-directory'),expand=byId('course-directory-expand'),collapse=byId('course-directory-collapse');
+    const layout=byId('course-layout'),directory=byId('course-directory'),expand=byId('course-directory-expand'),collapse=byId('course-directory-collapse');
+    layout?.classList?.toggle?.('is-directory-collapsed',collapsed);
     if(directory)directory.hidden=collapsed;
     if(expand){expand.hidden=!collapsed;expand.setAttribute?.('aria-expanded',String(!collapsed));}
     if(collapse){collapse.setAttribute?.('aria-expanded',String(!collapsed));}
@@ -130,6 +125,8 @@
 
   function showView(view){
     for(const name of ['catalog','home','reading','missing'])byId(`course-${name}-view`).hidden=name!==view;
+    byId('page-courses')?.classList?.toggle?.('is-reading-view',view==='reading');
+    if(view!=='reading')setDirectoryCollapsed(true);
   }
   function missing(message){
     ++articleRequest;
@@ -188,9 +185,10 @@
     byId('course-home-query').addEventListener('input',renderSchedule);
     byId('course-stage-filter').addEventListener('change',renderSchedule);
     byId('course-query').addEventListener('input',event=>renderList(event.currentTarget.value));
-    setDirectoryCollapsed(directoryCollapsed);
-    byId('course-directory-expand')?.addEventListener('click',()=>setDirectoryCollapsed(false,true));
-    byId('course-directory-collapse')?.addEventListener('click',()=>setDirectoryCollapsed(true,true));
+    try{globalThis.localStorage?.removeItem?.(legacyDirectoryStorageKey);}catch{}
+    setDirectoryCollapsed(true);
+    byId('course-directory-expand')?.addEventListener('click',()=>setDirectoryCollapsed(false));
+    byId('course-directory-collapse')?.addEventListener('click',()=>setDirectoryCollapsed(true));
     byId('course-article-body').addEventListener('click',event=>{const image=event.target.closest('.course-native-article img');if(image)zoomFigure(image);});
     byId('course-article-body').addEventListener('keydown',event=>{
       if(!['Enter',' '].includes(event.key))return;

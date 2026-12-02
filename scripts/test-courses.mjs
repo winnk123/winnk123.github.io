@@ -16,16 +16,31 @@ other.lectures=other.lectures.slice(0,1);
 other.lectures[0].article.file='./course-articles/another-course/lecture-01.html';
 const html=read('dist/index.html');
 class Element{
-  constructor(){this.value='';this.innerHTML='';this.textContent='';this.hidden=false;this.listeners={};}
+  constructor(){
+    this.value='';this.innerHTML='';this.textContent='';this.hidden=false;this.listeners={};this.attributes={};this.classes=new Set();
+    this.classList={
+      add:(...names)=>names.forEach(name=>this.classes.add(name)),
+      remove:(...names)=>names.forEach(name=>this.classes.delete(name)),
+      toggle:(name,force)=>{const on=force===undefined?!this.classes.has(name):Boolean(force);if(on)this.classes.add(name);else this.classes.delete(name);return on;},
+      contains:name=>this.classes.has(name),
+    };
+  }
   addEventListener(event,fn){this.listeners[event]=fn;}
+  setAttribute(name,value){this.attributes[name]=String(value);}
   querySelectorAll(){return [];}
   contains(){return false;}
   scrollIntoView(){}
 }
 const elements=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(match=>[match[1],new Element()]));
+const storage=new Map([['atlas-course-directory-collapsed','0']]);
 const pending=[];let deferred=false,fetches=0;
 const context=vm.createContext({
   ATLAS_COURSES:[original,other],URLSearchParams,requestAnimationFrame:fn=>fn(),
+  localStorage:{
+    getItem:key=>storage.get(key)??null,
+    setItem:(key,value)=>storage.set(key,String(value)),
+    removeItem:key=>storage.delete(key),
+  },
   document:{getElementById:id=>elements.get(id),title:''},
   fetch:async file=>{
     fetches++;
@@ -59,14 +74,26 @@ element('course-home-query').value='';element('course-stage-filter').value='0';e
 assert.equal((element('course-schedule').innerHTML.match(/class="course-schedule-card"/g)||[]).length,4);
 render('course=cs336&lecture=lecture-01');await tick();
 assert.equal(element('course-reading-view').hidden,false);
+assert.equal(element('page-courses').classList.contains('is-reading-view'),true);
+assert.equal(storage.has('atlas-course-directory-collapsed'),false,'Legacy persisted directory state should be cleared');
 assert.equal(element('course-directory').hidden,true,'Course directory should default to collapsed 2-column reading mode');
+assert.equal(element('course-layout').classList.contains('is-directory-collapsed'),true);
 assert.equal(element('course-directory-expand').hidden,false);
 element('course-directory-expand').listeners.click();
 assert.equal(element('course-directory').hidden,false);
+assert.equal(element('course-layout').classList.contains('is-directory-collapsed'),false);
 assert.equal(element('course-directory-expand').hidden,true);
+assert.equal(storage.has('atlas-course-directory-collapsed'),false,'Expanding directory should stay session-only so fresh loads default to 2-column mode');
 element('course-directory-collapse').listeners.click();
 assert.equal(element('course-directory').hidden,true);
+assert.equal(element('course-layout').classList.contains('is-directory-collapsed'),true);
 assert.equal(element('course-directory-expand').hidden,false);
+element('course-directory-expand').listeners.click();
+assert.equal(element('course-directory').hidden,false);
+render('course=cs336');
+assert.equal(element('page-courses').classList.contains('is-reading-view'),false);
+render('course=cs336&lecture=lecture-01');await tick();
+assert.equal(element('course-directory').hidden,true,'Re-entering reading view from course home should default back to 2-column mode');
 assert.ok(element('course-article-body').innerHTML.includes('course-native-article'));
 assert.ok(element('course-article-toc').innerHTML.includes('course=cs336&amp;lecture=lecture-01&amp;section='));
 const previousFetches=fetches;

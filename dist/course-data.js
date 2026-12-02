@@ -4864,8 +4864,8 @@ globalThis.ATLAS_COURSES = [
     "title": "GSE",
     "displayTitle": "生成式软件工程",
     "subtitle": "Generative Software Engineering",
-    "provider": "南京大学",
-    "term": "2026 秋",
+    "provider": "Nanjing University",
+    "term": "Fall 2026",
     "category": "软件工程",
     "tags": [
       "Agent 工程",

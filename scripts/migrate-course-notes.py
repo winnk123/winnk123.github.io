@@ -31,24 +31,28 @@ from pylatexenc.latexwalker import (
 )
 from pylatexenc.macrospec import EnvironmentSpec, MacroSpec, MacroStandardArgsParser, ParsedVerbatimArgs
 
+try:
+    import yaml
+except ImportError:
+    yaml = None
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = ROOT.parent / "CS336"
 COURSE_DATA = ROOT / "content" / "courses.json"
 OUTPUT_ROOT = ROOT / "dist" / "course-articles" / "cs336"
-COURSE_SPECS = {
-    "cs336": {
-        "default_source": ROOT.parent / "CS336",
-        "default_output": ROOT / "dist" / "course-articles" / "cs336",
+COURSE_ID_RE = re.compile(r"^[a-z0-9-]+$")
+LAYOUT_SPECS = {
+    "legacy-cs336": {
+        "layout": "legacy-cs336",
         "dir_glob": "cs336_lecture_{number:02d}_*",
         "figure_subpath": Path("figures"),
         "aux_subpath": Path("notes.aux"),
         "body_candidates": (Path("notes-content.tex"), Path("notes.tex")),
         "legacy_footnote_route": True,
     },
-    "gse": {
-        "default_source": ROOT.parent / "GSE",
-        "default_output": ROOT / "dist" / "course-articles" / "gse",
+    "lecture-scribe": {
+        "layout": "lecture-scribe",
         "dir_glob": "units/{number:02d}_*",
         "figure_subpath": Path("notes/figures"),
         "aux_subpath": Path("audit/build/notes.aux"),
@@ -56,6 +60,122 @@ COURSE_SPECS = {
         "legacy_footnote_route": False,
     },
 }
+COURSE_SPECS = {
+    "cs336": {
+        **LAYOUT_SPECS["legacy-cs336"],
+        "default_source": ROOT.parent / "CS336",
+        "default_output": ROOT / "dist" / "course-articles" / "cs336",
+    },
+    "gse": {
+        **LAYOUT_SPECS["lecture-scribe"],
+        "default_source": ROOT.parent / "GSE",
+        "default_output": ROOT / "dist" / "course-articles" / "gse",
+    },
+}
+
+
+def _normalize_course_key(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", value.lower())
+
+
+def _read_course_yaml_id(course_yaml: Path) -> str | None:
+    if not course_yaml.is_file():
+        return None
+    text = course_yaml.read_text(encoding="utf-8", errors="ignore")
+    if yaml is not None:
+        try:
+            data = yaml.safe_load(text) or {}
+        except Exception:
+            data = {}
+        if isinstance(data, dict):
+            section = data.get("course") if isinstance(data.get("course"), dict) else data
+            raw = section.get("id")
+            if raw is not None and str(raw).strip():
+                return str(raw).strip().lower().replace("_", "-")
+    head = re.split(r"(?m)^units\s*:", text, maxsplit=1)[0]
+    match = re.search(r"(?m)^\s*id\s*:\s*['\"]?([A-Za-z0-9_-]+)['\"]?\s*$", head)
+    if match:
+        return match.group(1).strip().lower().replace("_", "-")
+    return None
+
+
+def _read_course_yaml_units(source_root: Path) -> dict[int, Path]:
+    course_yaml = source_root / "course.yaml"
+    if not course_yaml.is_file():
+        return {}
+    text = course_yaml.read_text(encoding="utf-8", errors="ignore")
+    mapping: dict[int, Path] = {}
+    if yaml is not None:
+        try:
+            data = yaml.safe_load(text) or {}
+        except Exception:
+            data = {}
+        if isinstance(data, dict):
+            for entry in data.get("units") or []:
+                if not isinstance(entry, dict):
+                    continue
+                raw_id = str(entry.get("id", "")).strip()
+                directory = str(entry.get("directory", "")).strip()
+                if raw_id.isdigit() and directory:
+                    mapping[int(raw_id)] = (source_root / directory).resolve()
+            if mapping:
+                return mapping
+    parts = re.split(r"(?m)^units\s*:\s*$", text, maxsplit=1)
+    if len(parts) < 2:
+        return {}
+    current_id: int | None = None
+    for line in parts[1].splitlines():
+        if line and not line[0].isspace() and not line.startswith("-"):
+            break
+        id_match = re.match(r"^\s*-\s*id\s*:\s*['\"]?(\d+)['\"]?\s*$", line)
+        if id_match:
+            current_id = int(id_match.group(1))
+            continue
+        dir_match = re.match(r"^\s*directory\s*:\s*['\"]?([^'\"#]+?)['\"]?\s*$", line)
+        if dir_match and current_id is not None:
+            mapping[current_id] = (source_root / dir_match.group(1).strip()).resolve()
+    return mapping
+
+
+def discover_source_root(course_id: str, workspace_root: Path = ROOT.parent) -> Path:
+    if course_id in COURSE_SPECS:
+        return COURSE_SPECS[course_id]["default_source"]
+    if workspace_root.is_dir():
+        children = sorted(path for path in workspace_root.iterdir() if path.is_dir() and not path.name.startswith("."))
+        for child in children:
+            yaml_id = _read_course_yaml_id(child / "course.yaml")
+            if yaml_id and (yaml_id == course_id or _normalize_course_key(yaml_id) == _normalize_course_key(course_id)):
+                return child
+        target_key = _normalize_course_key(course_id)
+        for child in children:
+            if _normalize_course_key(child.name) == target_key and ((child / "course.yaml").is_file() or (child / "units").is_dir()):
+                return child
+    return workspace_root / course_id.upper()
+
+
+def is_lecture_scribe_root(source_root: Path) -> bool:
+    return (source_root / "course.yaml").is_file() or (source_root / "units").is_dir()
+
+
+def resolve_course_spec(course_id: str, source_root: Path | None = None, layout: str = "auto") -> dict:
+    if not COURSE_ID_RE.match(course_id):
+        raise ValueError(f"Invalid course id: {course_id!r} (expected lowercase letters, digits, hyphens)")
+    if layout != "auto" and layout not in LAYOUT_SPECS:
+        raise ValueError(f"Unsupported layout: {layout!r}. Valid: auto, {', '.join(sorted(LAYOUT_SPECS))}")
+    resolved_source = source_root.resolve() if source_root is not None else discover_source_root(course_id)
+    if layout != "auto":
+        base = LAYOUT_SPECS[layout]
+    elif source_root is not None and is_lecture_scribe_root(resolved_source):
+        base = LAYOUT_SPECS["lecture-scribe"]
+    elif course_id in COURSE_SPECS:
+        base = COURSE_SPECS[course_id]
+    else:
+        base = LAYOUT_SPECS["lecture-scribe"]
+    return {
+        **base,
+        "default_source": resolved_source,
+        "default_output": ROOT / "dist" / "course-articles" / course_id,
+    }
 MAX_IMAGE_EDGE = 1800
 WEBP_QUALITY = 94
 
@@ -247,9 +367,20 @@ def make_context():
 
 
 class ArticleRenderer:
-    def __init__(self, lecture_number: int, source_dir: Path, output_root: Path, source: str, course_id: str = "cs336"):
+    def __init__(
+        self,
+        lecture_number: int,
+        source_dir: Path,
+        output_root: Path,
+        source: str,
+        course_id: str = "cs336",
+        course_spec: dict | None = None,
+    ):
         self.course_id = course_id
-        self.course_spec = COURSE_SPECS[course_id]
+        if course_spec is None:
+            inferred_root = source_dir.parent.parent if source_dir.parent.name == "units" else source_dir.parent
+            course_spec = resolve_course_spec(course_id, inferred_root)
+        self.course_spec = course_spec
         self.lecture_number = lecture_number
         self.source_dir = source_dir
         self.figure_dir = source_dir / self.course_spec["figure_subpath"]
@@ -373,7 +504,9 @@ class ArticleRenderer:
         name = value.strip().strip('"').strip("'")
         name = re.sub(r"\\(?:detokenize|protect)\s*", "", name)
         name = name.removeprefix("./")
-        if name.startswith("figures/"):
+        if name.startswith("notes/figures/"):
+            name = name[len("notes/figures/"):]
+        elif name.startswith("figures/"):
             name = name[len("figures/"):]
         source_file = (self.figure_dir / name).resolve()
         if not source_file.is_file():
@@ -838,8 +971,19 @@ class VisibleTextParser(HTMLParser):
                 self.parts.append(label)
 
 
-def source_body(lecture_dir: Path, number: int, course_id: str = "cs336") -> str:
-    spec = COURSE_SPECS[course_id]
+def source_body(
+    lecture_dir: Path,
+    number: int,
+    course_id: str = "cs336",
+    course_spec: dict | None = None,
+) -> str:
+    if course_spec is None:
+        if (lecture_dir / "notes").is_dir() or lecture_dir.parent.name == "units":
+            spec = resolve_course_spec(course_id, lecture_dir.parent.parent if lecture_dir.parent.name == "units" else None, layout="lecture-scribe")
+        else:
+            spec = resolve_course_spec(course_id)
+    else:
+        spec = course_spec
     primary, fallback = spec["body_candidates"]
     content = lecture_dir / primary
     if content.is_file():
@@ -851,19 +995,48 @@ def source_body(lecture_dir: Path, number: int, course_id: str = "cs336") -> str
     return notes[match.end():].split(r"\end{document}", 1)[0]
 
 
-def main_source_dir(number: int, source_root: Path, course_id: str = "cs336") -> Path:
-    pattern = COURSE_SPECS[course_id]["dir_glob"].format(number=number)
-    matches = sorted(source_root.glob(pattern))
+def main_source_dir(
+    number: int,
+    source_root: Path,
+    course_id: str = "cs336",
+    layout: str = "auto",
+    course_spec: dict | None = None,
+) -> Path:
+    spec = course_spec or resolve_course_spec(course_id, source_root, layout=layout)
+    if spec.get("layout") == "lecture-scribe":
+        declared = _read_course_yaml_units(source_root).get(number)
+        if declared is not None and declared.is_dir():
+            return declared
+    pattern = spec["dir_glob"].format(number=number)
+    matches = sorted(path for path in source_root.glob(pattern) if path.is_dir())
+    if not matches and spec.get("layout") == "lecture-scribe":
+        fallback_pattern = f"units/{number}_*"
+        if fallback_pattern != pattern:
+            matches = sorted(path for path in source_root.glob(fallback_pattern) if path.is_dir())
     if len(matches) != 1 or not matches[0].is_dir():
         raise FileNotFoundError(f"Expected one lecture directory for {course_id} {number:02d} ({pattern}), found {len(matches)}")
     return matches[0]
 
 
-def build_lecture(lecture: dict, output_root: Path, source_root: Path, course_id: str = "cs336") -> dict:
+def build_lecture(
+    lecture: dict,
+    output_root: Path,
+    source_root: Path,
+    course_id: str = "cs336",
+    layout: str = "auto",
+) -> dict:
     number = lecture["number"]
-    source_dir = main_source_dir(number, source_root, course_id=course_id)
+    spec = resolve_course_spec(course_id, source_root, layout=layout)
+    source_dir = main_source_dir(number, source_root, course_id=course_id, layout=layout, course_spec=spec)
     output_dir = output_root / f"lecture-{number:02d}.html"
-    renderer = ArticleRenderer(number, source_dir, output_root, source_body(source_dir, number, course_id=course_id), course_id=course_id)
+    renderer = ArticleRenderer(
+        number,
+        source_dir,
+        output_root,
+        source_body(source_dir, number, course_id=course_id, course_spec=spec),
+        course_id=course_id,
+        course_spec=spec,
+    )
     nodes = renderer.parse()
     document = renderer.render_document(nodes)
     if not renderer.toc:
@@ -903,14 +1076,22 @@ def build_lecture(lecture: dict, output_root: Path, source_root: Path, course_id
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--course", choices=sorted(COURSE_SPECS), default="cs336")
+    parser.add_argument("--course", default="cs336", help="Course id matching content/courses.json (e.g. cs336, gse, cs329z).")
+    parser.add_argument(
+        "--layout",
+        choices=("auto", "lecture-scribe", "legacy-cs336"),
+        default="auto",
+        help="Source directory layout (default: auto; detects Lecture-Scribe courses via course.yaml or units/).",
+    )
     parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--lecture", type=int, action="append")
     args = parser.parse_args()
 
     course_id = args.course
-    spec = COURSE_SPECS[course_id]
+    if not COURSE_ID_RE.match(course_id):
+        parser.error(f"invalid course id: {course_id!r} (use lowercase letters, digits, and hyphens)")
+    spec = resolve_course_spec(course_id, args.source, layout=args.layout)
     source_root = args.source if args.source is not None else spec["default_source"]
     output_arg = args.output if args.output is not None else spec["default_output"]
 
@@ -925,9 +1106,10 @@ def main():
     if len(courses) != 1:
         parser.error(f"Expected {course_id} course metadata in content/courses.json")
     lectures = courses[0]["lectures"]
-    selected = set(args.lecture or [lecture["number"] for lecture in lectures])
-    if any(number < 1 or number > len(lectures) for number in selected):
-        parser.error("lecture number out of range")
+    valid_numbers = {lecture["number"] for lecture in lectures}
+    selected = set(args.lecture or valid_numbers)
+    if any(number not in valid_numbers for number in selected):
+        parser.error("lecture number not found in content/courses.json")
     if len(selected) != len(args.lecture or selected):
         parser.error("duplicate lecture number")
 
@@ -935,7 +1117,11 @@ def main():
     if output_root.parts[-2:] != ("course-articles", course_id):
         parser.error(f"output must end in course-articles/{course_id} so image URLs share the same site root")
     output_root.mkdir(parents=True, exist_ok=True)
-    records = [build_lecture(lecture, output_root, source_root.resolve(), course_id=course_id) for lecture in lectures if lecture["number"] in selected]
+    records = [
+        build_lecture(lecture, output_root, source_root.resolve(), course_id=course_id, layout=args.layout)
+        for lecture in lectures
+        if lecture["number"] in selected
+    ]
 
     index_path = output_root / "index.json"
     if len(records) == len(lectures):

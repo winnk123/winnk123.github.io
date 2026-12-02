@@ -59,7 +59,7 @@ assert.equal(element('course-home-view').hidden,true);
 assert.ok(element('courses-grid').innerHTML.includes('Another Course'));
 assert.ok(element('courses-grid').innerHTML.includes('course-card-origin'));
 assert.ok(element('courses-grid').innerHTML.includes('Stanford University')&&element('courses-grid').innerHTML.includes('Spring 2026'));
-assert.ok(element('courses-grid').innerHTML.includes('南京大学')&&element('courses-grid').innerHTML.includes('2026 秋')&&element('courses-grid').innerHTML.includes('生成式软件工程'));
+assert.ok(element('courses-grid').innerHTML.includes('Nanjing University')&&element('courses-grid').innerHTML.includes('Fall 2026')&&element('courses-grid').innerHTML.includes('生成式软件工程'));
 assert.equal(fetches,0,'Catalog must not download lecture bodies');
 element('courses-query').value='不存在的课程';element('courses-query').listeners.input();
 assert.ok(element('courses-grid').innerHTML.includes('没有找到'));
@@ -110,7 +110,7 @@ assert.ok(element('course-article-body').innerHTML.includes('Another course arti
 assert.ok(element('course-list').innerHTML.includes('course=another-course'));
 render('course=gse');
 assert.equal(element('course-home-view').hidden,false);
-assert.ok(element('course-home-origin').innerHTML.includes('南京大学')&&element('course-home-origin').innerHTML.includes('2026 秋'));
+assert.ok(element('course-home-origin').innerHTML.includes('Nanjing University')&&element('course-home-origin').innerHTML.includes('Fall 2026'));
 assert.equal((element('course-schedule').innerHTML.match(/class="course-schedule-card"/g)||[]).length,14);
 element('course-home-query').value='DeepSeek Harness';element('course-home-query').listeners.input();
 assert.ok(element('course-schedule').innerHTML.includes('lecture=lecture-09'));
@@ -119,7 +119,7 @@ assert.equal((element('course-schedule').innerHTML.match(/class="course-schedule
 render('course=gse&lecture=lecture-01');await tick();
 assert.equal(element('course-reading-view').hidden,false);
 assert.ok(element('course-article-body').innerHTML.includes('course-native-article'));
-assert.ok(element('course-reader-course').textContent.includes('南京大学')&&element('course-reader-course').textContent.includes('2026 秋'));
+assert.ok(element('course-reader-course').textContent.includes('Nanjing University')&&element('course-reader-course').textContent.includes('Fall 2026'));
 assert.ok(element('course-article-toc').innerHTML.includes('course=gse&amp;lecture=lecture-01&amp;section='));
 assert.ok(element('course-article-body').innerHTML.includes('course=gse&amp;lecture=lecture-01&amp;section=course-footnote-01-1'));
 render('course=missing');assert.equal(element('course-missing-view').hidden,false);

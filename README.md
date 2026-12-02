@@ -57,18 +57,18 @@ Windows 或 macOS 可安装 GitHub Desktop：https://desktop.github.com/ 。登�
 
 首页部分旧前沿条目保存在 `dist/app.js` 的 `news` 定义中；新增内容统一写入 `content/frontier.json`。
 
-## 课程完整笔记迁移（CS336 / GSE）
+## 课程完整笔记迁移（CS336 / GSE / 任意 Lecture-Scribe 课程）
 
 课程页保留源笔记完整正文，而不是重新概括。章节、列表、代码、引用、脚注与表格转为语义 HTML；公式为静态 MathML；知识框、重点框和警示框使用站内样式。仅迁移正文引用的图像，课件图页转为 WebP，不发布讲义 PDF、视频或 TeX 源文件。
 
-更新源笔记后，在网站仓库根目录运行（`CS336/` 与 `GSE/` 默认为同级目录）：
+更新源笔记后，在网站仓库根目录运行（`CS336/`、`GSE/` 或任意同级 `Lecture-Scribe` 课程目录）：
 
 ```sh
 python3 -m pip install -r requirements-migration.txt
-# CS336
+# CS336（第一代目录布局）
 python3 scripts/migrate-course-notes.py --course cs336 --source ../CS336
 python3 scripts/check-course-articles.py --course cs336 --source ../CS336
-# GSE（南京大学《生成式软件工程》）
+# GSE 或任意 Lecture-Scribe 课程（含 course.yaml / units/ 时自动识别四层布局）
 python3 scripts/migrate-course-notes.py --course gse --source ../GSE
 python3 scripts/check-course-articles.py --course gse --source ../GSE
 # 构建与全站检查
@@ -87,12 +87,11 @@ node scripts/build-site.mjs
 
 课程主页的 `resources` 与各讲 `resources` 在 `content/courses.json` 中维护。每条资源包含 `label`、`kind`、`url`，课程级资源可加 `description`。`kind` 支持 `website`、`repository`、`video`、`slides`、`interactive`、`reading`、`assignment`；缺少公开课件的讲次用 `materialsNote` 说明，不填猜测链接。CS336 的公开入口已对照 Stanford 官方课程表与课件仓库核实；第 18 讲暂不提供未公开课件链接。原始资料外链访问，不复制官方 PDF，也不改变完整笔记正文。
 
-新增课程时：
+新增课程时（`Lecture-Scribe` 课程无需修改迁移脚本）：
 
-1. 在 `content/courses.json` 添加唯一的课程 `id`、介绍、`category`、`tags`、`stages`、可选的 `cover` 封面文案、公开资料和逐讲元数据。`stages[].lectures` 按讲次编号覆盖课程目录。
-2. 添加 `content/course-articles/<课程 id>.json`（`courseId`、`lectures`；各讲 `lectureId`、`lead`、`takeaway`）。
-3. 放入 `dist/course-articles/<课程 id>/index.json` 和完整 HTML 正文；图像放入相应课程资产目录。索引需符合现有完整内容格式（目录、搜索文本、校验哈希及覆盖统计）。CS336 的 LaTeX 转换器仅负责 CS336，其他来源需先转换为此格式。
-4. 运行 `node scripts/build-site.mjs`。总览卡片、课程主页、搜索、目录及校验会自动读取新课程，不需要在前端添加课程分支。不同课程可以复用 `lecture-01` 等讲次 id。
+1. 运行 `python3 scripts/scaffold-course-metadata.py --source ../<课程目录> --write`（默认 dry-run，加 `--write` 写入），从 `course.yaml` 与各讲 `units/*/unit.yaml` 自动生成或增量合并 `content/courses.json` 与 `content/course-articles/<课程 id>.json` 骨架，再补全课程简介、`stages` 阶段划分、逐讲摘要以及 `lead` / `takeaway`。
+2. 运行 `python3 scripts/migrate-course-notes.py --course <课程 id> --source ../<课程目录>` 与 `python3 scripts/check-course-articles.py --course <课程 id> --source ../<课程目录>`。脚本会自动识别 `Lecture-Scribe` 四层隔离布局，将正文与配图无损迁移至 `dist/course-articles/<课程 id>/` 与 `dist/assets/courses/<课程 id>/`；非 `Lecture-Scribe` / 非 LaTeX 来源需自行生成符合现有索引格式（目录、搜索文本、校验哈希及覆盖统计）的静态 HTML 与 `index.json`。
+3. 运行 `node scripts/build-site.mjs`。总览卡片、课程主页、搜索、目录及校验会自动读取新课程，不需要在前端添加课程分支。不同课程可以复用 `lecture-01` 等讲次 id。
 
 `node scripts/test-courses.mjs` 覆盖三层路由、旧链接、全文/阶段筛选、异步切换和双课程同步，可随构建自动执行。
 

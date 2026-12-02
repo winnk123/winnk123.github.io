@@ -138,21 +138,28 @@ def source_evidence(module, nodes, source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--course', default='cs336', help='Course id to audit when --source is supplied (default: cs336).')
+    parser.add_argument('--layout', choices=('auto', 'lecture-scribe', 'legacy-cs336'), default='auto', help='Source layout override when --source is supplied (default: auto).')
     parser.add_argument('--source', type=Path, help='Also compare every original text fragment/code block (requires pylatexenc).')
     args = parser.parse_args()
     courses = json.loads((ROOT / 'content/courses.json').read_text())['courses']
     entries = []
+    lecture_numbers = {}
     for course in courses:
         manifest = json.loads((DIST / f'course-articles/{course["id"]}/index.json').read_text())
         assert manifest['courseId'] == course['id'], 'course manifest mismatch'
         assert {x['lectureId'] for x in manifest['lectures']} == {x['id'] for x in course['lectures']}, 'lecture coverage mismatch'
+        for lecture in course['lectures']:
+            lecture_numbers[(course['id'], lecture['id'])] = lecture['number']
         entries.extend((course['id'], entry) for entry in manifest['lectures'])
     module = None
+    source_spec = None
     if args.source:
         spec = importlib.util.spec_from_file_location('course_migration', ROOT / 'scripts/migrate-course-notes.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        source_spec = module.resolve_course_spec(args.course, args.source.resolve(), layout=args.layout)
     totals = Counter()
+    audited_source_articles = 0
     for course_id, entry in entries:
         identity = entry['lectureId']
         file = (DIST / entry['file'].removeprefix('./')).resolve()
@@ -190,9 +197,9 @@ def main():
             assert math.tag == '{http://www.w3.org/1998/Math/MathML}math', f'{identity}: invalid math namespace'
             assert not any('\\' in (element.text or '') for element in math.iter()), f'{identity}: unsupported math token'
         if module and course_id == args.course:
-            number = int(identity[-2:])
-            directory = module.main_source_dir(number, args.source.resolve(), course_id=course_id)
-            original = module.source_body(directory, number, course_id=course_id)
+            number = lecture_numbers[(course_id, identity)]
+            directory = module.main_source_dir(number, args.source.resolve(), course_id=course_id, layout=args.layout, course_spec=source_spec)
+            original = module.source_body(directory, number, course_id=course_id, course_spec=source_spec)
             assert hashlib.sha256(original.encode()).hexdigest() == entry['sourceBodySha256'], f'{identity}: stale source migration'
             nodes, _, _ = module.LatexWalker(original, latex_context=module.make_context()).get_latex_nodes()
             fragments, codes, expected = source_evidence(module, nodes, original)
@@ -207,6 +214,7 @@ def main():
             assert len(entry['toc']) == expected['headings'], f'{identity}: lost headings'
             assert len(parsed.images) == expected['images'], f'{identity}: lost images'
             totals['sourceTextFragments'] += len(fragments)
+            audited_source_articles += 1
         totals['articles'] += 1
         totals['headings'] += len(entry['toc'])
         totals['images'] += len(parsed.images)
@@ -214,6 +222,8 @@ def main():
         totals['codeBlocks'] += len(parsed.codes)
         totals['callouts'] += parsed.counts['course-source-callout']
         totals['footnotes'] += parsed.counts['course-footnote-ref']
+    if args.source:
+        assert audited_source_articles > 0, f'course {args.course!r} not found in content/courses.json'
     print('Course migration audit passed: ' + ', '.join(f'{value} {key}' for key, value in totals.items()))
 
 if __name__ == '__main__':

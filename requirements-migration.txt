@@ -1,2 +1,3 @@
 -r requirements-authoring.txt
 pylatexenc==2.10
+PyYAML>=6.0

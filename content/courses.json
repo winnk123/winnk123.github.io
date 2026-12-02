@@ -133,7 +133,7 @@
           "number": 7,
           "title": "Parallelism I",
           "summary": "从单 GPU 扩展到多 GPU，学习集合通信、硬件互连、数据并行与张量并行。",
-          "instructor": "Tatsunori (Tatsu) Hashimoto",
+          "instructor": "Percy Liang",
           "date": "2026-04-28",
           "resources": [
             {

@@ -89,7 +89,7 @@ def source_evidence(module, nodes, source):
             elif isinstance(node, module.LatexMacroNode):
                 name = node.macroname
                 args = [x for x in getattr(getattr(node, 'nodeargd', None), 'argnlist', []) if x is not None]
-                if name in module.IGNORED_MACROS:
+                if name in module.IGNORED_MACROS or name in {'ref'} or name in module.ACCENT_MAPS:
                     continue
                 if name == 'lecturefig':
                     counts['images'] += 1
@@ -99,6 +99,8 @@ def source_evidence(module, nodes, source):
                     continue
                 elif name == 'href':
                     args = args[-1:]
+                elif name == 'texorpdfstring':
+                    args = args[:1]
                 elif name == 'footnote':
                     counts['footnotes'] += 1
                     args = args[-1:]
@@ -115,12 +117,18 @@ def source_evidence(module, nodes, source):
                     start = re.match(r'\\begin\{lstlisting\}(?:\[([^\]]*)\])?', raw, re.S)
                     code.append(raw[start.end():raw.rfind(r'\end{lstlisting}')].strip('\r\n'))
                     continue
+                if name == 'tikzpicture':
+                    counts['images'] += 1
+                    continue
+                if name in module.MATH_ENVIRONMENTS or name in {'cases', 'bmatrix', 'pmatrix', 'aligned', 'array'}:
+                    counts['math'] += 1
+                    continue
                 if name in {'importantbox', 'knowledgebox', 'warningbox', 'tcolorbox'}:
                     counts['callouts'] += 1
                     for arg in getattr(node.nodeargd, 'argnlist', []):
                         if arg is not None and isinstance(arg, module.LatexGroupNode):
                             walk(arg.nodelist)
-                if name in {'tabularx', 'tabular'}:
+                if name in {'tabularx', 'tabular', 'tabular*'}:
                     counts['tables'] += 1
                 walk(node.nodelist or [])
     walk(nodes)

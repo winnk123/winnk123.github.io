@@ -48,14 +48,60 @@ IGNORED_MACROS = {
     "color", "pagebreak", "newpage", "clearpage", "phantom", "hphantom", "vphantom",
     "toprule", "midrule", "bottomrule", "hline", "cline", "addlinespace", "tabularnewline",
     "selectlanguage", "foreignlanguage", "allowbreak", "linebreak", "sloppypar", "hypersetup",
-    "textwidth", "textheight",
+    "textwidth", "textheight", "linewidth", "medskip", "bigskip", "smallskip",
+    "setlength", "renewcommand", "lstset", "tabcolsep", "arraystretch",
 }
 SYMBOL_MACROS = {
     "%": "%", "_": "_", "#": "#", "$": "$", "&": "&", "{": "{", "}": "}",
     "~": "\u00a0", "S": "§", "LaTeX": "LaTeX", "TeX": "TeX", "ldots": "…",
     "dots": "…", "textemdash": "—", "textendash": "–", "textellipsis": "…",
     "textasciitilde": "~", "textasciicircum": "^", "textbackslash": "\\",
+    "o": "ø", "O": "Ø", "textvisiblespace": "␣",
+    ",": "\u2009", " ": " ", "quad": "\u2001", "qquad": "\u2001\u2001",
 }
+ACCENT_MAPS = {
+    "'": {"a": "á", "e": "é", "i": "í", "o": "ó", "u": "ú", "y": "ý", "c": "ć", "n": "ń",
+          "A": "Á", "E": "É", "I": "Í", "O": "Ó", "U": "Ú", "Y": "Ý"},
+    '"': {"a": "ä", "e": "ë", "i": "ï", "o": "ö", "u": "ü", "y": "ÿ",
+          "A": "Ä", "E": "Ë", "I": "Ï", "O": "Ö", "U": "Ü"},
+    "`": {"a": "à", "e": "è", "i": "ì", "o": "ò", "u": "ù",
+          "A": "À", "E": "È", "I": "Ì", "O": "Ò", "U": "Ù"},
+    "^": {"a": "â", "e": "ê", "i": "î", "o": "ô", "u": "û",
+          "A": "Â", "E": "Ê", "I": "Î", "O": "Ô", "U": "Û"},
+    "~": {"a": "ã", "n": "ñ", "o": "õ", "A": "Ã", "N": "Ñ", "O": "Õ"},
+}
+
+
+def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
+    expression = re.sub(r"\\label\s*\{[^{}]*\}", "", expression)
+
+    def _array_cols(body: str) -> str:
+        rows = body.split(r"\\")
+        max_amps = max((row.count("&") for row in rows), default=1)
+        return "".join("r" if idx % 2 == 0 else "l" for idx in range(max_amps + 1))
+
+    if env_name in {"align", "align*", "aligned"}:
+        cols = _array_cols(expression)
+        expression = r"\begin{array}{" + cols + "}\n" + expression.strip() + "\n" + r"\end{array}"
+    elif env_name in {"gather", "gather*", "multline", "multline*"}:
+        expression = r"\begin{array}{c}\n" + expression.strip() + "\n" + r"\end{array}"
+
+    def _repl_aligned(match):
+        inner = match.group(1)
+        return r"\begin{array}{" + _array_cols(inner) + "}" + inner + r"\end{array}"
+
+    expression = re.sub(r"\\begin\{aligned\}(.*?)\\end\{aligned\}", _repl_aligned, expression, flags=re.S)
+    expression = re.sub(r"\\begin\{gathered\}(.*?)\\end\{gathered\}", r"\\begin{array}{c}\1\\end{array}", expression, flags=re.S)
+    expression = re.sub(r"\\arg\s*\\max\b", r"\\operatorname{arg\\,max}", expression)
+    expression = re.sub(r"\\arg\s*\\min\b", r"\\operatorname{arg\\,min}", expression)
+    expression = re.sub(r"\\arg\b", r"\\operatorname{arg}", expression)
+    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(langle|rangle|\||Vert)", r"\\\1", expression)
+    expression = re.sub(
+        r"(\\(?:text|texttt|textbf|textit|mathrm|operatorname)\{)([^{}]*)\}",
+        lambda m: m.group(1) + m.group(2).replace(r"\_", "_") + "}",
+        expression,
+    )
+    return expression
 
 
 def html_text(value: str) -> str:
@@ -96,12 +142,33 @@ def make_context():
             MacroSpec("nolinkurl", MacroStandardArgsParser(argspec="{")),
             MacroSpec("caption", MacroStandardArgsParser(argspec="{")),
             MacroSpec("item", MacroStandardArgsParser(argspec="[")),
+            MacroSpec("ref", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("texorpdfstring", MacroStandardArgsParser(argspec="{{")),
+            MacroSpec("setlength", MacroStandardArgsParser(argspec="{{")),
+            MacroSpec("renewcommand", MacroStandardArgsParser(argspec="*{{")),
+            MacroSpec("lstset", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("textsuperscript", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("'", MacroStandardArgsParser(argspec="{")),
+            MacroSpec('"', MacroStandardArgsParser(argspec="{")),
+            MacroSpec("o", MacroStandardArgsParser(argspec="")),
+            MacroSpec("textvisiblespace", MacroStandardArgsParser(argspec="")),
+            MacroSpec("medskip", MacroStandardArgsParser(argspec="")),
+            MacroSpec("bigskip", MacroStandardArgsParser(argspec="")),
+            MacroSpec("smallskip", MacroStandardArgsParser(argspec="")),
+            MacroSpec("quad", MacroStandardArgsParser(argspec="")),
+            MacroSpec("qquad", MacroStandardArgsParser(argspec="")),
+            MacroSpec(",", MacroStandardArgsParser(argspec="")),
+            MacroSpec(" ", MacroStandardArgsParser(argspec="")),
         ],
         environments=[
             EnvironmentSpec("importantbox", MacroStandardArgsParser(argspec="{")),
             EnvironmentSpec("knowledgebox", MacroStandardArgsParser(argspec="{")),
             EnvironmentSpec("warningbox", MacroStandardArgsParser(argspec="{")),
             EnvironmentSpec("tabularx", MacroStandardArgsParser(argspec="{{")),
+            EnvironmentSpec("tabular*", MacroStandardArgsParser(argspec="{{")),
+            EnvironmentSpec("table", MacroStandardArgsParser(argspec="[")),
+            EnvironmentSpec("minipage", MacroStandardArgsParser(argspec="[{")),
+            EnvironmentSpec("tikzpicture", MacroStandardArgsParser(argspec="[")),
             EnvironmentSpec("subfigure", MacroStandardArgsParser(argspec="[{")),
             EnvironmentSpec("tcolorbox", MacroStandardArgsParser(argspec="[")),
         ],
@@ -128,6 +195,14 @@ class ArticleRenderer:
         self.unknown_macros: Counter[str] = Counter()
         self.stats = Counter({name: 0 for name in ("headings", "paragraphs", "equations", "figures", "inlineImages", "pdfFiguresConverted", "codeBlocks", "callouts", "tables", "lists", "subfigures")})
         self.heading_counts: Counter[str] = Counter()
+        self.aux_labels = self._load_aux_labels()
+
+    def _load_aux_labels(self) -> dict[str, str]:
+        aux_path = self.source_dir / "notes.aux"
+        if not aux_path.is_file():
+            return {}
+        aux_text = aux_path.read_text(encoding="utf-8", errors="ignore")
+        return dict(re.findall(r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}", aux_text))
 
     def parse(self):
         nodes, _, _ = LatexWalker(self.source, latex_context=self.context).get_latex_nodes()
@@ -163,13 +238,9 @@ class ArticleRenderer:
         index = len(self.toc) + 1
         return f"lecture-{self.lecture_number:02d}-heading-{index:03d}-{slug(title)}"
 
-    def math_markup(self, node) -> str:
-        raw = self.source[node.pos:node.pos + node.len]
-        opening, closing = node.delimiters
-        expression = raw[len(opening):-len(closing)] if opening and closing else raw
-        expression = re.sub(r"\\label\s*\{[^{}]*\}", "", expression)
-        display = node.displaytype == "display"
-        converted = convert(expression, display="block" if display else "inline")
+    def render_mathml(self, expression: str, display: bool, env_name: str | None = None) -> str:
+        normalized = normalize_math_latex(expression, env_name=env_name)
+        converted = convert(normalized, display="block" if display else "inline")
         root = ET.fromstring(converted)
         root.set("aria-label", re.sub(r"\s+", " ", expression).strip()[:500])
         ET.register_namespace("", "http://www.w3.org/1998/Math/MathML")
@@ -178,6 +249,54 @@ class ArticleRenderer:
         if display:
             return f'<figure class="course-math-display" tabindex="0">{rendered}</figure>'
         return f'<span class="course-math-inline">{rendered}</span>'
+
+    def math_markup(self, node) -> str:
+        raw = self.source[node.pos:node.pos + node.len]
+        opening, closing = node.delimiters
+        expression = raw[len(opening):-len(closing)] if opening and closing else raw
+        return self.render_mathml(expression, display=node.displaytype == "display")
+
+    def render_tikzpicture(self, node) -> str:
+        raw = self.source[node.pos:node.pos + node.len]
+        digest = hashlib.sha1(raw.encode("utf-8")).hexdigest()[:8]
+        output_name = f"tikz-{digest}.webp"
+        destination = self.asset_dir / output_name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        relative = f"./assets/courses/cs336/lecture-{self.lecture_number:02d}/figures/{output_name}"
+        if relative not in self.image_sizes:
+            with tempfile.TemporaryDirectory(prefix="atlas-course-tikz-") as temp_dir:
+                temp_dir = Path(temp_dir)
+                tex_doc = (
+                    "\\documentclass[border=6pt]{standalone}\n"
+                    "\\usepackage[fontset=fandol]{ctex}\n"
+                    "\\usepackage{amsmath,amssymb}\n"
+                    "\\usepackage{tikz}\n"
+                    "\\usetikzlibrary{arrows.meta,positioning,calc,shapes,decorations.pathreplacing}\n"
+                    "\\begin{document}\n"
+                    f"{raw}\n"
+                    "\\end{document}\n"
+                )
+                tex_path = temp_dir / "diagram.tex"
+                tex_path.write_text(tex_doc, encoding="utf-8")
+                subprocess.run(
+                    ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "diagram.tex"],
+                    cwd=temp_dir, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                )
+                prefix = temp_dir / "diagram"
+                subprocess.run(
+                    ["pdftoppm", "-f", "1", "-l", "1", "-singlefile", "-png", "-r", "240", str(temp_dir / "diagram.pdf"), str(prefix)],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                )
+                subprocess.run(
+                    ["convert", str(prefix.with_suffix(".png")), "-auto-orient", "-strip", "-resize", f"{MAX_IMAGE_EDGE}x{MAX_IMAGE_EDGE}>", "-quality", str(WEBP_QUALITY), str(destination)],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                )
+            size = subprocess.check_output(["identify", "-format", "%w %h", str(destination)], text=True).split()
+            self.image_sizes[relative] = (int(size[0]), int(size[1]))
+            self.stats["figures"] += 1
+        width, height = self.image_sizes[relative]
+        self.stats["inlineImages"] += 1
+        return f'<img class="course-source-image" src="{escape(relative, quote=True)}" alt="课程示意图" width="{width}" height="{height}" loading="lazy">'
 
     def convert_figure(self, value: str) -> str:
         name = value.strip().strip('"').strip("'")
@@ -340,24 +459,25 @@ class ArticleRenderer:
             elif isinstance(child, LatexMacroNode) and child.macroname in {"\\", "tabularnewline"}:
                 rows[-1].append(cell)
                 cell = []
-                if any(self.render_inline(parts).strip() for parts in rows[-1]):
-                    rows.append([])
-                else:
-                    rows[-1] = []
+                rows.append([])
             elif isinstance(child, LatexMacroNode) and child.macroname in {"toprule", "midrule", "bottomrule", "hline", "addlinespace"}:
                 continue
             else:
                 cell.append(child)
         if cell:
             rows[-1].append(cell)
-        rows = [row for row in rows if row and any(row)]
-        if not rows:
-            return ""
         rendered_rows = []
-        for row_index, row in enumerate(rows):
-            tag = "th" if row_index == 0 else "td"
-            cells = "".join(f"<{tag}>{self.render_inline(parts)}</{tag}>" for parts in row)
+        for row in rows:
+            if not row:
+                continue
+            rendered_cells = [self.render_inline(parts) for parts in row]
+            if not any(cell_html.strip() for cell_html in rendered_cells):
+                continue
+            tag = "th" if not rendered_rows else "td"
+            cells = "".join(f"<{tag}>{cell_html}</{tag}>" for cell_html in rendered_cells)
             rendered_rows.append(f"<tr>{cells}</tr>")
+        if not rendered_rows:
+            return ""
         self.stats["tables"] += 1
         return f'<div class="course-table-wrap"><table class="course-source-table"><tbody>{"".join(rendered_rows)}</tbody></table></div>'
 
@@ -376,8 +496,16 @@ class ArticleRenderer:
             style = {"importantbox": "important", "knowledgebox": "knowledge", "warningbox": "warning", "tcolorbox": "note"}[env]
             self.stats["callouts"] += 1
             return f'<aside class="course-source-callout {style}"><h4>{title or "重点说明"}</h4>{body}</aside>'
-        if env in {"tabular", "tabularx"}:
+        if env in {"tabular", "tabularx", "tabular*"}:
             return self.render_table(node)
+        if env == "table":
+            body = self.render_flow(node.nodelist or [])
+            return f'<figure class="course-table-figure">{body}</figure>'
+        if env == "minipage":
+            body = self.render_flow(node.nodelist or [])
+            return f'<div class="course-minipage">{body}</div>'
+        if env == "tikzpicture":
+            return self.render_tikzpicture(node)
         if env == "lstlisting":
             return self.render_listing(node)
         if env == "subfigure":
@@ -419,10 +547,7 @@ class ArticleRenderer:
         begin = re.match(r"\\begin\{[^}]+\}", raw)
         end = raw.rfind(r"\end{")
         expression = raw[begin.end():end] if begin and end >= 0 else raw
-        expression = re.sub(r"\\label\s*\{[^{}]*\}", "", expression)
-        rendered = ET.tostring(ET.fromstring(convert(expression, display="block")), encoding="unicode")
-        self.stats["equations"] += 1
-        return f'<figure class="course-math-display" tabindex="0">{rendered}</figure>'
+        return self.render_mathml(expression, display=True, env_name=node.environmentname)
 
     def render_macro(self, node):
         name = node.macroname
@@ -472,7 +597,16 @@ class ArticleRenderer:
             if name == "url" and re.match(r"^https?://", url, re.I):
                 return f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{shown}</a>', False
             return f'<code>{shown}</code>', False
-        wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "mbox": "span", "text": "span", "ensuremath": "span"}
+        if name == "ref" and args:
+            label = group_text(args[-1]).strip()
+            resolved = self.aux_labels.get(label, "")
+            return html_text(resolved), False
+        if name == "texorpdfstring" and args:
+            return arg_markup(0), False
+        if name in ACCENT_MAPS and args:
+            char = group_text(args[-1]).strip()
+            return html_text(ACCENT_MAPS[name].get(char, char)), False
+        wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "mbox": "span", "text": "span", "ensuremath": "span", "textsuperscript": "sup"}
         if name in wrappers and args:
             tag = wrappers[name]
             klass = ' class="course-small-caps"' if name == "textsc" else ""
@@ -641,7 +775,7 @@ def build_lecture(lecture: dict, output_root: Path, source_root: Path) -> dict:
         **renderer.stats,
         "unknownMacros": dict(renderer.unknown_macros),
         "sourceHeadings": len(re.findall(r"\\(?:section|subsection|subsubsection|paragraph)\*?\{", renderer.source)),
-        "sourceFigureRefs": len(re.findall(r"\\(?:lecturefig|includegraphics)(?:\[[^]]*\])?\{", renderer.source)),
+        "sourceFigureRefs": len(re.findall(r"\\(?:lecturefig|includegraphics)(?:\[[^]]*\])?\{|\\begin\{tikzpicture\}", renderer.source)),
         "sourceCodeBlocks": len(re.findall(r"\\begin\{lstlisting\}", renderer.source)),
     }
     print(

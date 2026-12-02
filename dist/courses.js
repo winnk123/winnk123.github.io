@@ -33,7 +33,7 @@
     const needle=byId('courses-query').value.trim().toLocaleLowerCase();
     const items=courses.filter(course=>(indexCategory==='all'||course.category===indexCategory)&&(!needle||`${course.title} ${course.displayTitle||''} ${course.subtitle} ${course.summary} ${course.provider} ${course.term} ${course.category} ${(course.tags||[]).join(' ')}`.toLocaleLowerCase().includes(needle)));
     byId('courses-result-count').textContent=`${items.length} 门课程 · ${items.reduce((sum,course)=>sum+course.lectures.length,0)} 篇完整笔记`;
-    byId('courses-grid').innerHTML=items.length?items.map(course=>`<article class="course-catalog-card"><div class="course-card-meta"><span>${escapeHtml(course.provider)} · ${escapeHtml(course.term)}</span><span>${escapeHtml(course.category)}</span></div><div class="course-card-code">${escapeHtml(course.title)}</div><h2>${link(route(course),escapeHtml(course.displayTitle||course.subtitle))}</h2><p class="course-card-subtitle">${escapeHtml(course.subtitle)}</p><p>${escapeHtml(course.summary)}</p><div class="concept-tags">${(course.tags||[]).map(tag=>`<span>${escapeHtml(tag)}</span>`).join('')}</div><div class="course-card-path">${(course.stages||[]).map(stage=>escapeHtml(stage.title)).join('<span aria-hidden="true"> → </span>')}</div><div class="course-card-footer"><span>${course.lectures.length} 讲笔记 · ${countMaterials(course)} 讲官方资料</span>${link(route(course),'进入课程主页 <span aria-hidden="true">→</span>','course-card-open')}</div></article>`).join(''):'<p class="course-empty">没有找到匹配的课程。试试其他关键词或课程方向。</p>';
+    byId('courses-grid').innerHTML=items.length?items.map(course=>`<article class="course-catalog-card"><div class="course-card-meta"><span class="course-card-origin"><strong>${escapeHtml(course.provider)}</strong><span class="course-origin-sep" aria-hidden="true">·</span><span class="course-origin-term">${escapeHtml(course.term)}</span></span><span class="course-card-category">${escapeHtml(course.category)}</span></div><div class="course-card-code">${escapeHtml(course.title)}</div><h2>${link(route(course),escapeHtml(course.displayTitle||course.subtitle))}</h2><p class="course-card-subtitle">${escapeHtml(course.subtitle)}</p><p>${escapeHtml(course.summary)}</p><div class="concept-tags">${(course.tags||[]).map(tag=>`<span>${escapeHtml(tag)}</span>`).join('')}</div><div class="course-card-path">${(course.stages||[]).map(stage=>escapeHtml(stage.title)).join('<span aria-hidden="true"> → </span>')}</div><div class="course-card-footer"><span>${course.lectures.length} 讲笔记 · ${countMaterials(course)} 讲官方资料</span>${link(route(course),'进入课程主页 <span aria-hidden="true">→</span>','course-card-open')}</div></article>`).join(''):'<p class="course-empty">没有找到匹配的课程。试试其他关键词或课程方向。</p>';
   }
 
   function renderList(query=''){
@@ -55,10 +55,12 @@
   }
 
   function renderHome(course,params){
-    document.title=`${course.title} · 课程主页 · Learning Atlas`;
+    document.title=`${course.title} (${course.provider} · ${course.term}) · 课程主页 · Learning Atlas`;
     byId('course-home-code').textContent=course.title;
     byId('course-home-meta').textContent=`${course.provider} · ${course.term}`;
     byId('course-home-title').textContent=`${course.title} · ${course.displayTitle||course.subtitle}`;
+    const origin=byId('course-home-origin');
+    if(origin)origin.innerHTML=`<span class="course-origin-pill provider">${escapeHtml(course.provider)}</span><span class="course-origin-pill term">${escapeHtml(course.term)}</span><span class="course-origin-pill category">${escapeHtml(course.category)}</span>`;
     byId('course-home-cover-label').textContent=course.cover?.label||course.category;
     byId('course-home-cover-title').innerHTML=(course.cover?.lines||[course.title]).map(escapeHtml).join('<br>');
     byId('course-home-cover-caption').textContent=course.cover?.caption||course.provider;
@@ -154,9 +156,9 @@
     if(!lecture){missing('没有找到这篇讲次笔记。请返回课程主页查看目录。');return;}
     showView('reading');selectedId=lecture.id;setDirectoryCollapsed(directoryCollapsed);
     document.title=`${lecture.title} · ${course.title} · Learning Atlas`;
-    byId('course-reader-breadcrumb').innerHTML=link('#courses','基础课程')+'<span aria-hidden="true">/</span>'+link(route(course),escapeHtml(course.title))+'<span aria-hidden="true">/</span>'+`<span>第 ${lecture.number} 讲</span>`;
+    byId('course-reader-breadcrumb').innerHTML=link('#courses','基础课程')+'<span aria-hidden="true">/</span>'+link(route(course),escapeHtml(course.title))+'<span aria-hidden="true">/</span>'+`<span>第 ${lecture.number} 讲</span>`+`<span class="course-breadcrumb-note">${escapeHtml(course.provider)} · ${escapeHtml(course.term)}</span>`;
     byId('course-back-home').href=route(course);
-    byId('course-reader-course').textContent=course.title;
+    byId('course-reader-course').textContent=`${course.title} · ${course.provider} · ${course.term}`;
     byId('course-lecture-number').textContent=String(lecture.number).padStart(2,'0');
     byId('course-lecture-title').textContent=lecture.title;
     byId('course-lecture-summary').textContent=lecture.summary;

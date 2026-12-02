@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Migrate the sibling CS336 notes into native, semantic Learning Atlas articles."""
+"""Migrate sibling LaTeX course notes (CS336, GSE, ...) into native, semantic Learning Atlas articles."""
 
 from __future__ import annotations
 
 import argparse
 from collections import Counter
 import hashlib
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -29,13 +29,33 @@ from pylatexenc.latexwalker import (
     LatexWalker,
     get_default_latex_context_db,
 )
-from pylatexenc.macrospec import EnvironmentSpec, MacroSpec, MacroStandardArgsParser
+from pylatexenc.macrospec import EnvironmentSpec, MacroSpec, MacroStandardArgsParser, ParsedVerbatimArgs
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = ROOT.parent / "CS336"
 COURSE_DATA = ROOT / "content" / "courses.json"
 OUTPUT_ROOT = ROOT / "dist" / "course-articles" / "cs336"
+COURSE_SPECS = {
+    "cs336": {
+        "default_source": ROOT.parent / "CS336",
+        "default_output": ROOT / "dist" / "course-articles" / "cs336",
+        "dir_glob": "cs336_lecture_{number:02d}_*",
+        "figure_subpath": Path("figures"),
+        "aux_subpath": Path("notes.aux"),
+        "body_candidates": (Path("notes-content.tex"), Path("notes.tex")),
+        "legacy_footnote_route": True,
+    },
+    "gse": {
+        "default_source": ROOT.parent / "GSE",
+        "default_output": ROOT / "dist" / "course-articles" / "gse",
+        "dir_glob": "units/{number:02d}_*",
+        "figure_subpath": Path("notes/figures"),
+        "aux_subpath": Path("audit/build/notes.aux"),
+        "body_candidates": (Path("notes/content.tex"), Path("notes/notes.tex")),
+        "legacy_footnote_route": False,
+    },
+}
 MAX_IMAGE_EDGE = 1800
 WEBP_QUALITY = 94
 
@@ -43,7 +63,7 @@ HEADING_COMMANDS = {"section": 3, "subsection": 4, "subsubsection": 5, "paragrap
 MATH_ENVIRONMENTS = {"equation", "equation*", "align", "align*", "gather", "gather*", "multline", "multline*", "displaymath"}
 IGNORED_MACROS = {
     "label", "index", "vspace", "hspace", "vfill", "hfill", "noindent", "centering",
-    "raggedright", "small", "footnotesize", "scriptsize", "tiny", "normalsize", "large",
+    "raggedright", "arraybackslash", "small", "footnotesize", "scriptsize", "tiny", "normalsize", "large",
     "Large", "LARGE", "huge", "Huge", "bfseries", "itshape", "rmfamily", "ttfamily",
     "color", "pagebreak", "newpage", "clearpage", "phantom", "hphantom", "vphantom",
     "toprule", "midrule", "bottomrule", "hline", "cline", "addlinespace", "tabularnewline",
@@ -95,7 +115,7 @@ def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
     expression = re.sub(r"\\arg\s*\\max\b", r"\\operatorname{arg\\,max}", expression)
     expression = re.sub(r"\\arg\s*\\min\b", r"\\operatorname{arg\\,min}", expression)
     expression = re.sub(r"\\arg\b", r"\\operatorname{arg}", expression)
-    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(langle|rangle|\||Vert)", r"\\\1", expression)
+    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(langle|rangle|\||Vert|\{|\})", r"\\\1", expression)
     expression = re.sub(
         r"(\\(?:text|texttt|textbf|textit|mathrm|operatorname)\{)([^{}]*)\}",
         lambda m: m.group(1) + m.group(2).replace(r"\_", "_") + "}",
@@ -124,10 +144,51 @@ def group_text(node) -> str:
     return "".join(group_text(child) for child in getattr(node, "nodelist", []) or [])
 
 
+def extract_braced_option(options: str, key: str) -> str | None:
+    match = re.search(rf"\b{re.escape(key)}\s*=\s*\{{", options)
+    if not match:
+        return None
+    depth = 1
+    index = match.end()
+    while index < len(options) and depth > 0:
+        if options[index] == "\\" and index + 1 < len(options):
+            index += 2
+            continue
+        if options[index] == "{":
+            depth += 1
+        elif options[index] == "}":
+            depth -= 1
+        index += 1
+    return options[match.end():index - 1] if depth == 0 else None
+
+
 def slug(value: str) -> str:
     value = unicodedata.normalize("NFKC", value).lower()
     value = re.sub(r"[^\w\u3400-\u9fff]+", "-", value, flags=re.UNICODE).strip("-")
     return value[:70] or "section"
+
+
+class LstlistingArgsParser(MacroStandardArgsParser):
+    """Treat lstlisting bodies as verbatim so braces/comments in code never swallow following LaTeX."""
+
+    def __init__(self):
+        super().__init__(argspec="")
+
+    def parse_args(self, w, pos, parsing_state=None):
+        end_pos = w.s.find(r"\end{lstlisting}", pos)
+        if end_pos == -1:
+            raise ValueError(f"Cannot find matching \\end{{lstlisting}} from pos {pos}")
+        length = end_pos - pos
+        argd = ParsedVerbatimArgs(
+            verbatim_chars_node=w.make_node(
+                LatexCharsNode,
+                parsing_state=parsing_state,
+                chars=w.s[pos:end_pos],
+                pos=pos,
+                len=length,
+            )
+        )
+        return (argd, pos, length)
 
 
 def make_context():
@@ -147,6 +208,9 @@ def make_context():
             MacroSpec("caption", MacroStandardArgsParser(argspec="{")),
             MacroSpec("item", MacroStandardArgsParser(argspec="[")),
             MacroSpec("ref", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("eqref", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("string", MacroStandardArgsParser(argspec="")),
+            MacroSpec("textrm", MacroStandardArgsParser(argspec="{")),
             MacroSpec("texorpdfstring", MacroStandardArgsParser(argspec="{{")),
             MacroSpec("setlength", MacroStandardArgsParser(argspec="{{")),
             MacroSpec("renewcommand", MacroStandardArgsParser(argspec="*{{")),
@@ -175,6 +239,7 @@ def make_context():
             EnvironmentSpec("tikzpicture", MacroStandardArgsParser(argspec="[")),
             EnvironmentSpec("subfigure", MacroStandardArgsParser(argspec="[{")),
             EnvironmentSpec("tcolorbox", MacroStandardArgsParser(argspec="[")),
+            EnvironmentSpec("lstlisting", args_parser=LstlistingArgsParser()),
         ],
         prepend=True,
     )
@@ -182,14 +247,17 @@ def make_context():
 
 
 class ArticleRenderer:
-    def __init__(self, lecture_number: int, source_dir: Path, output_root: Path, source: str):
+    def __init__(self, lecture_number: int, source_dir: Path, output_root: Path, source: str, course_id: str = "cs336"):
+        self.course_id = course_id
+        self.course_spec = COURSE_SPECS[course_id]
         self.lecture_number = lecture_number
         self.source_dir = source_dir
-        self.figure_dir = source_dir / "figures"
+        self.figure_dir = source_dir / self.course_spec["figure_subpath"]
+        self.aux_path = source_dir / self.course_spec["aux_subpath"]
         self.output_root = output_root
         self.source = source
         self.output_root.mkdir(parents=True, exist_ok=True)
-        self.asset_dir = output_root.parent.parent / "assets" / "courses" / "cs336" / f"lecture-{lecture_number:02d}" / "figures"
+        self.asset_dir = output_root.parent.parent / "assets" / "courses" / course_id / f"lecture-{lecture_number:02d}" / "figures"
         self.asset_dir.mkdir(parents=True, exist_ok=True)
         self.context = make_context()
         self.footnotes: list[str] = []
@@ -202,10 +270,9 @@ class ArticleRenderer:
         self.aux_labels = self._load_aux_labels()
 
     def _load_aux_labels(self) -> dict[str, str]:
-        aux_path = self.source_dir / "notes.aux"
-        if not aux_path.is_file():
+        if not self.aux_path.is_file():
             return {}
-        aux_text = aux_path.read_text(encoding="utf-8", errors="ignore")
+        aux_text = self.aux_path.read_text(encoding="utf-8", errors="ignore")
         return dict(re.findall(r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}", aux_text))
 
     def parse(self):
@@ -266,7 +333,7 @@ class ArticleRenderer:
         output_name = f"tikz-{digest}.webp"
         destination = self.asset_dir / output_name
         destination.parent.mkdir(parents=True, exist_ok=True)
-        relative = f"./assets/courses/cs336/lecture-{self.lecture_number:02d}/figures/{output_name}"
+        relative = f"./assets/courses/{self.course_id}/lecture-{self.lecture_number:02d}/figures/{output_name}"
         if relative not in self.image_sizes:
             with tempfile.TemporaryDirectory(prefix="atlas-course-tikz-") as temp_dir:
                 temp_dir = Path(temp_dir)
@@ -336,36 +403,58 @@ class ArticleRenderer:
                 check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
             )
 
-        relative = f"./assets/courses/cs336/lecture-{self.lecture_number:02d}/figures/{output_name}"
+        relative = f"./assets/courses/{self.course_id}/lecture-{self.lecture_number:02d}/figures/{output_name}"
         size = subprocess.check_output(["identify", "-format", "%w %h", str(destination)], text=True).split()
         self.image_sizes[relative] = (int(size[0]), int(size[1]))
         self.figure_cache[source_key] = relative
         self.stats["figures"] += 1
         return relative
 
+    def render_inline_text(self, text: str) -> str:
+        previous = self.source
+        self.source = text
+        try:
+            nodes, _, _ = LatexWalker(text, latex_context=self.context).get_latex_nodes()
+            return self.render_inline(nodes)
+        finally:
+            self.source = previous
+
     def render_inline(self, nodes) -> str:
         output: list[str] = []
         consumed_until = -1
+        literal_next = False
         for node in nodes:
             if node.pos < consumed_until:
                 continue
             consumed_until = self.node_end(node)
             if isinstance(node, LatexCommentNode):
                 continue
+            if isinstance(node, LatexMacroNode) and node.macroname == "string":
+                literal_next = True
+                continue
             if isinstance(node, LatexCharsNode):
+                literal_next = False
                 output.append(html_text(re.sub(r"[\r\n]+", " ", node.chars)))
             elif isinstance(node, LatexMathNode):
+                literal_next = False
                 output.append(self.math_markup(node))
             elif isinstance(node, LatexSpecialsNode):
                 specials = node.specials_chars or ""
-                replacements = {"``": "“", "''": "”", "~": "\u00a0", "---": "—", "--": "–"}
-                output.append(html_text(replacements.get(specials, specials)))
+                if literal_next:
+                    literal_next = False
+                    output.append(html_text(specials))
+                else:
+                    replacements = {"``": "“", "''": "”", "~": "\u00a0", "---": "—", "--": "–"}
+                    output.append(html_text(replacements.get(specials, specials)))
             elif isinstance(node, LatexGroupNode):
+                literal_next = False
                 output.append(self.render_inline(node.nodelist))
             elif isinstance(node, LatexMacroNode):
+                literal_next = False
                 rendered, is_block = self.render_macro(node)
                 output.append(re.sub(r"</?p>", "", rendered) if is_block else rendered)
             elif isinstance(node, LatexEnvironmentNode):
+                literal_next = False
                 output.append(self.environment_body(node))
         return "".join(output).strip()
 
@@ -419,8 +508,9 @@ class ArticleRenderer:
     def render_heading(self, node) -> str:
         level = HEADING_COMMANDS[node.macroname]
         title = self.heading(node)
-        identity = self.heading_id(title, level)
-        self.toc.append({"id": identity, "title": re.sub(r"<[^>]+>", "", title), "level": level})
+        plain_title = unescape(re.sub(r"<[^>]+>", "", title))
+        identity = self.heading_id(plain_title, level)
+        self.toc.append({"id": identity, "title": plain_title, "level": level})
         self.stats["headings"] += 1
         return f'<h{level} id="{identity}" class="course-source-heading">{title}</h{level}>'
 
@@ -495,11 +585,14 @@ class ArticleRenderer:
             body = self.render_flow(node.nodelist or [])
             option_text = group_text(args[0]) if args and not title else ""
             if env == "tcolorbox":
-                match = re.search(r"title\s*=\s*\{([^{}]*)\}", option_text)
-                title = self.render_inline_text(match.group(1)) if match else "重点说明"
+                raw_title = extract_braced_option(option_text, "title")
+                title = self.render_inline_text(raw_title) if raw_title is not None else "重点说明"
             style = {"importantbox": "important", "knowledgebox": "knowledge", "warningbox": "warning", "tcolorbox": "note"}[env]
             self.stats["callouts"] += 1
             return f'<aside class="course-source-callout {style}"><h4>{title or "重点说明"}</h4>{body}</aside>'
+        if env == "quote":
+            body = self.render_flow(node.nodelist or [])
+            return f'<blockquote class="course-quote">{body}</blockquote>'
         if env in {"tabular", "tabularx", "tabular*"}:
             return self.render_table(node)
         if env == "table":
@@ -540,9 +633,9 @@ class ArticleRenderer:
         code = raw[match.end():close].strip("\r\n")
         options = match.group(1) or ""
         lang = re.search(r"language\s*=\s*([\w+-]+)", options)
-        caption_match = re.search(r"caption\s*=\s*\{([^{}]*)\}", options)
+        raw_caption = extract_braced_option(options, "caption")
         language = (lang.group(1) if lang else "text").lower()
-        caption = f'<div class="course-code-caption">{html_text(caption_match.group(1))}</div>' if caption_match else ""
+        caption = f'<div class="course-code-caption">{self.render_inline_text(raw_caption)}</div>' if raw_caption is not None else ""
         self.stats["codeBlocks"] += 1
         return f'<figure class="course-code-block">{caption}<pre><code class="language-{escape(language, quote=True)}">{html_text(code)}</code></pre></figure>'
 
@@ -573,7 +666,7 @@ class ArticleRenderer:
             caption = self.render_inline(caption_arg.nodelist) if isinstance(caption_arg, LatexGroupNode) else html_text(group_text(caption_arg))
             src = self.convert_figure(file_name)
             self.stats["inlineImages"] += 1
-            caption_text = re.sub(r"<[^>]+>", "", caption)
+            caption_text = unescape(re.sub(r"<[^>]+>", "", caption))
             width, height = self.image_sizes[src]
             return f'<figure class="course-source-figure"><img src="{escape(src, quote=True)}" alt="{escape(caption_text, quote=True)}" width="{width}" height="{height}" loading="lazy"><figcaption>{caption}</figcaption></figure>', True
         if name == "includegraphics":
@@ -586,7 +679,11 @@ class ArticleRenderer:
             identity = f"course-footnote-{self.lecture_number:02d}-{index}"
             ref_id = f"course-footnote-ref-{self.lecture_number:02d}-{index}"
             # Escape HTML attributes so Python 3.12 does not decode &sect in &section.
-            route_prefix = escape(f"#courses?lecture=lecture-{self.lecture_number:02d}&section=", quote=True)
+            if self.course_spec["legacy_footnote_route"]:
+                route_raw = f"#courses?lecture=lecture-{self.lecture_number:02d}&section="
+            else:
+                route_raw = f"#courses?course={self.course_id}&lecture=lecture-{self.lecture_number:02d}&section="
+            route_prefix = escape(route_raw, quote=True)
             body = self.render_inline(content.nodelist if isinstance(content, LatexGroupNode) else [content])
             self.footnotes.append(f'<li id="{identity}">{body}<a class="course-footnote-back" href="{route_prefix}{ref_id}" aria-label="返回正文">↩</a></li>')
             return f'<sup class="course-footnote-ref" id="{ref_id}"><a href="{route_prefix}{identity}">{index}</a></sup>', False
@@ -605,12 +702,18 @@ class ArticleRenderer:
             label = group_text(args[-1]).strip()
             resolved = self.aux_labels.get(label, "")
             return html_text(resolved), False
+        if name == "eqref" and args:
+            label = group_text(args[-1]).strip()
+            resolved = self.aux_labels.get(label, "")
+            return html_text(f"({resolved})" if resolved else ""), False
+        if name == "string":
+            return "", False
         if name == "texorpdfstring" and args:
             return arg_markup(0), False
         if name in ACCENT_MAPS and args:
             char = group_text(args[-1]).strip()
             return html_text(ACCENT_MAPS[name].get(char, char)), False
-        wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "mbox": "span", "text": "span", "ensuremath": "span", "textsuperscript": "sup"}
+        wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "textrm": "span", "mbox": "span", "text": "span", "ensuremath": "span", "textsuperscript": "sup"}
         if name in wrappers and args:
             tag = wrappers[name]
             klass = ' class="course-small-caps"' if name == "textsc" else ""
@@ -692,8 +795,9 @@ class ArticleRenderer:
                     output.append("</section>")
                     section_stack.pop()
                 title = self.heading(node)
-                identity = self.heading_id(title, level)
-                self.toc.append({"id": identity, "title": re.sub(r"<[^>]+>", "", title), "level": level})
+                plain_title = unescape(re.sub(r"<[^>]+>", "", title))
+                identity = self.heading_id(plain_title, level)
+                self.toc.append({"id": identity, "title": plain_title, "level": level})
                 output.append(f'<section class="course-source-section level-{level}" id="{identity}"><h{level}>{title}</h{level}>')
                 section_stack.append(level)
                 self.stats["headings"] += 1
@@ -734,29 +838,32 @@ class VisibleTextParser(HTMLParser):
                 self.parts.append(label)
 
 
-def source_body(lecture_dir: Path, number: int) -> str:
-    content = lecture_dir / "notes-content.tex"
+def source_body(lecture_dir: Path, number: int, course_id: str = "cs336") -> str:
+    spec = COURSE_SPECS[course_id]
+    primary, fallback = spec["body_candidates"]
+    content = lecture_dir / primary
     if content.is_file():
         return content.read_text(encoding="utf-8")
-    notes = (lecture_dir / "notes.tex").read_text(encoding="utf-8")
+    notes = (lecture_dir / fallback).read_text(encoding="utf-8")
     match = re.search(r"\\tableofcontents(?:\s*\\newpage)?", notes)
     if not match:
         raise ValueError(f"Lecture {number:02d} has no table-of-contents/body boundary")
     return notes[match.end():].split(r"\end{document}", 1)[0]
 
 
-def main_source_dir(number: int, source_root: Path) -> Path:
-    matches = sorted(source_root.glob(f"cs336_lecture_{number:02d}_*"))
+def main_source_dir(number: int, source_root: Path, course_id: str = "cs336") -> Path:
+    pattern = COURSE_SPECS[course_id]["dir_glob"].format(number=number)
+    matches = sorted(source_root.glob(pattern))
     if len(matches) != 1 or not matches[0].is_dir():
-        raise FileNotFoundError(f"Expected one lecture directory for {number:02d}, found {len(matches)}")
+        raise FileNotFoundError(f"Expected one lecture directory for {course_id} {number:02d} ({pattern}), found {len(matches)}")
     return matches[0]
 
 
-def build_lecture(lecture: dict, output_root: Path, source_root: Path) -> dict:
+def build_lecture(lecture: dict, output_root: Path, source_root: Path, course_id: str = "cs336") -> dict:
     number = lecture["number"]
-    source_dir = main_source_dir(number, source_root)
+    source_dir = main_source_dir(number, source_root, course_id=course_id)
     output_dir = output_root / f"lecture-{number:02d}.html"
-    renderer = ArticleRenderer(number, source_dir, output_root, source_body(source_dir, number))
+    renderer = ArticleRenderer(number, source_dir, output_root, source_body(source_dir, number, course_id=course_id), course_id=course_id)
     nodes = renderer.parse()
     document = renderer.render_document(nodes)
     if not renderer.toc:
@@ -769,7 +876,7 @@ def build_lecture(lecture: dict, output_root: Path, source_root: Path) -> dict:
     visible_text = re.sub(r"\s+", " ", " ".join(text_parser.parts)).strip()
     record = {
         "lectureId": lecture["id"],
-        "file": f"./course-articles/cs336/{output_dir.name}",
+        "file": f"./course-articles/{course_id}/{output_dir.name}",
         "toc": renderer.toc,
         "searchText": visible_text,
         "htmlBytes": output_dir.stat().st_size,
@@ -783,7 +890,7 @@ def build_lecture(lecture: dict, output_root: Path, source_root: Path) -> dict:
         "sourceCodeBlocks": len(re.findall(r"\\begin\{lstlisting\}", renderer.source)),
     }
     print(
-        f"Lecture {number:02d}: {record['textCharacters']:,} text chars, "
+        f"[{course_id}] Lecture {number:02d}: {record['textCharacters']:,} text chars, "
         f"{record['headings']} headings, {record['paragraphs']} paragraphs, "
         f"{record['equations']} equations, {record['figures']} figures "
         f"({record.get('pdfFiguresConverted', 0)} PDF figures converted)",
@@ -796,21 +903,27 @@ def build_lecture(lecture: dict, output_root: Path, source_root: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=SOURCE_ROOT)
-    parser.add_argument("--output", type=Path, default=OUTPUT_ROOT)
+    parser.add_argument("--course", choices=sorted(COURSE_SPECS), default="cs336")
+    parser.add_argument("--source", type=Path, default=None)
+    parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--lecture", type=int, action="append")
     args = parser.parse_args()
 
-    if not args.source.is_dir():
-        parser.error(f"CS336 source repository not found: {args.source}")
+    course_id = args.course
+    spec = COURSE_SPECS[course_id]
+    source_root = args.source if args.source is not None else spec["default_source"]
+    output_arg = args.output if args.output is not None else spec["default_output"]
+
+    if not source_root.is_dir():
+        parser.error(f"{course_id} source repository not found: {source_root}")
     for command in ("pdftoppm", "convert", "identify"):
         if shutil.which(command) is None:
             parser.error(f"Required image tool not found: {command}")
 
     courses = json.loads(COURSE_DATA.read_text(encoding="utf-8"))["courses"]
-    courses = [course for course in courses if course["id"] == "cs336"]
+    courses = [course for course in courses if course["id"] == course_id]
     if len(courses) != 1:
-        parser.error("Expected CS336 course metadata")
+        parser.error(f"Expected {course_id} course metadata in content/courses.json")
     lectures = courses[0]["lectures"]
     selected = set(args.lecture or [lecture["number"] for lecture in lectures])
     if any(number < 1 or number > len(lectures) for number in selected):
@@ -818,25 +931,25 @@ def main():
     if len(selected) != len(args.lecture or selected):
         parser.error("duplicate lecture number")
 
-    output_root = args.output.resolve()
-    if output_root.parts[-2:] != ("course-articles", "cs336"):
-        parser.error("output must end in course-articles/cs336 so image URLs share the same site root")
+    output_root = output_arg.resolve()
+    if output_root.parts[-2:] != ("course-articles", course_id):
+        parser.error(f"output must end in course-articles/{course_id} so image URLs share the same site root")
     output_root.mkdir(parents=True, exist_ok=True)
-    records = [build_lecture(lecture, output_root, args.source.resolve()) for lecture in lectures if lecture["number"] in selected]
+    records = [build_lecture(lecture, output_root, source_root.resolve(), course_id=course_id) for lecture in lectures if lecture["number"] in selected]
 
     index_path = output_root / "index.json"
     if len(records) == len(lectures):
-        index = {"courseId": "cs336", "lectures": records}
+        index = {"courseId": course_id, "lectures": records}
     elif index_path.is_file():
         index = json.loads(index_path.read_text(encoding="utf-8"))
         by_id = {item["lectureId"]: item for item in index["lectures"]}
         by_id.update({item["lectureId"]: item for item in records})
         index["lectures"] = [by_id[lecture["id"]] for lecture in lectures if lecture["id"] in by_id]
     else:
-        index = {"courseId": "cs336", "lectures": records}
+        index = {"courseId": course_id, "lectures": records}
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     total_chars = sum(item["textCharacters"] for item in index["lectures"])
-    print(f"Wrote {len(records)} articles; indexed {total_chars:,} visible text characters.")
+    print(f"Wrote {len(records)} {course_id} articles; indexed {total_chars:,} visible text characters.")
 
 
 if __name__ == "__main__":

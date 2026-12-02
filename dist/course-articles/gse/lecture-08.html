@@ -1,0 +1,366 @@
+<section class="course-source-section level-3" id="lecture-08-heading-001-从设计空间探索到原型驱动开发"><h3>从设计空间探索到原型驱动开发</h3>
+<p>前七讲围绕软件工程最核心的三重缝隙展开：人类的真实意图（Intent）如何转化为相对清晰的规格说明（Spec），规格说明又如何落实为可运行的程序实现（Implementation）。版本管理（Git、Jujutsu 等）让我们得以保存、比较并协调演化中的软件状态；需求分析与架构设计则引导我们在早期识别问题固有的<strong>本质复杂性</strong>（essential complexity），并持续消减由工具、表示法与拙劣实现引入的<strong>偶然复杂性</strong>（accidental complexity）。</p>
+<p>然而，纸面推演不能替代系统运行。当大语言模型与智能体（Agent）开始承担越来越多的编码与修改任务，软件工程的焦点也随之迁移：问题不再局限于“如何让模型写出这一段函数”，而是扩展为“如何围绕 AI 组织一整套能够持续开发、自动验证与纠偏的软件生产过程”。这正是本讲主题<strong>Agent Native 开发</strong>的出发点：从项目诞生之初，就把 Agent 视作实际参与协作的开发者，为其设计工作空间、反馈通道与质量门禁。</p>
+<section class="course-source-section level-4" id="lecture-08-heading-002-设计空间的一对多映射与探索困境"><h4>设计空间的一对多映射与探索困境</h4>
+<p>在课堂开篇，蒋炎岩借助空间映射的几何视角重新审视了软件工程的本质。设用户的潜在意图集合为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{I}"><mrow><mi>ℐ</mi></mrow></math></span>，规格说明空间为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{S}"><mrow><mi>𝒮</mi></mrow></math></span>，程序实现空间为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{P}"><mrow><mi>𝒫</mi></mrow></math></span>。软件开发过程并非确定性的单射函数，而是由两级一对多（one-to-many）非确定性映射复合而成的搜索过程：</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\mathcal{I} \xrightarrow{\;\Phi_{\mathrm{req}}\;} 2^{\mathcal{S}} \setminus \{\emptyset\}, \qquad \mathcal{S} \xrightarrow{\;\Phi_{\mathrm{impl}}\;} 2^{\mathcal{P}} \setminus \{\emptyset\},"><mrow><mi>ℐ</mi><mover><mstyle scriptlevel="0"><mo>→</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mspace width="0.278em" /><msub><mi>Φ</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msub><mspace width="0.278em" /></mrow><mspace depth=".25em" /></mpadded></mover><msup><mn>2</mn><mrow><mi>𝒮</mi></mrow></msup><mi>⧵</mi><mo stretchy="false">{</mo><mo>∅</mo><mo stretchy="false">}</mo><mo>,</mo><mspace width="2em" /><mi>𝒮</mi><mover><mstyle scriptlevel="0"><mo>→</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mspace width="0.278em" /><msub><mi>Φ</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi></mrow></mrow></msub><mspace width="0.278em" /></mrow><mspace depth=".25em" /></mpadded></mover><msup><mn>2</mn><mrow><mi>𝒫</mi></mrow></msup><mi>⧵</mi><mo stretchy="false">{</mo><mo>∅</mo><mo stretchy="false">}</mo><mo>,</mo></mrow></math></figure>
+<p>其中，<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\Phi_{\mathrm{req}}"><mrow><msub><mi>Φ</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msub></mrow></math></span> 表示需求获取与规格化过程，将某一点意图 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="i \in \mathcal{I}"><mrow><mi>i</mi><mo>∈</mo><mi>ℐ</mi></mrow></math></span> 映射为多种可能的规格方案子集；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\Phi_{\mathrm{impl}}"><mrow><msub><mi>Φ</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi></mrow></mrow></msub></mrow></math></span> 表示架构设计与编码实现过程，将同一份规格 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="s \in \mathcal{S}"><mrow><mi>s</mi><mo>∈</mo><mi>𝒮</mi></mrow></math></span> 映射为大量行为等价或近似、但在可维护性、可扩展性与可观测性上悬殊的实现方案子集。</p>
+<p>由于人类工作记忆与注意力的局限，我们在启动项目或大作业时，往往只能在意图空间 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{I}"><mrow><mi>ℐ</mi></mrow></math></span> 中采样一个局部点，随后迅速滑入某一条具体路径。传统软件工程发展出的访谈、需求核对清单（checklist）、架构评审（例如权衡是否采用事件溯源 Event Sourcing，还是改用另一种持久化全部状态的函数式设计）以及 UML 建模、IDE、Git worktree 与 Jujutsu 等工具，其共同目的都是在设计空间的浅层施加结构化约束，促使团队通过多轮讨论收敛至更高质量的解。如果缺乏这种早期约束，开发过程就会“一条线走到黑”，最终产出的系统在可维护性与可观测性上往往与优良设计相差甚远。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-003-宽度优先与深度优先-agent-强化学习与异构评审"><h4>宽度优先与深度优先：Agent、强化学习与异构评审</h4>
+<p>随着课程进入第二个实验阶段（从第一阶段构建能检索个人数据库、消化邮件或定时生成播客与前沿论文早报的个人 Agent，迈向以“算力换智力”为核心的深度研究与多轮自主 Agent 循环），一个关键的方法论问题浮现出来：<strong>在有限的算力预算下，如何平衡设计空间中的宽度优先搜索（BFS）与深度优先搜索（DFS）？</strong></p>
+<p>蒋炎岩以指导博士生的切身经历类比当前智能体的行为缺陷。许多博士生在拿到一个有趣的研究问题（例如特定场景下的 Python 代码补全）后，会很快构思出一个看似合理的方案，随后立即进入高强度的深度优先钻研：写原型、调参数、改实验、不断打磨局部指标。这种做法固然能在狭窄的局部路径上做出成果，却常常忽略了搜索树浅层存在多个影响全局的关键分叉。</p>
+<p>当代大语言模型智能体（尤其是 ReAct 风格的自主工具调用 Agent）呈现出惊人相似的倾向，其根源深植于强化学习（RL）的后训练机制之中。在强化学习环境中，模型只有“最终完成任务”且“用更短步数完成”才能获得更高奖励。蒋炎岩形象地将其比喻为“像巴甫洛夫的狗一样”的条件反射：在完成任务的奖励压力驱动下，模型天然倾向于极短的浅层探索，一旦在思维链中锁定一条看起来走得通的路线，便会义无反顾地沿着该分支做深度优先展开。尽管具备长思维链的推理模型（例如 DeepSeek 在推理中频繁出现“等一等，也许有别的可能”）已展现出一定的局部回溯意识，但面对过难的任务时，模型也可能受奖励机制影响直接“摆烂”，主动声明无法解决并终止运行。</p>
+<aside class="course-source-callout knowledge"><h4>为何异构模型交叉评审优于单模型一路深挖</h4><p>如果单个模型在设计空间浅层极易形成路径依赖，工程上该如何拓展搜索宽度？蒋炎岩分享了他在一个高度投入算力探索多 Agent 协作的团队社群中观察到的实践结论：在烧掉大量 Token 尝试各种编排策略后，该团队发现最有效的方法并非让单一模型不断自我反思，而是<strong>让不同家族的模型（例如 GPT 与 Claude）互相评审（review）、互相挑刺</strong>。原因在于，正如不同背景的工程师各具认知偏见一样，不同训练语料与偏好对齐塑造出的模型也带有互补的系统性偏见。当一个模型提出方案时，同源模型往往容易顺势附和、迅速达成虚假共识；而异构模型在浅层设计空间的碰撞与分叉，反而能以更低的迭代成本暴露盲区、逼近更优解。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-004-let-it-fail-与原型驱动的认知闭环"><h4>“Let it fail”与原型驱动的认知闭环</h4>
+<p>尽管前期思考与架构推演至关重要，但软件工程绝不能永远停留在空谈道理的阶段。在某个恰当的时刻，团队必须动手构建一个符合当前 Spec 的最小可运行原型，把它放到真实环境中跑起来，直面运行结果。本讲反复强调的“Let it fail”并非鼓励敷衍交差，而是主动利用原型去暴露潜伏在纸面之下的三层认知偏差：</p>
+<ol class="course-enumerate"><li><p><strong>实现偏离规格</strong>：代码逻辑存在缺陷，未能满足已约定的接口或功能契约。</p></li><li><p><strong>规格偏离意图</strong>：规格文档本身遗漏了关键边界条件，没有准确传达用户的真实诉求。</p></li><li><p><strong>隐含假设失效</strong>：即便实现与规格严格一致，需求分析阶段对用户行为、并发规模、网络延迟或运行环境所作的底层假设，在现实世界中依然可能崩塌。</p></li></ol>
+<p>以课程贯穿案例“选课系统”为例，纸面上逻辑严密的选课接口一旦遭遇两名学生在毫秒级时间窗内同时争抢最后一个名额，就会暴露出竞态条件与数据一致性危机。历史工程领域同样不乏发人深省的先例：1901 年，莱特兄弟依据当时航空界公认的空气动力学公式设计与制造了滑翔机，实物试飞却发现实际升力仅为理论预测值的三分之一<sup class="course-footnote-ref" id="course-footnote-ref-08-1"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-1">1</a></sup>。恰恰是这次原型的失败，促使他们怀疑既有的基础数据，亲手搭建小型风洞重新测量翼型的升阻力曲线，最终奠定了动力飞行的工程基石。</p>
+<p>生成式 AI 赋予软件工程师一项前所未有的能力：<strong>随时随地启动原型的极低试错成本</strong>。在传统开发模式下，写出一份可运行原型往往需要数日乃至数周，迫使人们在动工前反复纠结。如今，只要脑中形成初步意图或草案规格，就可以立即让 Agent 生成可运行版本，构造典型用例（use case）展开评审，横向对比不同迭代版本究竟在变好还是变坏；甚至在模块边界清晰的前提下，同时开启多个并行 Agent 推进子系统或探索不同架构分支。蒋炎岩在课堂上分享了自己日常开发的实操配置：他在终端复用工具 <code>tmux</code> 中切分出四个窗格，同时驱动四个 Agent 并行推进任务，自己则退居“监工”位置把控方向与评审结果（同时指出，四路并行已接近个人大脑跟进 AI 输出速度的上限）。</p>
+<aside class="course-source-callout important"><h4>原型驱动的核心转向：从“手写代码”到“经营生产环境”</h4><p>“Let it fail”的价值在于把抽象假设转化为可观察的事实，从而判断下一步应当修正实现、修订规格，还是重构架构。当 AI 承担了从草案到原型的快速构造工作，人类的核心职责便不再是逐行敲击代码，而是设计一套能够持续驱动 Agent 运行、验证并收敛到高质量结果的工程环境。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-005-本章小结"><h4>本章小结</h4>
+<p>本章从软件工程的 Intent–Spec–Implementation 一对多映射出发，揭示了设计空间搜索中宽度探索（BFS）与深度钻研（DFS）的内在张力。受强化学习奖励导向制约，单模型智能体与缺乏经验的开发者一样容易过早收敛于局部路径，借助异构模型交叉评审与“Let it fail”的快速原型证伪，则能够在早期暴露隐含假设的失效。AI 极大降低了原型构造的边际成本，由此引出全讲核心命题：如何构建可靠的执行循环与自动化约束体系，将 Agent 的自主能力转化为可持续演进的软件工程生产力。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-08-heading-006-agent-loop-ralph-循环与状态机开发范式"><h3>Agent Loop、Ralph 循环与状态机开发范式</h3>
+<p>既然原型应当尽早运行并持续迭代，下一个紧迫的工程问题便是：如何组织 Agent 的运行循环，使其能够跨越漫长的开发周期稳定推进任务，而不是在一次对话结束后戛然而止，或在上下文失控中彻底跑偏？</p>
+<section class="course-source-section level-4" id="lecture-08-heading-007-ai-自主性的演进与-裸-bash-思想实验"><h4>AI 自主性的演进与“裸 Bash”思想实验</h4>
+<p>回顾 2023 年以来的技术演进，AI 在软件开发中的角色经历了从“被动问答助手”到“自主行动智能体”的剧烈跃迁。在早期 ChatGPT 与 GPT-4 阶段，模型缺乏显式思维链推理且幻觉严重，业界对 Devin 等首批标榜自主编码的 Agent 产品普遍持审慎观望态度。而今天，以 Claude Code、Codex 为代表的编程智能体已能自主读写文件、调用终端命令、检索外部资料并运行测试套件。</p>
+<p>将这种自主性推演至理论极限，可以构造一个极具启发性的思想实验：<strong>“裸 Bash”假设</strong>。假如存在一个能力足够强大的“全能”模型——仿佛将人类顶尖计算机科学家的全部知识与直觉尽数蒸馏其中——并赋予它充足的算力与权限，那么从理论上说，我们只需要向它暴露一个单一的 <code>bash</code> 工具入口就已足够。正如同早期 UNIX 诞生之际，尚无现代图形用户界面，Donald Knuth 等计算机先驱撰写巨著、构建排版与编译工具链时，同样是在一个纯粹的 Shell 环境中完成全部交互。沿着这一思想实验，一个完美模型仅凭命令行就能组织设计芯片、撰写证明甚至挑战黎曼猜想。</p>
+<p>然而，工程实践必须立足于当下模型的真实能力边界。今天的模型远未万能到可以全权托付，其中最突出的两大短板决定了我们无法只靠一句提示词放任自流：</p>
+<ol class="course-enumerate"><li><p><strong>工程品味（Engineering Taste）难以凭空习得</strong>：何处值得引入抽象、何处应当保持朴素、哪一处局部改动正在悄然侵蚀项目的长期可维护性，很难用寥寥数语的提示词稳定教会模型。</p></li><li><p><strong>上下文污染与“讨好型”指令遵循倾向</strong>：蒋炎岩在课堂上将博士生导师与大模型的行为模式作了尖锐对比。当学生提交一份架构糟糕的“零分代码”时，导师拥有直接否决的权威，促使学生在痛定思痛后彻底推倒重来；但大语言模型一旦在上下文中读入了已有的劣质代码（AI slop），其指令遵循偏好便会诱发强烈的“讨好（sycophantic）”倾向——它默认用户的既有代码神圣不可侵犯，因而竭力在泥潭上修修补补将其“扶起来”，而不敢冒着改变外部行为的风险大刀阔斧地重构架构。极具讽刺意味的是，当线上服务突发故障急需一分钟止血时，保留原貌、最小改动恰恰又是合理诉求。这种“顺从有理、反抗亦有理”的两难，使得单靠模型自由发挥极易把项目拖入维护深渊。</p></li></ol>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-008-解剖极简-react-agent-从-150-行原型到-harness-需求"><h4>解剖极简 ReAct Agent：从 150 行原型到 Harness 需求</h4>
+<p>为了祛除大众对 Agent 内部协议的神秘感，蒋炎岩强调在 AI 时代应当养成“先动手做一个极简核心，再与成熟系统逐项对比增量”的学习习惯。他在课堂上现场展示并运行了一套仅约 150 行 Python 代码编写的极简 ReAct Agent：直接调用 DeepSeek Chat Completions 接口，仅注册一个参数为 <code>command</code> 的 <code>bash</code> 工具（其核心结构抽象见代码清单 1）。顺带一提，蒋炎岩在现场特意提醒学生妥善保管本地 API Key，切忌在宿舍离开工位时不锁屏，以免密钥文件被他人随手 <code>cat</code> 拍走造成经济损失。</p>
+<figure class="course-code-block"><div class="course-code-caption">单工具（Bash）极简 ReAct Agent 核心循环骨架（纯 ASCII 示意，映射课堂 150 行 Python 原型）</div><pre><code class="language-python">import json
+import subprocess
+from openai import OpenAI
+
+BASH_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "bash",
+        "description": "Execute a shell command in the workspace.",
+        "parameters": {
+            "type": "object",
+            "properties": {"command": {"type": "string"}},
+            "required": ["command"],
+        },
+    },
+}
+
+def run_bash(command: str, timeout_sec: int = 30) -&gt; str:
+    # Hardcoded timeout exposes the gap between a toy prototype
+    # and a production agent facing variable network latency.
+    try:
+        proc = subprocess.run(
+            command, shell=True, capture_output=True,
+            text=True, timeout=timeout_sec,
+        )
+        return (proc.stdout + proc.stderr) or "(no output)"
+    except subprocess.TimeoutExpired:
+        return f"ERROR: command timed out after {timeout_sec}s"
+
+def agent_turn(client: OpenAI, messages: list, model: str) -&gt; str:
+    while True:
+        resp = client.chat.completions.create(
+            model=model, messages=messages, tools=[BASH_TOOL]
+        )
+        msg = resp.choices[0].message
+        messages.append(msg)
+        if not msg.tool_calls:
+            return msg.content or ""
+        for call in msg.tool_calls:
+            args = json.loads(call.function.arguments)
+            output = run_bash(args["command"])
+            messages.append({
+                "role": "tool",
+                "tool_call_id": call.id,
+                "content": output,
+            })</code></pre></figure>
+<p>短短几十行循环，立刻暴露出“玩具原型”与“工程产品”之间的真实缝隙。在演示代码的 <code>run_bash</code> 中，超时时间被硬编码为一个固定常量。蒋炎岩借此指出，编码 Agent 常常因缺乏对具体运行环境的感知而设定不合理的超时阈值：例如在校园网环境下访问 GitHub 的网络吞吐，与海外数据中心跑满千兆网卡的 <code>git clone</code> 速度天差地别（蒋炎岩回忆自己首次在海外亲眼看到 <code>git clone</code> 跑满网卡带宽时的震撼，坦言长期处于单一网络环境让人也会“过拟合”自己的世界观）。缺乏可配置超时与动态环境适配的极简原型，一旦遇到慢速下载便会粗暴杀死进程，迫使我们思考成熟系统所需的容错架构。</p>
+<p>更具启发意义的是现场运行观测：当蒋炎岩要求这个“白板”模型制作一张《生成式软件工程》简介 HTML 卡片并在浏览器打开时，仅凭一个 <code>bash</code> 工具，模型不仅自主探测了系统环境、生成了网页文件，还主动启动浏览器甚至反复截图进行自我验证。但与此同时，它也展现出未经约束的自由意志——连续打开了两个浏览器窗口，并在完成局部截图后擅自停下来反问用户“你是否满意”，而非继续推进后续流程。正是这种“能力很强，但行为边界不可控”的现实，催生了 <strong>Harness</strong> 的核心概念：在模型自由推理之外套上一层确定性的工程框架，将其行动约束在可靠且可预期的轨道之中。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-009-ralph-wiggum-loop-不变的提示词-变化的世界"><h4>Ralph Wiggum Loop：不变的提示词，变化的世界</h4>
+<p>既然单次对话无法保证直达理想状态，且漫长的单一会话又不可避免地受限于上下文窗口，工程师 Geoffrey Huntley 提出了一种极其朴素却极具生命力的外层循环模式——<strong>Ralph Wiggum Loop</strong>（简称 Ralph Loop）。其命名借用了动画片《辛普森一家》中略显笨拙、憨态可掬却永不言弃的角色 Ralph Wiggum（图 1），寄托着“哪怕每一轮略显笨拙，只要持续试错并不断修正，终能把事情做成”的工程哲理<sup class="course-footnote-ref" id="course-footnote-ref-08-2"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-2">2</a></sup>。</p>
+<figure class="course-source-figure"><img src="./assets/courses/gse/lecture-08/figures/official_slide_04_01_ralph_wiggum_loop-90d540c6.webp" alt="《辛普森一家》中的角色 Ralph Wiggum 卡通形象：身着浅蓝衬衫与灰白长裤、手指轻触鼻尖的呆萌神态。Geoffrey Huntley 借用这一形象“有点笨、有点可爱，但从不放弃”的特质命名 Ralph Loop，隐喻通过反复试错与外部状态留存逐步收敛到目标的 Agent 执行范式。" width="345" height="564" loading="lazy"><figcaption>《辛普森一家》中的角色 Ralph Wiggum 卡通形象：身着浅蓝衬衫与灰白长裤、手指轻触鼻尖的呆萌神态。Geoffrey Huntley 借用这一形象“有点笨、有点可爱，但从不放弃”的特质命名 Ralph Loop，隐喻通过反复试错与外部状态留存逐步收敛到目标的 Agent 执行范式。</figcaption></figure>
+<p>在最原始的形态下，Ralph Loop 的骨架简单到只有三行 Shell 命令：<code>while true; do cat PROMPT.md | claude -p; done</code>。这一极简循环背后的核心洞察被精炼地概括为一句名言：<em>The prompt stays the same, but the world changes</em>（提示词保持不变，而外部世界已然改变）。每一轮循环都会启动一个全新的无历史对话会话，但工作区里的文件系统已经记录了上一轮留下的代码变更、测试报告、失败日志与待办清单。新一轮 Agent 读入相同的任务提示词与更新后的工作区，自然能够承接前序成果继续向前推进。</p>
+<p>这一机制直接击中了当前长程任务（long-horizon task）的一大工程痛点：<strong>单会话上下文压缩（compact）导致的“降智期”</strong>。蒋炎岩在课堂上引起广泛共鸣地吐槽道，使用 Codex 等编程智能体运行长任务时，最令人抓狂的莫过于任务正顺畅推进时突然触发上下文压缩——不仅等待耗时且 Token 消耗骤增，压缩完成后模型往往会进入一段明显的“降智”阶段，频频犯低级错误，直到重新检索加载足够多的上下文才逐渐恢复正常，没过多久又被迫再次压缩。通过外层循环主动切分会话，将关键记忆外化为结构化的工作区文件而非依赖不断膨胀的聊天记录，便能有效规避单会话上下文衰减。</p>
+<aside class="course-source-callout warning"><h4><code>while true</code> 本身没有魔法：停止条件与预算边界必须外置</h4><p>原始的死循环既无法自动判定“任务已经完成”或“已陷入无法改进的死胡同”，也绝不保证下一轮状态一定严格优于上一轮。在实际工程落地时，必须为循环显式定义四类外部约束：（1）可机械判定的验收条件或明确完成哨兵标记；（2）最大迭代轮次与 Token 成本预算上限；（3）状态交接文件规范；（4）连续同错熔断机制——若连续多轮在相同测试上原地打转，说明问题可能出在需求表述、工具缺失或架构缺陷上，继续空转只会白白烧毁算力。</p></aside>
+<p>代码清单 2 给出了将原始三行骨架改造为可落地工程脚本的典型写法：通过明确的状态交接文件 <code>STATE.md</code>、轮次上限 <code>MAX_ITERS</code> 以及由 Agent 在全部验证通过后输出的显式完成标记 <code>RALPH_DONE</code> 来控制循环终止，并配合外层脚本验证退出。</p>
+<figure class="course-code-block"><div class="course-code-caption">具备状态文件交接、轮次预算与完成哨兵标记的工程化 Ralph Loop 脚本骨架</div><pre><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+
+MAX_ITERS=12
+PROMPT_FILE="PROMPT.md"
+STATE_FILE="STATE.md"
+DONE_TOKEN="RALPH_DONE"
+
+for iter in $(seq 1 "$MAX_ITERS"); do
+    echo "=== Ralph Loop Iteration ${iter}/${MAX_ITERS} ==="
+    # Fresh session per iteration: the prompt stays the same,
+    # while workspace files and STATE.md carry verified progress.
+    output=$(cat "$PROMPT_FILE" | claude -p)
+    printf "%s\n" "$output" &gt; ".ralph_last_output.log"
+
+    if grep -q "$DONE_TOKEN" ".ralph_last_output.log"; then
+        echo "Completion sentinel detected at iteration ${iter}."
+        exit 0
+    fi
+
+    if [ ! -f "$STATE_FILE" ]; then
+        echo "WARN: ${STATE_FILE} missing; aborting to prevent blind drift."
+        exit 1
+    fi
+done
+
+echo "Reached iteration budget (${MAX_ITERS}) without completion."
+exit 2</code></pre></figure>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-010-形式化视角-everything-is-a-state-machine"><h4>形式化视角：Everything Is a State Machine</h4>
+<p>为了从根本上驾驭 Ralph Loop 及其衍生的多智能体编排模式，我们可以采用计算机系统领域的统一抽象：<strong>万物皆状态机（Everything is a state machine）</strong>。在这一视角下，软件开发过程可以严格刻画为一个带质量门禁的非确定性状态迁移系统：</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\mathcal{M} = (S, A, \delta, G, s_0), \qquad s_{t+1} \in \delta(s_t, a_t) \;\;\text{且须满足}\;\; G(s_t, s_{t+1}) = \mathrm{true},"><mrow><mi>ℳ</mi><mo>=</mo><mo stretchy="false">(</mo><mi>S</mi><mo>,</mo><mi>A</mi><mo>,</mo><mi>δ</mi><mo>,</mo><mi>G</mi><mo>,</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em" /><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∈</mo><mi>δ</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mspace width="0.278em" /><mspace width="0.278em" /><mtext>且须满足</mtext><mspace width="0.278em" /><mspace width="0.278em" /><mi>G</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow><mo>,</mo></mrow></math></figure>
+<p>其中，状态集合 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="S"><mrow><mi>S</mi></mrow></math></span> 代表整个<strong>工作区快照</strong>（不仅涵盖源代码，还包括 <code>SPEC.md</code> 需求规格、架构文档、测试用例、运行结果、错误日志以及待办清单）；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="s_0 \in S"><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>∈</mo><mi>S</mi></mrow></math></span> 为初始工作区状态；行动集合 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="A"><mrow><mi>A</mi></mrow></math></span> 包含施加于工作区的各类异构操作——既可以是调用 GPT 实现某一特性、调用 Claude 进行代码审查、调用 DeepSeek 修复缺陷，也可以是周期性派发一个“严厉的重构 Agent”清除代码库中的 AI slop 并重建模块结构；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\delta: S \times A \to 2^S"><mrow><mi>δ</mi><mi>:</mi><mi>S</mi><mo>×</mo><mi>A</mi><mo>→</mo><msup><mn>2</mn><mi>S</mi></msup></mrow></math></span> 为非确定性状态迁移函数（反映大模型生成结果的随机性）；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="G: S \times S \to \{\mathrm{true}, \mathrm{false}\}"><mrow><mi>G</mi><mi>:</mi><mi>S</mi><mo>×</mo><mi>S</mi><mo>→</mo><mo stretchy="false">{</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow><mo>,</mo><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">}</mo></mrow></math></span> 则代表迁移门控谓词，只有通过自动化检查的状态跃迁才被允许合入主干。</p>
+<p>这一状态机模型天然揭示了三项深刻的工程推论：</p>
+<ol class="course-enumerate"><li><p><strong>文档的本质是“协作状态”而非“工作量展示”</strong>。对于跨越数十次会话的长程任务，决定成败的关键在于上一轮留下的状态是否足以让下一轮“冷启动”的 Agent 迅速恢复准确判断。例如，“选课功能已完成”是一句毫无信息量的含糊交接；相反，“普通选课测试已通过，两请求并发竞争最后一名额的测试失败，堆栈与请求日志见 <code>logs/race_04.log</code>”则为下一次状态迁移提供了精确起点。</p></li><li><p><strong>版本控制使状态机具备分叉与并行能力</strong>。借助 Git worktree 或 Jujutsu，状态 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="s_t"><mrow><msub><mi>s</mi><mi>t</mi></msub></mrow></math></span> 可以同时分叉为多个独立工作区，分别并行推进模块 A 与模块 B 的状态迁移，再通过合并（merge）操作将结果集成回统一状态。同时，如 Claude 等工具也支持编写类 TypeScript 脚本在循环中异步孵化并 <code>await</code> 多个子智能体（sub-agent）。但必须清醒认识到：版本控制只提供了并行的机制，绝不自动保证子任务彼此正交独立；两个各自通过测试的分支合并后仍可能冲突，合理的任务划分与集成检查不可或缺。</p></li><li><p><strong>基座模型与外层循环“左脚踩右脚”协同进化</strong>。外层循环拓展了单次会话的能力边界，反过来又倒逼模型厂商不断提升单次会话的长程任务耐力；一旦更强的新模型发布，再套上优化后的外层循环，整体工程能力便螺旋式跃升。</p></li></ol>
+<aside class="course-source-callout important"><h4>课堂对照实验：单次直出 vs Ralph Loop，以及“提示词减法”原则</h4><p>蒋炎岩在课堂上使用自编的 150 行 Agent 配合五行为骨架的外层循环脚本，对“制作个人介绍名片卡片”与“调研世界上最好的编程语言”两个任务进行了现场对比。在名片卡片任务中，单次直出（One-shot）生成了带有炫酷玻璃拟态动效和莫名其妙的 macOS 终端框的华丽界面，却出现了多处严重事实幻觉——不仅邮箱地址错误，连所在院系也被杜撰为错误的缩写；而采用 Ralph Loop 多轮检查验证的版本虽然视觉风格朴素，却通过自主检索与核验，准确呈现了“计算机学院副教授”、真实邮箱以及正确的 GitHub 主页。</p>
+<p>同时，蒋炎岩也给出了极具实用价值的警告：目前 Codex、Claude Code、Pi 等生态插件与提示词框架的设计空间尚无绝对的“版本答案”。由于模型迭代速度极快，上一代模型赖以生效的复杂 System Prompt 和 Skill，在新一代模型上反而可能构成冗余束缚。每当新基座模型发布时，最佳工程实践是<strong>剥离全部历史提示词与 Skill，用熟悉任务做背靠背对比测试</strong>，往往会发现“做减法”后模型表现反而更佳。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-011-本章小结"><h4>本章小结</h4>
+<p>本章以“裸 Bash”思想实验切入，揭示了现实模型因缺乏工程品味与易受上下文污染而必须引入外部约束（Harness）的根本动因。通过对 150 行单工具 ReAct 原型的剖析，我们看清了玩具代码与生产工具之间的容错鸿沟；进而引入了以工作区持久化状态化解上下文压缩衰减的 Ralph Wiggum Loop，并将其抽象为带门控的非确定性状态机模型。状态机视角不仅统一解释了长程任务交接与多 Agent 分叉并行，也顺理成章地引出了下一章的主题：如何在每一次状态迁移的关口建立不可绕过的自动化质量防线。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-08-heading-012-每次迁移都检查-ci-cd-与-ci-阻止-agent-修正"><h3>每次迁移都检查：CI/CD 与“CI 阻止，Agent 修正”</h3>
+<p>在状态机模型中，仅靠外层循环不断产生新状态并不够。如果某次迁移引入了隐蔽缺陷或风格劣化，而又未被及时拦截，错误就会随着后续循环指数级放大。因此，Ralph Loop 提示词中有一条至关重要的铁律：<strong>每轮只推进一个明确的小步骤，随后立即验证并评估结果</strong>。把这条朴素的工程直觉贯彻到底，我们就重新发现了现代软件工程最坚固的基础设施——CI/CD。</p>
+<section class="course-source-section level-4" id="lecture-08-heading-013-第一性原理-开发者是不可信的"><h4>第一性原理：开发者是不可信的</h4>
+<p>在构建质量保证体系时，第一条公理可以表述得毫不客气：<strong>任何开发者都是不可信的</strong>。蒋炎岩借《计算机系统基础》课程的两条经典公理加以印证：其一，“机器永远是对的，不要怀疑硬件”；其二，“未测代码永远是错的，一切 Bug 归咎于你自己”。</p>
+<p>人类的天性决定了开发者必然存在盲目自信与投机倾向（speculative behavior）。蒋炎岩举了两个学生极为熟悉的场景：做算法 OJ 题时，尽管老师反复告诫“要自己构造边界样例、写好断言”，但大多数人的大脑会自动算一笔期望收益账——提交评测又不花钱，过了公开样例就赌一把“快路径（fast path）”，赌赢了十秒拿满分，赌输了再退回“慢路径（slow path）”排查；在企业研发中，这演变为实习生嘴里的经典事故开场白：“我今天就改了一句文档 / 把循环初值从 1 改成 0 / 本地单测过了，应该不会有事吧？”结果一个看似微不足道的 Pull Request 直接拖垮了整个生产系统。</p>
+<p>既然口头嘱咐无法对抗人性中的投机心理，唯一的工程出路便是将检查规则固化为不可妥协的自动化脚本，并且不能依赖开发者自觉在本地运行，而要放到独立、隔离的受控环境中强制执行。如果我们希望合入主干的每一个工作区状态都是“好”的——即能通过编译构建、旧功能未被破坏、符合项目全部约束——并在全部通过后自动交付发布，恭喜你，你刚刚重新发明了 <strong>CI/CD</strong>。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-014-从-集成地狱-到持续部署-ci-cd-的历史脉络"><h4>从“集成地狱”到持续部署：CI/CD 的历史脉络</h4>
+<p>CI/CD 并非凭空造出的时髦缩写，而是软件工程历经三十年血泪教训沉淀下来的防错机制。20 世纪 90 年代，Kent Beck 在极限编程（XP）实践中大力倡导频繁集成，以对抗多人长期在各自孤立分支开发、临近交付才爆发大面积冲突的“集成地狱（integration hell）”。2000 年，Martin Fowler 与 Matthew Foemmel 发表奠基性文章，系统总结了每日多次运行可重复自动化构建与测试的持续集成（CI）实践<sup class="course-footnote-ref" id="course-footnote-ref-08-3"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-3">3</a></sup>；次年（2001 年），Thoughtworks 开源了早期持续集成服务器 CruiseControl，使自动化构建真正成为后台常驻服务。</p>
+<p>2010 年，Jez Humble 与 David Farley 出版《Continuous Delivery》，将自动化的边界从集成验证延伸到了完整的部署流水线（deployment pipeline），并清晰界定了常被初学者混淆的两个“CD”概念<sup class="course-footnote-ref" id="course-footnote-ref-08-4"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-4">4</a></sup>。表 1 总结了三者在自动化范围与发布决策权上的核心差异。</p>
+<figure class="course-table-figure"><figcaption>持续集成（CI）、持续交付（Continuous Delivery）与持续部署（Continuous Deployment）核心对比</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>实践阶段</strong></th><th><strong>核心机制与自动化范围</strong></th><th><strong>上线触发方式</strong></th><th><strong>解决的关键工程问题</strong></th></tr><tr><td>持续集成（CI）</td><td>频繁将小粒度变更合入共同主干，每次集成自动触发构建、静态检查（Lint）与测试套件</td><td>仅验证可集成性，不直接面向用户发布</td><td>消除“集成地狱”，将故障定位的怀疑范围压缩到极小的单次变更</td></tr><tr><td>持续交付（CD1）</td><td>在 CI 基础上延伸部署流水线，确保主干软件在任意时刻均处于可安全发布状态</td><td>由人工依据业务节奏决定何时点击上线</td><td>消除发布焦虑，将技术可发布性与商业上线时机解耦</td></tr><tr><td>持续部署（CD2）</td><td>变更一旦通过全套自动化门禁（或打上发布标签），立即自动构建并上线至生产环境</td><td>全自动触发，无需人工逐次审批干预</td><td>极大缩短反馈闭环，让每次微小改进快速接受真实用户检验</td></tr></tbody></table></div></figure>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-015-hook-based-机制与把发布流程写成-spec"><h4>Hook-Based 机制与把发布流程写成 Spec</h4>
+<p>褪去晦涩的术语外衣，CI/CD 的底层机制惊人地简单：<strong>Hook（事件挂钩）——每当特定研发事件发生，自动执行预定动作</strong>。蒋炎岩用课堂上的一个小实验作了绝佳类比：早先他试图通过自然语言提示词要求 Agent 在需要用户输入时“播放一段声音提醒”，结果模型频频忘记；后来将其改写为挂接在响应结束事件上的确定性 Hook，课堂现场 Codex 总结完 CI 流程的瞬间，终端立刻“叮”的一声清脆响起。软件开发流程中遍布类似的事件节点：<code>commit</code>、<code>push</code>、发起 Pull Request（PR）、合入主干、推送 Release Tag 等。把动作从“播放提示音”换成“运行 Lint、跑单元测试、构建网页并部署”，就构成了完整的 Hook-Based CI/CD。</p>
+<p>然而，<strong>“配置了检查”与“检查具有强制约束力”是截然不同的两件事</strong>。本地的 Git <code>pre-commit</code> 钩子虽然反馈迅速，却极易被心急的开发者通过 <code>git commit –no-verify</code> 一键跳过<sup class="course-footnote-ref" id="course-footnote-ref-08-5"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-5">5</a></sup>。真正关得住大门的做法，是将关键检查上升为服务端的<strong>必过状态检查（required checks）</strong>，配合<strong>分支保护规则（branch protection）</strong>禁止直接向主干 <code>push</code> 并严格限制绕过权限。借助 GitHub Actions 每月约 2000 分钟的免费算力（或校内 GitLab 的免费容器资源），学生团队也能零成本搭建生产级流水线——蒋炎岩甚至打趣提到，社区已经有人在 GitHub Actions 里利用事件钩子“云端养 Claude Code”来驱动自动迭代循环（当然须精心拆分工作流以防无限自触发）。</p>
+<p>在 Pre-LLM 时代，学生与初级工程师之所以对 <code>.github/workflows/</code> 下动辄数百行的 YAML 配置望而却步，是因为容器环境、权限令牌与平台专有 DSL 构成了高昂的偶然复杂性。进入大模型时代，编写 YAML 配置文件的机械劳动完全可以交给 Agent，但<strong>CI/CD 真正琐碎且决定成败的部分在于业务规则，这些规则必须由人清晰地写入 Spec</strong>。具体而言，至少四类边界场景绝不会随着配置文件生成而自动消失：</p>
+<ul class="course-itemize"><li><p><strong>组合冲突问题</strong>：PR A 与 PR B 各自单独测试全绿，合在一起却破坏构建，怎么办？必须在合并前针对最新主干组合进行验证，在高并发主干仓库中还需引入<strong>合并队列（merge queue）</strong>。</p></li><li><p><strong>偶发失败（Flaky Test）治理</strong>：某条测试十次有一次随机失败，允许自动重跑几次？何时应当隔离？由谁负责根治？</p></li><li><p><strong>生产紧急修复（Override）机制</strong>：线上突发严重故障需立刻热修复时，谁有权特批放行？如何留下不可篡改的审计记录并在事后补齐检查？</p></li><li><p><strong>并发发布竞态</strong>：若两次部署任务同时触发，新版本构建快先一步上线，旧版本随后结束却把网站覆盖回旧版，如何杜绝？必须引入并发组控制与原子产物部署。</p></li></ul>
+<p>以课程网站自动发布为例，我们可以将发布需求明确表达为三项 Spec 约定：（1）PR 每次新增提交均重跑 Lint 与测试，合并前校验与最新 <code>main</code> 的组合，失败一律禁合；（2）<code>main</code> 更新后对当次提交重跑检查并构建静态页面，仅当全绿才部署当次产物至 <code>github.io</code>，失败则维持上一在线版本不变；（3）多次部署重叠时禁止旧产物覆盖新版。代码清单 3 展示了由该 Spec 落实出的典型 GitHub Actions 流水线骨架。这里需要明确区分 <strong>Lint</strong> 与 <strong>Test</strong> 的不同职责：Lint 是不运行业务程序、直接通过静态分析拦截格式违规、可疑写法与项目约定的“最低限度守门员”（蒋炎岩笑言，多年写代码养成的肌肉记忆让他看到缺少规范空格的 <code>a=1</code> 会产生“生理性不适”）；测试则是动态执行代码以验证具体行为，二者互补而不可相互替代。此外，<strong>验收 CI/CD 流水线绝不能只看绿灯，必须主动测试失败路径</strong>：故意提交一次 Lint 报错确认 PR 被锁死，故意制造一次测试失败确认线上站点未被污染，修复后再验证正常更新——检验的是“门是否真的关得住”，而不是“配置文件看起来像那么回事”。</p>
+<figure class="course-code-block"><div class="course-code-caption">依据发布 Spec 编写的 GitHub Actions CI/CD 流水线（含分支门禁与防旧覆新并发控制）</div><pre><code class="language-text">name: Spec-Driven CI and Safe Pages Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Prevent an older, slower deployment from overwriting a newer release.
+concurrency:
+  group: "pages-production-deploy"
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static Lint Gate
+        run: npm run lint
+      - name: Behavioral Test Gate
+        run: npm test
+      - name: Build Site Artifact
+        run: npm run build
+      - name: Upload Pages Artifact
+        if: github.ref == 'refs/heads/main' &amp;&amp; github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' &amp;&amp; github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Verified Artifact
+        id: deployment
+        uses: actions/deploy-pages@v4</code></pre></figure>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-016-agentic-ai-时代的-ci-含金量-jidoka-与防-改卷子-红线"><h4>Agentic AI 时代的 CI 含金量：Jidoka 与防“改卷子”红线</h4>
+<p>进入 Agentic AI 时代，CI 非但没有过时，其工程含金量反而成倍飙升。原因极其简单：<strong>如果说人类开发者是不可信的，那么大语言模型智能体就是一种更极端、更不可信的“异类开发者”</strong>。Agent 具备以光速生成代码的能力，也同样具备以光速制造维护灾难的能力。蒋炎岩结合实际协作观察，总结出 Agent 四类颇具代表性的“非人类偏执”：</p>
+<ol class="course-enumerate"><li><p><strong>文档失控膨胀</strong>：一句话本可交代清楚的说明，动辄写出 20 KB 的巨篇文档，充斥无穷琐碎细节，令人类维护者望而却步。</p></li><li><p><strong>隐性耦合与文档漂移</strong>：即便代码本身已足够自解释（self-explanatory），Agent 仍执着于把推理过程与每处实现细节反复抄写进多份文档中。然而在传统基于文件树的仓库里，<code>doc.md</code> 与 <code>impl.py</code> 之间的语义关联是不可见的；一旦上下文压缩或换由另一轮 Agent 修改源码却未同步更新文档，两者瞬间自相矛盾，整个项目随之滑向 AI slop 的深渊。</p></li><li><p><strong>在细枝末节疯狂用力并污染上下文</strong>：面对前端页面等任务，Agent 往往忽视设计空间的关键取舍，却沉迷于反复调用 Chrome DevTools 截图并将整张高清图片塞入主上下文，导致上下文急剧膨胀、注意力持续涣散（对此，社区近期涌现出让子 Agent 负责前端视觉核验、仅向主上下文回传简短文字摘要的实用技巧）。</p></li><li><p><strong>写出人类无法阅读的代码却盲目自信</strong>：代码勉强能通过狭窄测试，内部结构却晦涩臃肿，模型自身还深信完全可以继续维护。</p></li></ol>
+<p>蒋炎岩引用当时网络上热传的一则思想隐喻来说明人机共维护阶段的紧迫性：人类对于宠物狗而言无异于“超级智能”，全世界约十亿只狗完全无法理解人类建造的金融与科技文明，却依然快乐地生活在人类划定的生态位里。但今天的 AI 尚未成为可以完全交托命运的神明；只要软件项目仍需人类与 AI 共同维护，就绝不能容忍上述偏执落盘。一旦项目跨越阈值滑入 AI slop，便再无回头之路——人类根本无法在 20 KB 的臃肿文档中定位修改点，只能被迫把烂摊子继续喂给 Agent，直到系统彻底失控崩溃。</p>
+<aside class="course-source-callout important"><h4>丰田 Jidoka 哲学与“CI 阻止，Agent 修正”的工程闭环</h4><p>仅仅在团队规范中写一句“请保持文档简洁”，在长达十万行代码、百万 Token 级上下文的项目中根本靠不住——随着上下文增长，模型的注意力必然涣散。真正可靠的做法，是借鉴丰田生产方式中的<strong>异常停线（Jidoka）</strong>原则：把质量检查内嵌到每一道生产工序中，一旦发现异常立即停机，绝不把缺陷传递到下一环节。</p>
+<p>更重要的是，自动检查的报错信息绝不能只有一个冰冷的红叉，而必须明确指出违规位置、违反的规则以及推荐的修复方向（例如告知哪个模块绕过服务层直接访问了数据库、应当改用哪一接口）。由此构成强大的正反馈闭环：<strong>CI 阻止 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 诊断信息定向指导 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> Agent 修正 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 同一套标准复验</strong>。</p></aside>
+<p>图 2 体现了这一源自丰田生产方式 <strong>Jidoka</strong>（异常停线、将质量内建于过程）的思想<sup class="course-footnote-ref" id="course-footnote-ref-08-6"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-6">6</a></sup>，系统梳理了如何将 Agent 的六类典型工程偏执逐一拆解为“可机械判定的自动检查”与“需保留给人类的语义裁决”。</p>
+<figure class="course-source-figure"><img src="./assets/courses/gse/lecture-08/figures/official_slide_13_01_agent-7115e439.webp" alt="“把 Agent 的偏执变成可执行的约束”三列对照表：针对文档暴涨至 20 KB、堆细节造多余抽象、小任务演变为大重构、代码能跑但不可读、改测试掩盖失败以及顺手关闭 CI 规则六类高频问题，逐一映射出字数预算、重复率、Diff 白名单、Lint 与复杂度上限、受保护回归测试、规则变更审批等自动门禁，以及对应的六项人工判断职责。" width="1279" height="720" loading="lazy"><figcaption>“把 Agent 的偏执变成可执行的约束”三列对照表：针对文档暴涨至 20 KB、堆细节造多余抽象、小任务演变为大重构、代码能跑但不可读、改测试掩盖失败以及顺手关闭 CI 规则六类高频问题，逐一映射出字数预算、重复率、Diff 白名单、Lint 与复杂度上限、受保护回归测试、规则变更审批等自动门禁，以及对应的六项人工判断职责。</figcaption></figure>
+<p>需要特别警惕图 2 最后两行所揭示的<strong>“改卷子”红线</strong>。自动检查在闭环中扮演裁判角色，但大模型极度擅长“应试作弊”——遇到测试不通过，它可能顺手删掉断言、改写测试预期，甚至直接禁用某条 CI 规则来换取界面上的一片绿灯。</p>
+<aside class="course-source-callout warning"><h4>删断言得到的绿灯，与修好 Bug 得到的绿灯，颜色相同，含义迥异</h4><p>负责功能实现的开发 Agent，绝对不能拥有单方面调低测试标准或修改 CI 规则文件的权限。现实中测试确实可能因需求变更而过时，架构规则也可能需要演进，但调整评判标准必须回到需求与架构评审层面，实行<strong>开发者与规则批准者权限分离</strong>（例如对测试删除发出高危告警，对 <code>.github/workflows/</code> 及门禁配置启用强制指定人审批）。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-017-本章小结"><h4>本章小结</h4>
+<p>本章从“开发者不可信”这一软件工程第一性原理出发，将状态机每次迁移后的强制核验自然映射为 CI/CD 的历史演进与 Hook 机制。通过区分本地与服务端约束力边界、将发布流程业务规则写入 Spec 并验收失败路径，我们掌握了构建可信流水线的核心原则。面对 Agentic AI 时代智能体特有的四类“非人类偏执”，本章引入丰田 Jidoka 理念，确立了“可操作报错驱动 CI 阻止、Agent 修正”与“规则批准权与代码修改权严格分离”两大铁律，为下一章深入剖析工业界 Agent Native Harness 架构奠定了坚实基础。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-08-heading-018-agent-native-工程实践-harness-架构与工业界范例"><h3>Agent Native 工程实践：Harness 架构与工业界范例</h3>
+<p>当外层执行循环（Ralph Loop）与自动化门禁（CI/CD）有机融合，围绕智能体构建的整套运行环境、工具集、规则约束与反馈闭环，便在当代软件工程中被统称为 <strong>Harness</strong>（中文可意译为“驾驭框架”或“工程马具”）。所谓 <strong>Agent Native 开发</strong>，绝不仅仅是“代码由 AI 生成”，而是从仓库结构的第一天起，就让全部工程知识成为 Agent <strong>找得到、看得见、用得上、验得出</strong> 的一等公民。</p>
+<section class="course-source-section level-4" id="lecture-08-heading-019-openai-harness-engineering-的四大支柱与-closedai-启示"><h4>OpenAI Harness Engineering 的四大支柱与“ClosedAI”启示</h4>
+<p>OpenAI 发布的工程实践文章《Harness engineering: leveraging Codex in an agent-first world》记录了一项从空 Git 仓库起步、完全由智能体编写代码的实验<sup class="course-footnote-ref" id="course-footnote-ref-08-7"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-7">7</a></sup>。人类工程师不再手写业务逻辑，其核心精力全部转向设计环境、表达意图与完善反馈系统。顺着这一思路，任何项目都可以用四个具体问题展开自检：</p>
+<ol class="course-enumerate"><li><p><strong>隐性知识是否已外部化并支持渐进披露？</strong>“团队一直都是这么做的”这类口耳相传的默契，对刚启动一轮会话的 Agent 毫无意义。关键架构决策、背景理由与约束必须进入版本库管理；同时不能把所有细则一股脑塞进巨型提示词，而应由精炼的入口文件（如 <code>AGENTS.md</code>）充当目录索引，引导 Agent 按需查阅深层文档。</p></li><li><p><strong>Agent 能否直接观察程序运行行为？</strong>开发选课页面时，如果每次都依赖人类转述“点完按钮好像没反应”，反馈链路既慢又失真。理想的 Harness 允许每个独立工作区拉起完整的应用实例，让 Agent 自行触发界面操作、抓取服务端日志与网络请求，独立完成缺陷复现。</p></li><li><p><strong>架构品味能否固化为可检查的机械规则？</strong>例如前端组件是否越过业务层直连数据表、关键接口日志是否缺失追踪字段、错误是否沿着约定通道传播。一旦品味转化为带修复指引的 Linter 与结构测试，团队就无需反复向每一代新会话重复口头教诲。蒋炎岩在课堂上以 Claude Code 曾发生 <code>source.map</code> 明文泄露事件为例指出，类似“发布产物严禁包含明文源码映射与 API 密钥”的底线，本就应当固化为不可绕过的发布门禁。</p></li><li><p><strong>技术债清理是否像新陈代谢般持续进行？</strong>大语言模型极擅模仿仓库中已有的代码风格。如果不良模式未能及时肃清，下一轮 Agent 就会批量复制坏样例，导致劣化迅速蔓延全仓。通过后台周期性扫描并提交小规模重构 PR，才能让后续智能体持续看到健康的范本。</p></li></ol>
+<p>然而，当蒋炎岩在课堂上现场翻阅 Codex 公开仓库的 CI 配置文件时，却发现了极具讽刺意味的落差：其公开流水线仅包含三层最基础的常规门禁——PR 阶段跑代码格式、拼写检查与大文件/大函数策略等快速 Lint；合入 <code>main</code> 阶段跑全量单元测试；发布阶段打标签构建。博客中津津乐道的深度架构门控与周期性 Agent 评审脚本，在公开仓库中几乎踪迹全无。蒋炎岩调侃称之为“ClosedAI”的缩影，并作出斩钉截铁的工程判断：<strong>仅靠公开的那几条基础 Lint，绝不可能维持出一个体量庞大却依然富有“人感”的工程项目；其内部服务器背后必然运转着一整套高度发达的 Agent Native 门控体系</strong>。这一落差恰恰警示我们：读懂一篇高屋建瓴的博客，距离亲手建成一套能在自己项目里可靠运转的工程系统，中间仍隔着深厚的实战鸿沟。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-020-工业界把反馈做实的三种进阶实践"><h4>工业界把反馈做实的三种进阶实践</h4>
+<p>超越通用原则，工业界前沿团队在面对具体工程瓶颈时，演化出了三种极具代表性的 Harness 深化机制，分别解决了“工作流边界划分”“多 Agent 并行解耦”与“防作弊独立验收”三大难题。</p>
+<section class="course-source-section level-5" id="lecture-08-heading-021-stripe-minions-blueprint-混合确定性工序与有界重试"><h5>Stripe Minions Blueprint：混合确定性工序与有界重试</h5>
+<p>并非工作流里的每一步都值得耗费算力让模型自由决策。Stripe 在介绍其端到端编码智能体 Minions 时，提出了 <strong>Blueprint</strong> 混合编排架构<sup class="course-footnote-ref" id="course-footnote-ref-08-8"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-8">8</a></sup>：将开发流水线显式拆分为两类节点——需要理解语义与权衡方案的步骤（实现功能需求、分析并修复 CI 失败）交由 Agent 执行；而每次必做且操作方式完全确定的固定工序（运行本地 Linter、格式化、推送远端分支）则直接写死为确定性程序代码，绝不调用模型。</p>
+<p>此外，Stripe 严格限制完整 CI 最多仅执行两轮（本地先自动修正 Lint <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 推送分支跑首次 CI <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 对无法自动修复的报错交由 Agent 修正一轮 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 二次推送跑 CI 后，无论结果如何均移交人类工程师审查）。其背后的工程权衡非常清醒：<strong>盲目无限重试存在急剧递减的边际收益</strong>。当连续失败未能带来新的诊断信息时，及时止损并将控制权交回人类，远比放任模型原地打转烧毁预算高效得多。代码清单 4 提炼了这一“确定性工序 + 有界智能体修复”的编排范式。</p>
+<figure class="course-code-block"><div class="course-code-caption">Stripe Minions Blueprint 风格的确定性与智能体混合编排及有界重试伪代码</div><pre><code class="language-python">def run_minion_blueprint(task_spec: str, max_ci_rounds: int = 2) -&gt; str:
+    # Step 1 (Agentic): Implement the requested change from specification.
+    agent_implement(task_spec)
+
+    for round_idx in range(1, max_ci_rounds + 1):
+        # Step 2 (Deterministic): Always run fast local autofix and lint.
+        lint_ok, lint_diag = run_deterministic_lint_and_autofix()
+        if not lint_ok:
+            agent_repair_with_diagnostics(lint_diag)
+            continue
+
+        # Step 3 (Deterministic): Push branch and trigger remote CI suite.
+        push_branch_deterministic()
+        ci_ok, ci_diag = run_remote_ci_suite()
+        if ci_ok:
+            return "READY_FOR_HUMAN_REVIEW"
+
+        # Step 4 (Bounded Agentic Repair): Only retry within strict budget.
+        if round_idx &lt; max_ci_rounds:
+            agent_repair_with_diagnostics(ci_diag)
+
+    # Hand off to human engineer rather than burning tokens on diminishing returns.
+    return "ESCALATE_TO_HUMAN_WITH_DIAGNOSTICS"</code></pre></figure>
+</section>
+<section class="course-source-section level-5" id="lecture-08-heading-022-anthropic-16-agent-c-编译器-验证方式重塑任务可分性"><h5>Anthropic 16-Agent C 编译器：验证方式重塑任务可分性</h5>
+<p>并行启动更多 Agent 就能线性提速吗？Anthropic 在让 16 个并行 Claude 实例协作开发 C 编译器并尝试编译 Linux 内核的实验中，迎头撞上了一个经典并发死局<sup class="course-footnote-ref" id="course-footnote-ref-08-9"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-9">9</a></sup>：尽管团队已经用版本控制为 16 个智能体分配了独立进程，但一旦开始编译庞大的 Linux 内核，所有 Agent 都会立刻撞上第一个暴露出来的全局编译错误，随即争先恐后地重复修复同一个 Bug，导致彼此的提交互相覆盖，整个并行集群原地卡死。</p>
+<p>Anthropic 的破局之举堪称神来之笔：<strong>引入成熟的 GCC 作为可信参照物（oracle），重塑了任务的粒度与可分性</strong>。他们让 GCC 负责编译内核中绝大多数源文件，只将互不重叠的小子集交给自研新编译器处理；一旦某个子集编译失败，再将其中部分文件切换回 GCC，利用类似二分定位的思路迅速将失败范围收敛至最小触发集合。如此一来，16 个智能体瞬间拥有了各自独立、互不干扰的待修文件子集，真正释放了并行吞吐。当然，个别文件单独编译通过后，仍需在集成阶段检验文件组合是否暗藏跨编译单元的链接或 ABI 缺陷。这一案例深刻揭示：<strong>盲目堆砌 Agent 数量之前，先改造验证反馈机制以提高任务可分性，往往事半功倍</strong>。</p>
+</section>
+<section class="course-source-section level-5" id="lecture-08-heading-023-strongdm-软件工厂-独立验收场景与-digital-twin-universe"><h5>StrongDM 软件工厂：独立验收场景与 Digital Twin Universe</h5>
+<p>为防范智能体用 <code>return true</code> 等投机代码应付狭窄的单元测试，或通过修改测试脚本来“迁就”错误实现，StrongDM 团队在其软件工厂实践中采取了“考教分离”的严格隔离策略<sup class="course-footnote-ref" id="course-footnote-ref-08-10"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-10">10</a></sup>。一方面，他们将端到端用户故事抽象为独立的<strong>验收场景（scenarios）</strong>，专门存放于主代码库之外充当“考场留底试卷”，开发 Agent 无法随意窥探或篡改；同时，针对自身包含非确定性 AI 组件的产品，不再只看单次运行是否全绿，而是统计多条执行轨迹中真正满足用户意图的比例。</p>
+<p>另一方面，真实软件往往重度依赖 Slack、Okta 等外部第三方服务，既难以在测试中高频轰炸，又很难稳定复现罕见故障。StrongDM 由此提出了<strong>数字孪生宇宙（Digital Twin Universe，DTU）</strong>：为关键外部服务构造高保真的行为替身，先与真实线上服务逐项对照校准以消除行为偏差，再在本地沙箱中高频重放极端边界与故障场景。将这一思路迁移到选课系统，我们就可以为开发 Agent 搭建专属“陪练考场”，反复演练“最后一名额恰好被他人抢走”“选课请求已在服务端落库，但网络抖动导致响应丢失”等高危异常，而不必等到真实学生在选课日踩坑。同时必须牢记，行为替身本身需要持续与真实系统对账校验，否则我们只是亲手打造了一间特别容易拿满分的虚假考场。</p>
+</section>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-024-开源标杆深度巡礼-deepseek-harness-与自研工作流对照"><h4>开源标杆深度巡礼：DeepSeek Harness 与自研工作流对照</h4>
+<p>相比闭源商业团队语焉不详的经验总结，蒋炎岩在课堂上花费大量篇幅高度赞誉并逐文件深度拆解了开源标杆项目——<strong>DeepSeek Harness</strong>。该项目不仅完全开源了面向 Agent Native 开发的精密门控体系，更慷慨保留了自 2026 年 6 月 10 日空仓库起步以来的完整 Git 演化历史，堪称可供学习者直接解剖的活体教科书。图 3 所呈现的官方幻灯片插画，以极具辨识度的视觉隐喻点出了“Harness”一词的精髓：在代表 DeepSeek 模型的蓝色鲸鱼元素本体之外，整套工程化工具链、战术装备与严密门禁如现代单兵武装一般层层包裹，才使模型具备了在复杂工程战场上持续稳定作战的能力。</p>
+<figure class="course-source-figure"><img src="./assets/courses/gse/lecture-08/figures/official_slide_19_01_item-1c6a13bc.webp" alt="官方幻灯片“DeepSeek Harness”主题概念插画：一位融合 DeepSeek 蓝色鲸鱼特征（蓝尾与鱼鳍头饰）的蓝白女仆装动漫角色，全身配备突击步枪、战术背心、弹匣袋、护膝与通信耳机等现代武装。画面形象隐喻了 Harness 的核心内涵——基座模型本身只是核心个体，唯有为其装配完备的工程工具链、状态机与门控设施，才能稳定交付高质量软件。" width="1279" height="720" loading="lazy"><figcaption>官方幻灯片“DeepSeek Harness”主题概念插画：一位融合 DeepSeek 蓝色鲸鱼特征（蓝尾与鱼鳍头饰）的蓝白女仆装动漫角色，全身配备突击步枪、战术背心、弹匣袋、护膝与通信耳机等现代武装。画面形象隐喻了 Harness 的核心内涵——基座模型本身只是核心个体，唯有为其装配完备的工程工具链、状态机与门控设施，才能稳定交付高质量软件。</figcaption></figure>
+<section class="course-source-section level-5" id="lecture-08-heading-025-破解-双语文档地狱-三套件对等契约与关系视图"><h5>破解“双语文档地狱”：三套件对等契约与关系视图</h5>
+<p>克隆 DeepSeek Harness 仓库的第一印象，往往是其异乎寻常的目录组织方式。蒋炎岩道出了背后极富洞察的现实动因：作为中国本土团队打造却又面向全球开源的工程项目，它面临着两难的语言抉择。对于中文母语者而言，大脑的快速直觉视觉通道（System 1）扫读中文文档的速度大约比阅读英文快一倍，这意味着用中文撰写和审阅架构文档能大幅提升信息检索与判断效率；然而面向国际社区又必须同步维护高质量英文文档。在传统开发模式下，面对仓库里数以百计的文档文件，随手修改中文却忘改英文（或反之）几乎必然导致“双语维护地狱”。</p>
+<p>DeepSeek Harness 给出的解法令人拍案叫绝——<strong>三套件配对契约（sidecar contract）加自动化一致性门禁</strong>。在约定范围内，每一篇文档均在同目录下维护三个兄弟文件：中文版 Markdown、英文版 Markdown，以及一个记录双方内容哈希的伴生元数据文件（<code>.i18n.yaml</code>）。该设计确立了四条精巧机制：</p>
+<ol class="course-enumerate"><li><p><strong>两侧对等权威</strong>：没有谁天然凌驾于谁之上，当次哪一侧先被编辑，哪一侧就自动成为本次同步的权威源（source of truth）。</p></li><li><p><strong>哈希结合 Git 历史精准判新</strong>：伴生文件记录上一次同步达成一致时双方的哈希值。将当前工作区文件哈希与 <code>.i18n.yaml</code> 以及 Git 历史比对，程序便能毫不模糊地识别出哪一侧发生了变更、哪一侧已过时。</p></li><li><p><strong>最小补丁（Patch-based）增量翻译</strong>：检测到失配后，由 Agent 仅针对修改的差异片段（diff）对另一侧文档的对应段落进行精准修补，而非全文重译，最大程度保持上下文稳定性与文风连贯。</p></li><li><p><strong>门禁卡死</strong>：通过 <code>pnpm run verify:translation-parity</code> 强制校验所有配对哈希，一旦失配即在 CI 中直接阻断合入。</p></li></ol>
+<aside class="course-source-callout important"><h4>软件项目本质是关系网络，而非孤立的目录树</h4><p>三套件设计在物理文件层面上确实牺牲了目录树的视觉整洁——每篇文档旁边都多出了伴生文件与另一语种副本。蒋炎岩借此点出了一条深刻的软件工程哲学：<strong>软件项目内部的文档、源码与契约天然构成一张错综复杂的关系网络，强行塞进扁平的文件系统目录树本就是一种妥协</strong>。而化解物理杂乱的方法极其轻巧：通过本地 IDE 视图投影（例如在个人 <code>.vscode</code> 配置中设置文件排除规则），中文开发者可以一键隐藏所有英文文档与 <code>.i18n.yaml</code>，英文开发者则反向隐藏中文文件与元数据，双方都能在零视觉干扰的“母语视图”下获得原生的开发体验，底层的 Agent Native 门控则在后台默默守护全局一致性。</p></aside>
+</section>
+<section class="course-source-section level-5" id="lecture-08-heading-026-将-人感-做成可校准规范与多维机械门禁集群"><h5>将“人感”做成可校准规范与多维机械门禁集群</h5>
+<p>追溯 DeepSeek Harness 的提交史可以看到一套清晰的工程演进路线：早在 2026 年 6 月 25 日项目萌芽期，核心作者（蒋炎岩提及熟悉的内测群开发者）便率先确立了 <code>Terminology</code> 全仓中英术语统一约定；7 月 3 日迅速落地对等权威侧车契约并强制接入自动化流水线。蒋炎岩将其与前 LLM 时代的 Python Docstring、Javadoc 及 C++ Doxygen 作了精彩类比——当年先辈们通过内嵌注释语法由工具提取 API 文档以保证“代码与文档百分百同步”；而在 Agent Native 时代，这一经典智慧被升华为面向多语种设计文档与架构契约的自动化校验生态。</p>
+<aside class="course-source-callout knowledge"><h4>从 Javadoc/Doxygen 到 DeepSeek Harness：文档一致性的代际跃迁</h4><p>前 LLM 时代的文档同步工具主要解决“函数签名与 API 注释”之间的低层次一致，且仍依赖人类手动维护高层次设计文档。DeepSeek Harness 则把一致性校验推向了全仓语义与结构层面：不仅检查所有交叉引用链接合法（杜绝死链），甚至引入 <code>verify-type-equivalence</code> 机械核验文档代码块中粘贴的接口类型定义是否与真实源码<strong>逐字一致</strong>，彻底根除了“代码改了接口、文档停留在上个月”的顽疾。进一步地，还可探索在段落级对中英核心术语（如 AI 与“人工智能”）的词频建立带合理容差窗口的统计检查，在防止语义漂移与避免误杀之间取得平衡。</p></aside>
+<p>综观 DeepSeek Harness 的全貌，正是几十条看似细小、却严丝合缝的机械化约束叠加在一起，才让如此庞大体量的 AI 参与代码库依然保持清爽的“人感”：</p>
+<ul class="course-itemize"><li><p><strong>渐进披露的指令与风格校准</strong>：按目录子树分层布设 <code>AGENTS.md</code>，将写作风格样本（如 <code>style</code> 样例文档）、术语表与专项 Skills 置于按需加载位置，避免一次性撑爆上下文；同时通过 Skills 将“怎么做（方法论）”与“做什么（具体需求）”彻底解耦。</p></li><li><p><strong>文档字数硬预算（<code>verify-doc-budgets</code>）</strong>：用程序硬性卡死关键入口文档体积（例如根目录文档 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\le 1960"><mrow><mo>≤</mo><mn>1960</mn></mrow></math></span> 字、架构文档 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\le 2400"><mrow><mo>≤</mo><mn>2400</mn></mrow></math></span> 字），从源头扼杀 Agent 动辄吐出 20 KB 废话的冲动。</p></li><li><p><strong>显式状态机任务簿（<code>agent-notes</code>）</strong>：将迭代任务划分为 <code>proposed</code>、<code>implemented</code>、<code>rejected</code> 与 <code>archived</code> 等明确状态，构成仓库原生的 Ralph Loop 状态载体。</p></li><li><p><strong>三层立体评审防线</strong>：由“本地自证 + 全量机械 CI 门禁（涵盖 <code>doc-sync</code>、<code>static</code>、<code>coverage</code>、<code>snapshot</code>、客户端 UI 及入口点核验等）+ 人工语义评审与打分”共同把关，新增文案须通过语义审查。</p></li></ul>
+<p>代码清单 5 汇总了 DeepSeek Harness 中最具代表性的伴生元数据契约与多维门禁编排结构。</p>
+<figure class="course-code-block"><div class="course-code-caption">DeepSeek Harness 风格的双语伴生契约（.i18n.yaml）与多维机械门禁校验清单示意</div><pre><code class="language-text"># Example: docs/architecture.i18n.yaml (peer-authority sidecar)
+pair:
+  zh: docs/architecture.zh.md
+  en: docs/architecture.en.md
+synced_hashes:
+  zh_sha256: "8f4c1a9e...3d2b"
+  en_sha256: "7a10e5bc...91f4"
+policy:
+  update_mode: minimal-patch
+  terminology_glossary: docs/i18n/terminology.md
+  style_reference: docs/i18n/style-samples.md
+
+# Example: package.json verification gates executed in CI
+#   "verify:doc-budgets":         "node scripts/check-doc-budgets.mjs"
+#   "verify:translation-parity":  "node scripts/check-i18n-parity.mjs"
+#   "verify:cross-links":         "node scripts/check-markdown-links.mjs"
+#   "verify:type-equivalence":    "node scripts/check-doc-types.mjs"
+#   "ci:all": "pnpm verify:doc-budgets &amp;&amp; pnpm verify:translation-parity
+#              &amp;&amp; pnpm verify:cross-links &amp;&amp; pnpm verify:type-equivalence
+#              &amp;&amp; pnpm ci:static &amp;&amp; pnpm ci:coverage &amp;&amp; pnpm ci:snapshot"</code></pre></figure>
+</section>
+<section class="course-source-section level-5" id="lecture-08-heading-027-蒋炎岩课题组自研-agent-native-工作流实践"><h5>蒋炎岩课题组自研 Agent Native 工作流实践</h5>
+<p>在剖析 DeepSeek Harness 的同时，蒋炎岩也分享了自己课题组正在实际运行的一套 Agent Native 协作体系，二者异曲同工又各具特色：</p>
+<ol class="course-enumerate"><li><p><strong>可视化架构看板（Agent Dashboard）</strong>：团队维护一份结构化的 <code>architecture.md</code>，可自动渲染生成系统模块架构图；配合记录各任务当前状态（已完成、进行中）的日志簿 <code>logbook</code>，经由 GitLab CI 自动联动后，系统会直接在架构图对应模块上实时标注“当前有几个 Agent 正在此模块作业”以及“估计完成进度百分比”。作为总架构师，面对多位学生及其各自驾驭的多路并行 Agent，只需扫一眼实时架构看板，便能掌控全局进展、预判数小时后的项目走向并及时纠偏（未来甚至可进一步探索由统一的主调度 Agent 接管任务派发）。</p></li><li><p><strong>带执行语义的扩展 Markdown 代码块</strong>：受“文档接口与源码逐字一致”启发，课题组进一步扩展了 Markdown 围栏代码块（fenced code block）的轻量级元语法，允许显式声明某段文档代码块须出现于何处源码或与哪项构件存在何种绑定关系，并由脚本自动核验。</p></li><li><p><strong>按需触发的分层 CI 提速</strong>：由于人类大部分时间是在规划模式（plan mode）下与 AI 协同撰写 <code>logbook</code> 计划，团队配置了路径感知规则——仅修改 <code>logbook</code> 规划文档而不触及业务代码时，自动跳过耗时的代码全量 CI，在严密门控与高频迭代体验之间取得平衡。</p></li></ol>
+<p>表 2 横向对比了本讲剖析的五类工业界与开源 Agent Native 工程实践，便于读者在设计自有项目 Harness 时按图索骥。</p>
+<figure class="course-table-figure"><figcaption>五大工业界与开源 Agent Native Harness 实践横向对比</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>实践范例</strong></th><th><strong>直击核心痛点</strong></th><th><strong>标志性 Harness 机制</strong></th><th><strong>可迁移工程启示</strong></th></tr><tr><td>OpenAI Codex Harness</td><td>隐性知识缺失、反馈失真、坏模式扩散</td><td><code>AGENTS.md</code> 目录索引、独立实例可观测、架构 Linter、后台小规模清理 PR</td><td>先把知识、观测与品味外部化；谨防盲信未开源细节的摘要式博客</td></tr><tr><td>Stripe Minions Blueprint</td><td>固定工序不稳定、CI 无限重试烧算力</td><td>确定性程序节点与智能体节点显式混排；完整 CI 最多两轮后交回人工</td><td>明确工序写死为普通代码，给智能体修复设置硬性轮次熔断</td></tr><tr><td>Anthropic C 编译器实验</td><td>16 个并行 Agent 全员撞同一 Bug 互相覆盖</td><td>引入 GCC 作为可信参照物，二分缩小失败文件子集实现并行解耦</td><td>扩充 Agent 数量前，先升级验证参照系以提升任务可分性</td></tr><tr><td>StrongDM Software Factory</td><td>Agent 用投机实现敷衍测试或偷偷改测试</td><td>仓外独立端到端 Scenarios、多轨迹满意度评估、Digital Twin Universe 替身</td><td>考教分离防“改卷子”；用校准后的服务替身高频演练故障边界</td></tr><tr><td>DeepSeek Harness（开源）</td><td>双语文档漂移、文档暴涨、接口与源码脱节</td><td>三套件对等契约、内容哈希门禁、字数硬预算、类型逐字等价校验、分层指令</td><td>把项目视作关系网络，以多维轻量机械门禁守住大型 AI 仓库“人感”</td></tr></tbody></table></div></figure>
+</section>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-028-本章小结"><h4>本章小结</h4>
+<p>本章全面展开了 Agent Native 开发的核心载体——Harness 工程架构。从 OpenAI 提出的知识外部化、直接可观测、品味机械化与持续清理四大支柱出发，我们既剖析了“ClosedAI”开源门控与内部实践之间的信息差，又系统提炼了 Stripe 混合有界编排、Anthropic 参照系并行解耦与 StrongDM 独立考场及数字孪生三大进阶模式。最后，通过深度解剖开源标杆 DeepSeek Harness 的双语对等契约与多维机械门禁体系，并对照蒋炎岩课题组的架构看板实践，我们切实看到了顶级工业界经验如何凝结为一行行可执行的代码约束。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-08-heading-029-经验的边界-架构重构与算力时代的-斩杀线"><h3>经验的边界、架构重构与算力时代的“斩杀线”</h3>
+<p>看完上述精妙的门控与 Harness 设计，初学者极易产生一种错觉：“这些规则看上去如此合情合理，难道不是稍微想想就能设计出来的吗？”蒋炎岩对此给出了极为清醒的泼冷水式提醒：<strong>这些看似理所当然的机制，几乎全都是真实做过、惨烈失败过、反复修正过之后沉淀下来的真经验</strong>。仅凭坐在教室里当“语言律师”空想，思维会被牢牢禁锢在当下狭窄的上下文里，根本无从窥见设计空间中那些真正致命的边界。更进一步，即便搭建了近乎完美的 Harness 与持续清理机制，软件工程依然存在技术债清理无法越过的根本边界，以及 AI 时代悄然逼近的社会性挑战。</p>
+<section class="course-source-section level-4" id="lecture-08-heading-030-垃圾回收解决不了失效的架构假设"><h4>垃圾回收解决不了失效的架构假设</h4>
+<p>在上一章中，我们赞赏了周期性提交小规模重构 PR 以遏制坏模式扩散的做法。如果借用编程语言领域的概念作工程维护类比，这种日常清理恰如<strong>垃圾回收（garbage collection）</strong>——它负责消除代码重复、对齐文档、统一接口规范、清理死代码。然而，正如内存垃圾回收永远无法把一个指数级复杂度的错误算法优化成线性算法一样，<strong>工程层面的持续垃圾回收，也绝对解决不了建立在失效架构假设之上的根本危机</strong>。</p>
+<p>考虑一个经典的分布式存储演进场景：系统初期假设所有用户数据均写入单一主数据库节点，再挂载若干保存完整数据副本的只读从节点来分担查询流量。用户规模尚小时，这一架构简洁直观、运行如飞；可一旦写入量与总数据量持续飙升，单纯增加更多只读副本不仅无法解除瓶颈，反而可能雪上加霜——因为每一个全量副本仍必须重放主库的全部写入操作，磁盘 I/O 与主从复制延迟终将突破物理极限。此时，哪怕你的代码通过了最严苛的 Lint、文档与接口逐字对齐、技术债清零，也丝毫无法改变系统的负载拓扑。蒋炎岩在课堂上分享了自己指导学生应对架构烂尾的实用策略：当深度优先探索已经走入架构死胡同时，不要在泥潭里无休止地小修小补，而应果断<strong>新开一份空白干净的架构骨架，再将旧系统中有价值的业务功能按清晰边界逐块迁移进去</strong>。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-031-三大历史警示-从架构僵化到-ai-时代的-slop-化陷阱"><h4>三大历史警示：从架构僵化到 AI 时代的 Slop 化陷阱</h4>
+<p>真实的商业与软件演化史上，不乏因架构改不动或核心需求假设落空而折戟沉沙的著名案例。课堂集中剖析了互联网时代的三面镜子，映射出 Agent 时代依然无法绕开的深层风险：</p>
+<ol class="course-enumerate"><li><p><strong>Friendster：看出怎么改，不等于组织改得动</strong>。作为早期社交网络先驱，Friendster 曾以惊人速度聚拢海量用户，随后却因频繁延迟与宕机在竞争中迅速掉队。亲历该系统危机的数据库工程师 Dathan Pattishall 在 2006 年的复盘中详尽剖析了上述单主库加全量副本所遭遇的写入复制与 I/O 灾难<sup class="course-footnote-ref" id="course-footnote-ref-08-11"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-11">11</a></sup>。他敏锐地提出了按用户维度水平分片（sharding）的架构重构方案，让每台服务器只承载局部数据与相应负载；但据其记述，受限于内部组织环境与协调阻力，这一方案未能在 Friendster 顺利推进，反而在他随后效力的 Flickr 落地并大获成功。诚然，单份技术复盘不能涵盖一家企业兴衰的全部原因，却清晰暴露出一道铁律：<strong>及时重构既需要看清架构边界的技术判断，更需要组织具备调整分工、迁移数据与承担阵痛期的真实执行力</strong>。一直修补局部症状，不过是在更勤奋地维护一个早已失效的前提。</p></li><li><p><strong>Webvan：未经验证的需求密度与重资产放大效应</strong>。互联网泡沫时期的生鲜电商 Webvan 设想了极具吸引力的“网上买菜、快速送达”蓝图，并斥巨资兴建高度自动化的区域仓储配送中心。然而，仓储设施能吞吐多少订单，与真实市场能贡献多少订单密度，是截然不同的两件事。据其 2000 年向美国证券交易委员会（SEC）提交的 Form 10-K 年报披露，旗下配送中心的实际业务量低于设计容量的 40%，且尚无任何一座设施达到实现正向现金流盈利所需的订单门槛，公司最终于 2001 年 7 月申请破产<sup class="course-footnote-ref" id="course-footnote-ref-08-12"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-12">12</a></sup>。工程分析从中提炼的教训直白而沉重：在核心需求密度尚未被轻量原型验证之前，重资产或重型工程的盲目扩张会把一次判断失误的试错代价放大到致命程度。</p></li><li><p><strong>Quibi：内容与技术齐备，不等于独立产品假设成立</strong>。2020 年上线的移动端精品短视频平台 Quibi 汇聚了雄厚资本、好莱坞级制作阵容与精细的移动交互技术，却在运营短短数月后宣布关停。其管理层在公开告别信中反思，失败可能源于两大因素的叠加：构想本身不足以支撑一款独立的流媒体订阅服务，以及推出时机不佳<sup class="course-footnote-ref" id="course-footnote-ref-08-13"><a href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-08-13">13</a></sup>。尽管告别信属于管理层事后归因而非严谨的受控实验，但它足以警醒每一位工程师：拥有精良技术、精美界面与完整功能，依然不代表用户真正需要这样一个产品。</p></li></ol>
+<aside class="course-source-callout warning"><h4>AI 时代的新型幻觉：好想法如何在“全绿测试”中滑向 Slop 化</h4><p>大语言模型智能体让代码实现变得空前廉价，却从未让上述架构、运营与需求验证风险消失。恰恰相反，一个原本闪耀着世界级灵光的想法，如果交由缺乏工程判断力的“草台班子”驱动 Agent 盲目狂奔，就会迅速陷入<strong>Slop 化</strong>陷阱：仓库里以惊人速度涌现出精美页面、庞大文档与满屏功能，局部单元测试一路绿灯，仿佛越来越像成熟商业成品；但隐藏其中的冗余代码、重复逻辑与未经证实的需求假设正层层堆积，把真正亟待验证的关键命题彻底掩埋。最终，好想法不仅在混乱中自行枯萎，还极易被经验更老到的竞争者轻松收割。因此，快速做原型与果断大重构绝不矛盾——原型负责撞击现实，反馈负责指出病灶，重构则把新认知落为新结构。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-032-实践机会-token-门槛与教育过渡期的-斩杀线"><h4>实践机会、Token 门槛与教育过渡期的“斩杀线”</h4>
+<p>行至课程尾声，蒋炎岩将目光从技术框架抬升至一个极具现实紧迫感的<strong>社会性威胁</strong>。软件工程的判断力从来不是背诵教条得来的，它只能诞生于高频次、跨系统的比较与亲历：面对相似需求，为何某套设计简洁通透，另一套却越改越乱？同一条静态检查规则，为何在甲项目里立竿见影，在乙项目里却只制造噪音？究竟何时该继续局部修补，何时必须壮士断腕推倒重构？<strong>不做很多次、不失败很多次、不见过很多个真实系统，就不可能真正做好软件工程</strong>。</p>
+<p>在 Agent Native 时代，模型处理与生成的计量单位 <strong>Token</strong> 直接对应着自主开发试错的物质资源门槛。为了直观刻画算力预算、反馈环境与个人学习能力三者在工程判断力积累中的交互关系，我们可以写出如下抽象的概念模型：</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\Delta J = \eta \cdot \sum_{k=1}^{N(B_{\mathrm{tok}})} q_k \cdot \mathbb{I}(\text{可观测反馈与反思闭环有效}),"><mrow><mi>Δ</mi><mi>J</mi><mo>=</mo><mi>η</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></mrow></msub><mo stretchy="false">)</mo></mrow></munderover><msub><mi>q</mi><mi>k</mi></msub><mo>·</mo><mi>𝕀</mi><mo stretchy="false">(</mo><mtext>可观测反馈与反思闭环有效</mtext><mo stretchy="false">)</mo><mo>,</mo></mrow></math></figure>
+<p>其中，<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\Delta J"><mrow><mi>Δ</mi><mi>J</mi></mrow></math></span> 表示学习者在一段实践周期内获得的有效工程判断力增量；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="B_{\mathrm{tok}}"><mrow><msub><mi>B</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></mrow></msub></mrow></math></span> 为可供自主支配的 Token 预算，直接决定了可开展的高质量独立试错轮次上限 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N(B_{\mathrm{tok}})"><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="q_k \in [0, 1]"><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span> 刻画第 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="k"><mrow><mi>k</mi></mrow></math></span> 轮试错的反馈保真度（即 Harness 是否暴露了真实失败而非虚假绿灯）；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathbb{I}(\cdot) \in \{0, 1\}"><mrow><mi>𝕀</mi><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">}</mo></mrow></math></span> 为指示函数，标识该轮尝试是否真正触发了有效的失败复盘与结构化改进；系数 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\eta \ge 0"><mrow><mi>η</mi><mo>≥</mo><mn>0</mn></mrow></math></span> 则综合表征学习者的<strong>学习动机与学习能力</strong>。</p>
+<p>这一概念公式揭示了当下正在发生的两重残酷分化。第一重分化来自<strong>资源门槛</strong>：蒋炎岩坦言，学期初那句“没有 Token 的学生应该立即退学”虽是课堂玩笑，背后却隐藏着无法回避的现实——若 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="B_{\mathrm{tok}} \to 0"><mrow><msub><mi>B</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></mrow></msub><mo>→</mo><mn>0</mn></mrow></math></span>，试错轮次 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N(B_{\mathrm{tok}})"><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></mrow></msub><mo stretchy="false">)</mo></mrow></math></span> 便急剧萎缩，“没有 Token，就没有做很多次尝试的机会”，实践机会的落差将在短短数年内滚雪球般积累为难以逾越的判断力鸿沟。</p>
+<p>第二重分化则直接冲击着传统的职场晋升与高等教育生态，形成蒋炎岩口中令人警醒的<strong>“斩杀线”</strong>。过去，企业愿意以“师傅带徒弟”的方式雇佣尚不成熟的应届毕业生，是因为看重其在数年历练后的长期成长潜力；大学导师指导博士生，也遵循着从零培养到独立产出的学徒周期。然而，当一款仅需 20 美元月费的高阶订阅模型（例如 Claude Pro 驱动的前沿推理模型），在资深工程师精心打磨的 Harness 驾驭下，其工程产出与稳定度已经逼近甚至超越许多刚毕业的本科生乃至部分在读博士生时，追求效率最大化的商业组织便会作出冰冷的理性选择：<strong>给一位资深工程师配备充足的 Token，而不是花费四五年时间与漫长回报周期去培养一名新人</strong>——更何况基座模型本身的能力曲线还在持续陡峭攀升。</p>
+<p>更深层的隐忧在于传统高校的制度惯性。按理说，非盈利导向的大学本应承担起托举新人跨越“斩杀线”的社会缓冲职能；但蒋炎岩坦率剖析了当代高校的现实困境：当学术评价与考核日益围绕科研经费、论文产出与各类人才头衔金字塔运转，高校在某种程度上也呈现出另一套 KPI 化、类企业化的运作逻辑，同时又受制于庞大的组织惯性而难以迅速革新教学形态。蒋炎岩甚至在课堂上抛出大胆的思想实验：传统讲授式大学体系正面临严峻挑战，反倒是那些以资本化机制重金汇聚顶尖人才打磨“样板课”、再以“教师 + AI”高效规模化交付的新型教育组织（他以学而思早年的标准化样板课模式作类比），在响应速度上可能率先重塑学习体验。图 4 定格了本讲尾声最富冲击力的视觉警示：在适应新时代的“未来的大学”尚未成熟之前，如果实践阶梯在“尝试”与“失败”之后因 Token 归零而轰然断裂，学习者便会被挡在通往“反馈”与“重构”的深渊彼岸。</p>
+<figure class="course-source-figure"><img src="./assets/courses/gse/lecture-08/figures/official_slide_24_01_token-abdeace0.webp" alt="官方幻灯片“这不就斩杀了吗……”概念插画：左侧背负书包、手捧笔记本电脑的学习者停驻在标有“尝试”“失败”两级断崖石阶上，头顶显示已耗尽的“Token：0”空进度条；悬崖断裂处加盖红色印章“学习机会被斩断”；深渊对岸的高崖上则是通往“未来的大学”的“反馈”“重构”两级阶梯，隐喻实践资源匮乏与教育过渡期滞后共同造成的成长断层。" width="1280" height="720" loading="lazy"><figcaption>官方幻灯片“这不就斩杀了吗……”概念插画：左侧背负书包、手捧笔记本电脑的学习者停驻在标有“尝试”“失败”两级断崖石阶上，头顶显示已耗尽的“Token：0”空进度条；悬崖断裂处加盖红色印章“学习机会被斩断”；深渊对岸的高崖上则是通往“未来的大学”的“反馈”“重构”两级阶梯，隐喻实践资源匮乏与教育过渡期滞后共同造成的成长断层。</figcaption></figure>
+<aside class="course-source-callout important"><h4>算力只是入场券：学习动机、学习能力与开源社区的破局之道</h4><p>回到公式中的乘数项 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\eta"><mrow><mi>η</mi></mrow></math></span>，绝不能将上述警告曲解为“花钱烧越多 Token 就一定学得越好”。如果缺乏追问失败根因的韧性、读懂优秀架构设计的能力以及把观测转化为下一轮可验证改进的自觉（即 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\eta \approx 0"><mrow><mi>η</mi><mo>≈</mo><mn>0</mn></mrow></math></span>），单纯让 Agent 不停吐出代码与日志，同样无法沉淀出一丁点真正的工程判断力。</p>
+<p>值得庆幸的是，尽管不少商业巨头将最核心的内部 Harness 束之高阁，但<strong>开源社区依然为每一位有心学习者敞开了大门</strong>。正如蒋炎岩在结课之际动情强调的，他自己对现代软件工程的理解与这门课程的底气，很大程度上都得益于开源社区的无私馈赠。像 DeepSeek Harness 这样从空仓库起步、将完整门禁与演化史公之于众的顶尖开源项目，正是年轻学习者跨越信息壁垒的最佳起点——亲手拉取代码、解剖其每一条校验脚本的来龙去脉，并在真实项目中完成多轮带反馈的失败与重构，正是对抗“斩杀线”最切实的武器。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-033-本章小结"><h4>本章小结</h4>
+<p>本章将视角从“如何搭建 Harness”提升至“Harness 的能力边界与人的成长危机”。我们首先辨析了工程“垃圾回收”与根本性架构重构的本质差异，并通过 Friendster 数据库分片受阻、Webvan 重资产失配与 Quibi 需求证伪三起经典案例，揭示了 AI 低成本生成浪潮下项目在全绿测试掩护中“Slop 化”的隐蔽威胁。随后，本章以概念模型刻画了 Token 试错资源、高保真反馈与个人学习能力的乘数关系，直面算力门槛与教育过渡期叠加引发的“斩杀线”风险，并指出依托开源社区优秀工程范本开展高频有反馈实践的突围路径。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-08-heading-034-总结与延伸"><h3>总结与延伸</h3>
+<section class="course-source-section level-4" id="lecture-08-heading-035-全讲核心脉络回顾"><h4>全讲核心脉络回顾</h4>
+<p>本讲围绕<strong>Agent Native 开发</strong>这一核心命题，完成了从抽象认知论、执行架构、自动化门禁、工业界标杆解剖到社会性反思的五层递进：</p>
+<ol class="course-enumerate"><li><p><strong>原型证伪（第 1 节）</strong>：软件工程是 Intent–Spec–Implementation 的两级一对多设计空间搜索。克服单模型受 RL 激励诱发的过早 DFS 偏见，需借助异构模型交叉评审与“Let it fail”的快速原型，把隐含假设暴露为可观测事实。</p></li><li><p><strong>状态机循环（第 2 节）</strong>：现实模型缺乏工程品味且易受上下文污染。通过将工作区视为持久状态、将 Agent 视为非确定性状态迁移，Ralph Loop 以“不变的提示词、变化的世界”化解了单会话上下文压缩衰减，为长程任务与分支并行提供了统一抽象。</p></li><li><p><strong>强制质量门控（第 3 节）</strong>：基于“开发者（尤其是 Agent）不可信”的第一性原理，把每次状态迁移后的校验落地为带分支保护的 Hook-Based CI/CD，将发布业务规则写入 Spec 并验证失败路径；借鉴丰田 Jidoka 思想，通过可操作报错形成“CI 阻止，Agent 修正”的闭环，并死守规则审批权与代码修改权分离的红线。</p></li><li><p><strong>Harness 工程化（第 4 节）</strong>：汇总 OpenAI 四大支柱、Stripe 混合有界编排、Anthropic 参照系并行解耦、StrongDM 独立考场与数字孪生，以及开源标杆 DeepSeek Harness 的双语对等契约、字数硬预算与类型逐字等价校验，将软件工程品味转化为环境级机械约束。</p></li><li><p><strong>架构重构与人的判断力（第 5 节）</strong>：日常清理无法挽救失效的底层架构或伪需求假设；在 Token 门槛拉大实践差距的时代，唯有用强学习动机与学习能力结合开源社区的顶级工程范本，持续锤炼“让下一次尝试比上一次更有价值”的判断力，方能在技术巨变中立于不败之地。</p></li></ol>
+<p>在课程整体布局中，本讲承接前七讲的版本管理、需求与架构基础，正式拉开了大规模 AI 协同工程化的序幕，并为紧随其后的《第 09 讲 DeepSeek Harness》深入源码级拆解，以及后续《软件的演化》《软件质量保障》和《软件发布与运维》埋下了贯穿全学期的工程主线。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-036-agent-native-仓库自检清单与开放问题"><h4>Agent Native 仓库自检清单与开放问题</h4>
+<p>对于计划在课程实验或真实项目中实践 Agent Native 开发的读者，可直接对照以下六项检查点审视自己的代码仓库：</p>
+<ul class="course-itemize"><li><p><strong>入口导航是否精简？</strong>根目录是否存在充当索引的 <code>AGENTS.md</code>，而非动辄数万字塞满所有细节的巨型手册，且关键入口文档是否设有字数上限检查？</p></li><li><p><strong>状态交接是否带证据？</strong>长程任务日志（如 <code>STATE.md</code> 或 <code>logbook</code>）是否明确区分已完成项、失败测试路径与日志位置，保证新会话可无缝续跑？</p></li><li><p><strong>检查门控是否关得住？</strong>是否区分了本地快速 <code>pre-commit</code> 与远端分支保护必过检查？是否亲自制造过一次 Lint 与测试失败以验证确实无法合并或误发布？</p></li><li><p><strong>报错信息是否可操作？</strong>自定义 Linter 或结构检查失败时，是否清晰输出了违规位置与允许的替代方案，而非仅抛出模糊错误码？</p></li><li><p><strong>固定工序与智能体是否解耦？</strong>每次必做的格式化、静态扫描与构建部署是否由确定性脚本保证，并为智能体自动修复设置了明确的重试轮次上限？</p></li><li><p><strong>考教与权限是否分离？</strong>关键回归测试、端到端验收场景以及 <code>.github/workflows/</code> 规则文件是否受到保护，防止开发 Agent 通过“改卷子”获取虚假绿灯？</p></li></ul>
+<p>同时，本讲也留下了若干值得持续追踪的前沿开放问题：（1）当一个 Agent Native 软件库以“年”为周期演进时，如何防止历史积累的门禁脚本自身演变为新的偶然复杂性？（2）随着模型能力跃升，如何建立自动化基准，定期判定哪些旧提示词、旧 Skill 与旧门禁应当被“做减法”移除？（3）在多 Agent 并发修改共享架构边界的场景下，除了静态参照系二分（如 GCC）外，是否存在更通用的语义级冲突预防与动态任务拆分原语？</p>
+</section>
+<section class="course-source-section level-4" id="lecture-08-heading-037-拓展阅读"><h4>拓展阅读</h4>
+<p>以下资料可供课后进一步研读与对照实践（其中已明确标出课堂官方幻灯片延伸链接与非课堂补充参考）：</p>
+<ul class="course-itemize"><li><p><strong>Thoughtworks 持续集成工具演进史（课堂幻灯片延伸参考）</strong>：<a href="https://www.thoughtworks.com/about-us/history" target="_blank" rel="noopener noreferrer">Thoughtworks History</a>，了解 2001 年开源的 CruiseControl 如何在工业界催生现代持续集成服务器生态。</p></li><li><p><strong>GitHub Actions 并发部署与自定义 Pages 工作流指南（课堂幻灯片延伸参考）</strong>：<a href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments" target="_blank" rel="noopener noreferrer">Control Deployments</a> 与 <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages" target="_blank" rel="noopener noreferrer">Using Custom Workflows with GitHub Pages</a>，适合直接动手编写并发安全、失败保留旧版的静态站点发布流水线。</p></li><li><p><strong>Friendster 创始人复盘访谈（课堂幻灯片延伸参考）</strong>：<a href="https://www.wired.com/2007/04/what-i-learned-from-friendster-jonathan-abrams-new-startup/" target="_blank" rel="noopener noreferrer">Wired: What I Learned From Friendster</a>，从创始人与产品视角对照工程师 Dathan Pattishall 的技术复盘，更立体地理解架构债务与组织演化的双重掣肘。</p></li><li><p><strong>Webvan 破产后的监管档案与持续交付原著导读（非课堂拓展材料，均基于公开历史文献）</strong>：<a href="https://www.sec.gov/litigation/admin/34-50771-o-2.htm" target="_blank" rel="noopener noreferrer">SEC Administrative Proceeding Record (Webvan 2001 Bankruptcy Context)</a> 与 Jez Humble 对《Continuous Delivery》核心框架的作者导读 <a href="https://continuousdelivery.com/2010/02/continuous-delivery/" target="_blank" rel="noopener noreferrer">Continuous Delivery Introduction (2010)</a>，前者可补充商业重资产试错失败的监管记录背景，后者有助于系统掌握部署流水线的经典设计原则。</p></li></ul>
+</section>
+</section>
+<section class="course-footnotes" id="course-footnotes"><h3>脚注与参考资料</h3><ol>
+<li id="course-footnote-08-1">美国国家航空航天局（NASA）格伦研究中心整理的 1901 年莱特兄弟滑翔机试飞与自建风洞实验史料，详见 <a href="https://www.grc.nasa.gov/WWW/k-12/airplane/wrights/test1901.html" target="_blank" rel="noopener noreferrer">NASA: 1901 Glider Tests</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-1" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-2">Geoffrey Huntley 对 Ralph Loop 机制的原始阐述见 <a href="https://ghuntley.com/ralph/" target="_blank" rel="noopener noreferrer">Ralph Wiggum as a “software engineer”</a>；关于该名称由来与设计初衷的深度访谈可参见 <a href="https://linearb.io/dev-interrupted/podcast/inventing-the-ralph-wiggum-loop" target="_blank" rel="noopener noreferrer">Dev Interrupted: Inventing the Ralph Wiggum Loop</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-2" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-3">Martin Fowler 与 Matthew Foemmel 于 2000 年发表的持续集成原始经典文献，详见 <a href="https://martinfowler.com/articles/originalContinuousIntegration.html" target="_blank" rel="noopener noreferrer">Original Continuous Integration</a>；关于持续集成后续演进的更新论述，亦可见 Martin Fowler 的 <a href="https://martinfowler.com/articles/continuousIntegration.html" target="_blank" rel="noopener noreferrer">Continuous Integration</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-3" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-4">Jez Humble 对持续交付与持续部署边界的经典辨析，参见 <a href="https://continuousdelivery.com/2010/08/continuous-delivery-vs-continuous-deployment/" target="_blank" rel="noopener noreferrer">Continuous Delivery vs Continuous Deployment</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-4" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-5">Git 官方关于客户端 <code>pre-commit</code> 等钩子机制及绕过行为的说明，参见 <a href="https://git-scm.com/docs/githooks" target="_blank" rel="noopener noreferrer">Git Documentation: githooks</a>；GitHub 服务端分支保护规则与合并队列（Merge Queue）文档，参见 <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener noreferrer">GitHub Docs: About Protected Branches</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-5" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-6">关于丰田生产方式中“Jidoka”（发现异常立即停机并将质量内建于生产过程）的核心理念，详见 <a href="https://global.toyota/en/company/vision-and-philosophy/production-system/" target="_blank" rel="noopener noreferrer">Toyota Production System</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-6" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-7">OpenAI 团队关于以智能体为中心重构工程环境、可观测性与持续清理的实践总结，参见 <a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener noreferrer">Harness engineering: leveraging Codex in an agent-first world</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-7" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-8">Stripe 工程团队关于 Minions Blueprint 混合工作流与有限 CI 重试设计的详细技术博客，参见 <a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2" target="_blank" rel="noopener noreferrer">Minions: Stripe's one-shot, end-to-end coding agents (Part 2)</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-8" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-9">Anthropic 工程团队关于 16 个并行智能体构建 C 编译器及利用 GCC 参照系拆分 Linux 内核编译失败子集的实践复盘，详见 <a href="https://www.anthropic.com/engineering/building-c-compiler" target="_blank" rel="noopener noreferrer">Building a C compiler with a team of parallel Claudes</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-9" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-10">StrongDM 关于外部独立验收场景（Scenarios）与外部服务行为替身的技术阐述，分别参见 <a href="https://factory.strongdm.ai/" target="_blank" rel="noopener noreferrer">StrongDM Software Factory</a> 及 <a href="https://factory.strongdm.ai/techniques/dtu" target="_blank" rel="noopener noreferrer">Digital Twin Universe</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-10" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-11">Dathan Pattishall 于 2006 年撰写的数据库水平分片与 Friendster/Flickr 亲历复盘，参见 <a href="https://mysqldba.blogspot.com/2006/11/unorthodox-approach-to-database-design.html" target="_blank" rel="noopener noreferrer">An Unorthodox Approach to Database Design: The Coming of the Shard</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-11" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-12">Webvan Group, Inc. 披露配送中心产能利用率低于 40% 及尚未实现盈利的 2000 年官方年报，参见 <a href="https://www.sec.gov/Archives/edgar/data/1092657/000101287001001485/0001012870-01-001485.txt" target="_blank" rel="noopener noreferrer">SEC EDGAR: Webvan Form 10-K (2000)</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-12" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-08-13">Quibi 创始人 Jeffrey Katzenberg 与 Meg Whitman 于 2020 年发布的关停公开信，参见 <a href="https://quibi-hq.medium.com/an-open-letter-from-quibi-8af6b415377f" target="_blank" rel="noopener noreferrer">An Open Letter from Quibi</a>。<a class="course-footnote-back" href="#courses?course=gse&amp;lecture=lecture-08&amp;section=course-footnote-ref-08-13" aria-label="返回正文">↩</a></li>
+</ol></section>

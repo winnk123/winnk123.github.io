@@ -30,6 +30,11 @@ class CourseLinkTests(unittest.TestCase):
                     self.assertEqual(article.links, [route])
                     self.assertEqual(parse_qs(urlsplit(article.links[0][1:]).query),
                                      {'lecture': [lecture], 'section': [section]})
+        scoped = '#courses?course=gse&lecture=lecture-01&section=course-footnote-01-1'
+        article = self.parse_link(f'<a href="{escape(scoped, quote=True)}">1</a>')
+        self.assertEqual(article.links, [scoped])
+        self.assertEqual(parse_qs(urlsplit(article.links[0][1:]).query),
+                         {'course': ['gse'], 'lecture': ['lecture-01'], 'section': ['course-footnote-01-1']})
 
     def test_bare_ampersands_are_rejected_on_every_python_version(self):
         for href in ('#courses?lecture=lecture-01&section=course-footnote-01-1',

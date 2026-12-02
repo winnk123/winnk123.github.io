@@ -1,4 +1,4 @@
-"""Validate deployed native course fragments; optionally audit them against CS336 sources."""
+"""Validate deployed native course fragments; optionally audit them against LaTeX course sources."""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
-BLOCK = {'p', 'section', 'figure', 'aside', 'ul', 'ol', 'dl', 'table', 'div', 'pre', 'h2', 'h3', 'h4', 'h5', 'h6'}
+BLOCK = {'p', 'section', 'figure', 'aside', 'blockquote', 'ul', 'ol', 'dl', 'table', 'div', 'pre', 'h2', 'h3', 'h4', 'h5', 'h6'}
 
 class Article(HTMLParser):
     def __init__(self):
@@ -89,7 +89,7 @@ def source_evidence(module, nodes, source):
             elif isinstance(node, module.LatexMacroNode):
                 name = node.macroname
                 args = [x for x in getattr(getattr(node, 'nodeargd', None), 'argnlist', []) if x is not None]
-                if name in module.IGNORED_MACROS or name in {'ref'} or name in module.ACCENT_MAPS:
+                if name in module.IGNORED_MACROS or name in {'ref', 'eqref', 'string'} or name in module.ACCENT_MAPS:
                     continue
                 if name == 'lecturefig':
                     counts['images'] += 1
@@ -137,6 +137,7 @@ def source_evidence(module, nodes, source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--course', default='cs336', help='Course id to audit when --source is supplied (default: cs336).')
     parser.add_argument('--source', type=Path, help='Also compare every original text fragment/code block (requires pylatexenc).')
     args = parser.parse_args()
     courses = json.loads((ROOT / 'content/courses.json').read_text())['courses']
@@ -188,10 +189,10 @@ def main():
             math = ET.fromstring(match.group())
             assert math.tag == '{http://www.w3.org/1998/Math/MathML}math', f'{identity}: invalid math namespace'
             assert not any('\\' in (element.text or '') for element in math.iter()), f'{identity}: unsupported math token'
-        if module and course_id == 'cs336':
+        if module and course_id == args.course:
             number = int(identity[-2:])
-            directory = module.main_source_dir(number, args.source.resolve())
-            original = module.source_body(directory, number)
+            directory = module.main_source_dir(number, args.source.resolve(), course_id=course_id)
+            original = module.source_body(directory, number, course_id=course_id)
             assert hashlib.sha256(original.encode()).hexdigest() == entry['sourceBodySha256'], f'{identity}: stale source migration'
             nodes, _, _ = module.LatexWalker(original, latex_context=module.make_context()).get_latex_nodes()
             fragments, codes, expected = source_evidence(module, nodes, original)

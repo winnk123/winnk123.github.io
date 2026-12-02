@@ -78,7 +78,8 @@ for (const course of courses) {
     asset(migration.file, lecture.id);
     const fragment = read('dist/' + migration.file.replace(/^\.\//, ''));
     assert.equal(Buffer.byteLength(fragment), migration.htmlBytes, `${lecture.id}: stale migration index`);
-    assert.ok(!/<(?:script|iframe|object|embed)\b|\son[a-z]+\s*=/i.test(fragment), `${lecture.id}: executable article content`);
+    const articleTags = [...fragment.matchAll(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g)].map(match => match[0]).join('\n');
+    assert.ok(!/<(?:script|iframe|object|embed)\b/i.test(fragment) && !/\son[a-z]+\s*=/i.test(articleTags), `${lecture.id}: executable article content`);
     assert.ok(!/course-unmapped-macro|<ns\d+:math\b/.test(fragment), `${lecture.id}: broken source rendering`);
     const articleIds = new Set([...fragment.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
     for (const item of migration.toc) assert.ok(articleIds.has(item.id), `${lecture.id}: missing heading ${item.id}`);

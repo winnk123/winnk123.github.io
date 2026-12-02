@@ -59,6 +59,14 @@ element('course-home-query').value='';element('course-stage-filter').value='0';e
 assert.equal((element('course-schedule').innerHTML.match(/class="course-schedule-card"/g)||[]).length,4);
 render('course=cs336&lecture=lecture-01');await tick();
 assert.equal(element('course-reading-view').hidden,false);
+assert.equal(element('course-directory').hidden,false);
+assert.equal(element('course-directory-toggle').textContent,'收起课程目录');
+element('course-directory-toggle').listeners.click();
+assert.equal(element('course-directory').hidden,true);
+assert.equal(element('course-directory-toggle').textContent,'展开课程目录');
+element('course-directory-toggle').listeners.click();
+assert.equal(element('course-directory').hidden,false);
+assert.equal(element('course-directory-toggle').textContent,'收起课程目录');
 assert.ok(element('course-article-body').innerHTML.includes('course-native-article'));
 assert.ok(element('course-article-toc').innerHTML.includes('course=cs336&amp;lecture=lecture-01&amp;section='));
 const previousFetches=fetches;

@@ -165,6 +165,9 @@ def main():
         assert len(parsed.images) == entry['sourceFigureRefs'] == entry['inlineImages'], f'{identity}: figure count mismatch'
         assert len(parsed.codes) == entry['sourceCodeBlocks'], f'{identity}: code count mismatch'
         assert all(item['id'] in parsed.ids for item in entry['toc']), f'{identity}: missing TOC anchors'
+        assert all(item['title'].strip() for item in entry['toc']), f'{identity}: empty TOC heading'
+        assert not re.search(r'<h[1-6][^>]*>\s*</h[1-6]>', text), f'{identity}: empty heading element'
+        assert not re.search(r'<tr>\s*(?:<t[hd]>\s*</t[hd]>\s*)+</tr>', text), f'{identity}: empty table row'
         assert parsed.counts['math'] == entry['equations'], f'{identity}: duplicated or missing equations'
         assert parsed.counts['course-source-callout'] == entry['callouts'], f'{identity}: callout count mismatch'
         for source in parsed.images:

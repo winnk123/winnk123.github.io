@@ -135,6 +135,10 @@ def make_context():
     context.add_context_category(
         "learning-atlas-course",
         macros=[
+            MacroSpec("section", MacroStandardArgsParser(argspec="*[{")),
+            MacroSpec("subsection", MacroStandardArgsParser(argspec="*[{")),
+            MacroSpec("subsubsection", MacroStandardArgsParser(argspec="*[{")),
+            MacroSpec("paragraph", MacroStandardArgsParser(argspec="*[{")),
             MacroSpec("lecturefig", MacroStandardArgsParser(argspec="[{{")),
             MacroSpec("includegraphics", MacroStandardArgsParser(argspec="[{")),
             MacroSpec("href", MacroStandardArgsParser(argspec="{{")),

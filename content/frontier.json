@@ -1,5 +1,348 @@
 [
   {
+    "id": "frontier-molt",
+    "date": "2026.11.25",
+    "label": "Loop Transformer · ByteDance Seed",
+    "title": "MoLT：用混合循环注意力改写 Loop Transformer 的效率边界",
+    "teaser": "ByteDance Seed 提出 Mixture-of-Loops Transformer，把 KV 当作跨循环记忆并实现单次遍历解码。",
+    "lead": "Looped Transformer 通过重复调用共享层提升有效深度与表达能力，但串行循环会放大推理延迟。ByteDance Seed 联合华中科大、多伦多大学提出 MoLT，重新审视相邻循环之间究竟应该传递什么状态。",
+    "change": "核心组件 MoLA 把键和值（KV）当作跨深度与跨循环可选择复用的记忆：MoLT-R 保留残差流以强化表达；MoLT-KV 从词嵌入重启并读取前序循环记忆 KV，消除同位置跨循环依赖，配合 loop forcing 实现并行训练与单次遍历解码；U-MoLT 分离记忆构建与预测读出。400B token 预训练中，U-MoLT 在 700M/1.5B 稠密与 3B MoE 上超越 OLMo3（700M 达到 1.7× 交叉熵 token 效率，3B MoE 10 项任务准确率提升 2.1 个百分点），并在小规模模型上做到与非循环基线持平的推理延迟。",
+    "learn": "先看“大模型怎样跑起来”中的 KV Cache 与 MoE 机制，再对照普通残差循环与 MoLT-KV 的数据流，分辨循环深度提升为什么不再必然带来成倍解码延迟。",
+    "sources": [
+      {
+        "title": "Mixture-of-Loops Transformer (arXiv:2611.34923)",
+        "url": "https://arxiv.org/abs/2611.34923"
+      }
+    ],
+    "related": [
+      "cs336",
+      "hf-kv-cache",
+      "annotated-transformer"
+    ],
+    "category": "llm",
+    "guideId": "llm-inference",
+    "track": "loop-arch"
+  },
+  {
+    "id": "frontier-harness-zero",
+    "date": "2026.11.18",
+    "label": "Agent Harness · Google / PKU（v2 修订）",
+    "title": "Harness-Zero：通过 Agent-as-Harness 将专用脚手架蒸馏进模型权重",
+    "teaser": "北京大学联合 Google、香港科技大学提出 Harness 蒸馏，部署时摘掉专用脚手架仍能超越原表现并大幅省 token。",
+    "lead": "专用 Agent Harness 能显著拉升模型表现，但收益在部署时被死死绑在脚手架上，不同领域与模型又难以共用同一套配置。北京大学、Google 与香港科技大学提出 Harness-Zero（v1 发于 2026.09.21，v2 修订于 2026.11.18），研究如何在训练期把专用 Harness 诱导出的行为内化进模型参数。",
+    "change": "针对优化 Harness 与固定目标 Harness 动作空间和可见信息不一致的难题，论文提出 Agent-as-Harness：由引导型 Agent 参照优化后的 Harness，在执行前按目标 Harness 的动作空间修正学生模型输出，将其转化为可直接微调的示范轨迹。横跨知识工作、工具使用与科学三个领域的实验显示，部署时移除专用 Harness 后，基础模型宏平均任务成功率从 23.3% 跃升至 44.3%（高于仍挂载该 Harness 时的 41.7%），推理 token 消耗降低 27%–86%，并对 28 种 Harness 诱导行为模式取得 82.3% 的平均恢复率。",
+    "learn": "把“Agent 前沿”里的轨迹训练与推理时脚手架放在一起看：先辨别哪些能力适合留在运行时 Harness，哪些高频操作模式值得蒸馏回模型权重以降低推理开销。",
+    "sources": [
+      {
+        "title": "Harness-Zero v2 (arXiv:2609.24974)",
+        "url": "https://arxiv.org/abs/2609.24974"
+      }
+    ],
+    "related": [
+      "cs336",
+      "hf-dpo"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-memory",
+    "track": "agent-harness"
+  },
+  {
+    "id": "frontier-self-improving-harness",
+    "date": "2026.11.17",
+    "label": "Agent Harness · Google",
+    "title": "能自我改进的 Agent Harness：从调提示词转向演化运行时代码",
+    "teaser": "Google 提出自改进 Agent Harness 统一框架，用模块化代码补丁与验证门控替代手工堆提示词。",
+    "lead": "基础模型能否作为自治 Agent 完成长任务，不仅取决于权重，同样取决于管理上下文、控制循环、工具沙箱与终止校验的 Agent Harness。Google 团队针对静态脚手架跨模型退化问题，提出自改进 Harness 的统一架构框架。",
+    "change": "框架将四个可编辑运行时模块（上下文与状态、Agent 控制、动作接口、校验与恢复）与四阶段闭环（诊断失败轨迹、生成代码补丁、门控验证、部署更新）结合，能从长轨迹中自动提炼预终止校验器、死循环熔断器与持久记忆等可复用机制，并系统防范提示词膨胀、刷榜作弊与评测器篡改。SWE-bench Lite 实验表明，带验证门控的模块化演化在显著更低 token 成本下优于提示词反思与整套 Harness 重写。",
+    "learn": "结合“Agent 前沿”专题拆解一次失败轨迹：区分哪些错误来自底层模型能力上限，哪些来自 Harness 的上下文截断、循环控制或缺少终止校验。",
+    "sources": [
+      {
+        "title": "Harnesses That Improve Themselves (arXiv:2611.22299)",
+        "url": "https://arxiv.org/abs/2611.22299"
+      }
+    ],
+    "related": [
+      "cs336"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-memory",
+    "track": "agent-harness"
+  },
+  {
+    "id": "frontier-sim-crsi",
+    "date": "2026.11.13",
+    "label": "RSI · Google DeepMind / Cloud AI",
+    "title": "Self-Improvement Memory：让递归自我改进跨模型、跨基准持续累积",
+    "teaser": "Google Cloud AI 与 Google DeepMind 研究持续递归自我改进（CRSI），为优化器本身建立演化记忆。",
+    "lead": "现有的 Harness 优化与自我改进大多固定在单一策略模型和单一基准上；一旦更换底层模型或迁移到新数据集，只保留最终代码往往丢失历史修改动机，导致优化器反复踩坑。Google Cloud AI 与 Google DeepMind 由此提出持续递归自我改进（CRSI）设定与 Self-Improvement Memory（SIM）。",
+    "change": "SIM 并非服务于解题策略，而是面向优化器本身的结构化记忆：它按高频 Harness 问题归类历史改动，记录修改理由、预期与实测结果以及评测上下文，并在后续迭代中持续扩充。跨四个领域的跨数据集与跨模型实验显示，带 SIM 的续优化显著优于仅延续 Harness 或仅记录根因的基线；在编程领域的 10 组独立源运行配对续优化中，最终得分平均提高 2.36 分（p = 0.003）。",
+    "learn": "读“Agent 前沿”中的长期记忆机制时，把“任务执行记忆”和“优化器演化记忆”分开对比：前者记录怎么做题，后者记录为什么改系统以及改完是否真的有效。",
+    "sources": [
+      {
+        "title": "Self-Improvement Memory (arXiv:2611.18856)",
+        "url": "https://arxiv.org/abs/2611.18856"
+      }
+    ],
+    "related": [
+      "cs336",
+      "stanford-cs224r"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-memory",
+    "track": "rsi"
+  },
+  {
+    "id": "frontier-harness-verification",
+    "date": "2026.10.25",
+    "label": "Agent Harness · Alibaba Group",
+    "title": "重新审视 Agent Harness 中的验证机制：何时介入、由谁评审",
+    "teaser": "阿里巴巴团队系统评测 4 层生命周期、17 种验证设计，将独立评审定位为高性价比的推理时扩展轴。",
+    "lead": "验证与修订是 Agent Harness 提升输出质量的关键环节，但验证该放在任务哪一步、用自检还是独立评审、成本收益如何权衡，一直缺乏系统实证。阿里巴巴团队联合康奈尔大学将验证视为推理时扩展（test-time scaling）的独立维度，给出跨模型对比结论。",
+    "change": "研究覆盖初始指令、执行中提醒、完成门控与独立评审四个生命周期层级，在 Terminal-Bench、SWE-bench Verified 及新提出的 VisualBench 上横向比较 7 个前沿编程模型与 17 种设计。结果显示：初始指令与中途提醒收益有限且依赖模型；完成门控收益更大但成本攀升明显；独立 Critic 评审性价比最优，在 Terminal-Bench 与 SWE-bench Verified 上分别提升 5.9–9.5 与 3.9–6.6 个百分点（成本仅约 1.13–1.25× 与 1.00–1.04×），在 VisualBench 上获得 13.2–23.8 分净偏好优势。",
+    "learn": "对照“推理时计算”专题里的采样与验证器分工，在固定总 token 预算下比较“自己多想几轮”和“引入独立评审器打分修订”的准确率—成本曲线。",
+    "sources": [
+      {
+        "title": "Rethinking Verification in Agent Harnesses (arXiv:2610.34577)",
+        "url": "https://arxiv.org/abs/2610.34577"
+      }
+    ],
+    "related": [
+      "cs336"
+    ],
+    "category": "llm",
+    "guideId": "llm-test-time-compute",
+    "track": "agent-harness"
+  },
+  {
+    "id": "frontier-harness2",
+    "date": "2026.10.09",
+    "label": "Agent Harness · RSI · Google Cloud AI Research",
+    "title": "Harness²：面向开放世界的双层递归 Agent Harness 演化框架",
+    "teaser": "Google Cloud AI Research 提出任务级与脚手架级双层递归，无需真值验证器也能在线演化 Harness。",
+    "lead": "将递归自我改进（RSI）用于 Agent Harness 在开放世界面临两大障碍：测试时任务往往前所未见、缺少 ground-truth 验证器指导修改，且单任务上的改进难以迁移到新场景。Google Cloud AI Research 联合西北大学提出即插即用的双层递归框架 Harness²。",
+    "change": "第一层“任务级递归”通过对比式 Propose-Probe-Compose 步骤，在没有真值验证器的情况下可靠评估并改进当前任务的 Harness，且支持并行或串行扩展递归预算；第二层“Harness 级递归”从历次编辑中提炼经验，持续更新用于改进的元 Harness 以适配未来任务。跨 3 项专业基准与 4 组模型—Harness 配置，仅单步即可稳定提升 GLM-5 与 Gemini 3.5 Flash：WorkBuddy-Bench 最高提升 11.5 分、JobBench 提升 4.5 分、LAB 提升 11.8 个百分点，并随递归预算增加持续扩大优势。",
+    "learn": "对照“Agent 前沿”与 Dream-RSI 一起读：重点关注在缺乏自动单测或标准答案的开放任务里，对比式探测（Propose-Probe-Compose）如何替代真值验证器提供优化信号。",
+    "sources": [
+      {
+        "title": "Harness² (arXiv:2610.14224)",
+        "url": "https://arxiv.org/abs/2610.14224"
+      }
+    ],
+    "related": [
+      "cs336",
+      "stanford-cs224r"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-memory",
+    "track": "agent-harness"
+  },
+  {
+    "id": "frontier-looped-moe-scaling",
+    "date": "2026.09.30",
+    "label": "Loop Transformer · Meta AI",
+    "title": "Looped MoE 的联合缩放定律：循环深度与稀疏专家怎样叠加增益",
+    "teaser": "Meta AI 首次将循环次数与 MoE 稀疏度纳入统一 Scaling Laws，在万亿 token 规模验证 2× 推理参数效率。",
+    "lead": "Looped Transformer 通过参数复用加深计算深度，MoE 通过稀疏激活扩大总容量，但以往缩放定律大多将两条扩展轴分开建模。Meta AI 提出 Loop Scaling Laws，将循环次数、稀疏度、模型规模与数据量放入同一预测公式。",
+    "change": "核心是一个有界且依赖稀疏度的循环映射，用于刻画循环带来的有效参数增益以及 MoE 稀疏度如何进一步放大这一增益，并能退化回标准稠密与 MoE 缩放定律。评测表明稀疏度带来约 3× 激活参数效率、循环在推理任务上带来约 2× 总参数效率；在万亿 token 规模下，按定律选定循环次数的 Looped MoE 在匹配训练算力时，推理基准追平约 2× 参数量的非循环 MoE，同时保留测试时按循环扩展计算的能力。",
+    "learn": "先回顾“预训练数据与规模规律”中的 Chinchilla 算力最优配比，再思考当引入“循环次数”和“专家稀疏度”两个维度后，固定算力与显存预算的最优架构点如何移动。",
+    "sources": [
+      {
+        "title": "Scaling Laws for Looped Mixture of Experts (arXiv:2609.40316)",
+        "url": "https://arxiv.org/abs/2609.40316"
+      }
+    ],
+    "related": [
+      "cs336",
+      "annotated-transformer"
+    ],
+    "category": "llm",
+    "guideId": "llm-pretraining-data",
+    "track": "loop-arch"
+  },
+  {
+    "id": "frontier-dream-rsi",
+    "date": "2026.09.14",
+    "label": "RSI · Google DeepMind",
+    "title": "Dream-RSI：用历史探索树构建回放模拟器，加速递归自我改进",
+    "teaser": "Google DeepMind 联合高校团队提出离线“做梦”机制，在不改动基础模型的前提下递归优化探索策略。",
+    "lead": "自治探索 Agent 走向递归自我改进时面临两难：固定探索策略难以适配扩张的搜索空间，而在线元策略优化又受限于长周期验证的昂贵延迟。Google DeepMind 联合马里兰大学、弗吉尼亚大学提出 Dream-RSI，把历史发现记录转化为可反复推演的演化世界。",
+    "change": "系统在不修改底层基础 Agent 的前提下引入轻量可编程编排层，将历次搜索沉淀的发现树直接作为已实现搜索空间的精确回放模拟器；通过在该模拟器内离线“做梦”，以极低成本获得离策略反馈来评估和迭代候选探索策略，再把胜出策略重新部署到在线发现中持续扩充模拟器池。在 4 个领域共 9 项任务上，Dream-RSI 取得了有竞争力的解质量并显著提升探索效率。",
+    "learn": "对照“Agent 基础”中的树搜索与反馈循环，理解为什么将“执行智能体”与“可编程探索编排层”解耦，以及离线回放模拟怎样降低策略迭代的在线评测开销。",
+    "sources": [
+      {
+        "title": "Dream-RSI (arXiv:2609.14858)",
+        "url": "https://arxiv.org/abs/2609.14858"
+      }
+    ],
+    "related": [
+      "cs336",
+      "stanford-cs224r"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-foundations",
+    "track": "rsi"
+  },
+  {
+    "id": "frontier-harnessdev",
+    "date": "2026.09.01",
+    "label": "Agent Harness · ByteDance Seed",
+    "title": "HarnessDev：大模型能否自己从零开发并演化 Agent Harness？",
+    "teaser": "ByteDance Seed 将评测单位从单次任务输出升级为可运行的执行基础设施，系统检验模型的 Harness 创建与演化能力。",
+    "lead": "固定模型权重、只改外部执行脚手架就可能大幅改变 Agent 表现，但模型本身是否具备“造脚手架与改脚手架”的能力一直缺少系统基准。ByteDance Seed 联合多所高校提出 HarnessDev，直接评测 LLM 构建和迭代可执行 Agent Harness 的能力与成本。",
+    "change": "基准分为两个阶段：Creation 要求模型从极简种子和少量样例出发构建完整执行系统；Evolution 则依据下游执行反馈继续迭代自己造出的 Harness，并在隐藏测试集上同时衡量成功率与执行 token 成本。覆盖 6 个创建者大模型、4 个领域、5 项下游基准共 2,207 个独立实例的结果显示：自动生成的 Harness 在写作与机器学习实验上已能追平或超过人工参考实现，但在代码与搜索研究类任务上仍明显落后；演化阶段虽能带来增益，却不稳定且跨执行模型迁移能力有限。",
+    "learn": "读完“Agent 基础”的执行循环后，试着把基准里的 Creation 与 Evolution 两阶段映射到实际工程：模型擅长搭原型，但在工具异常处理、成本控制与跨模型泛化上仍需严格回归验证。",
+    "sources": [
+      {
+        "title": "HarnessDev (arXiv:2609.01437)",
+        "url": "https://arxiv.org/abs/2609.01437"
+      }
+    ],
+    "related": [
+      "cs336"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-foundations",
+    "track": "agent-harness"
+  },
+  {
+    "id": "frontier-camp2",
+    "date": "2026.11.12",
+    "label": "Agent 后训练 · JD.com / PKU（v2 修订）",
+    "title": "CAMP-II：用原生文件操作和异步在线蒸馏解锁长程 Agent 记忆",
+    "teaser": "京东与北京大学等提出 CAMG-II 与 CAMP-II，借助预训练自带的文件操作先验实现 2.97× 在线蒸馏增益。",
+    "lead": "长程任务的历史很快超出上下文窗口，以往通过在线策略蒸馏（OPD）训练记忆控制往往依赖预训练从未见过的外挂压缩工具，导致教师无法有效指导、学生也采不到高质量记忆动作。京东、北京大学与香港科技大学等提出 CAMG-II 环境套件与 CAMP-II 后训练方法（v1 发于 2026.11.10，v2 修订于 2026.11.12）。",
+    "change": "CAMG-II 横跨购物、编程、AutoResearch、通用与视觉五大长程环境，为每个环境配备普通 Bash 与跨上下文保留的工作区，让策略直接创建、修改、检索和复用文件作为持久记忆；CAMP-II 采用全异步 OPD，在五类环境上联合训练单一策略，从具备文件操作先验的冻结教师模型迁移行为。结果显示，CAMP-II 在 CAMG-II 上取得最强 OPD 基线 2.97 倍的增益，并能泛化至 Terminal-Bench 2.1 与 SWE-Bench Pro V2。",
+    "learn": "对照“Agent 前沿”中的长期记忆与 CompactionRL 思考：把记忆接口对齐到模型预训练熟悉的文件读写原语，为什么比新造专用工具更容易在后训练里学出来。",
+    "sources": [
+      {
+        "title": "CAMP-II v2 (arXiv:2611.14009)",
+        "url": "https://arxiv.org/abs/2611.14009"
+      }
+    ],
+    "related": [
+      "cs336",
+      "hf-dpo"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-memory",
+    "track": "agent-post-training"
+  },
+  {
+    "id": "frontier-nvidia-agent-midtraining",
+    "date": "2026.10.15",
+    "label": "Agent 后训练 · NVIDIA",
+    "title": "为 Agent 后训练筑基：NVIDIA 公开 256K 上下文 Midtraining 配方",
+    "teaser": "NVIDIA 系统公开介于预训练与 SFT/RL 之间的中训配方，兼顾长上下文代码演化与跨 Harness 稳健性。",
+    "lead": "预训练通常上下文偏短且几乎不含 Agent 交互，而过长的合成 SFT 又会损伤后续 RL 可训练性。NVIDIA 公开面向 Agent 后训练的开放 Midtraining 配方，在两款不同规模的 Nemotron 模型上系统给出消融与评测方法。",
+    "change": "该中训阶段在 256K 上下文长度下训练数百 B token，混合打包代码仓库、Pull Request、提交历史、构建日志等真实软件工程数据与少量 Agent 轨迹。在相同完整 SFT 之后，500B 中训 token 让 Nemotron 3.5 Lightning 在 SWE-bench Verified（60.7 → 64.5）、Multilingual（55.8 → 62.8）和 Pro（32.0 → 35.5）全面提升；280B token 让 Nemotron 3.5 Super 在 DeepSWE 从 11.7 升至 15.7、SWE-bench Verified 从 72.9 升至 74.3，并增强跨 Agent Harness 的稳健性。",
+    "learn": "结合“预训练、SFT、LoRA 与偏好优化各在改什么”理解：为什么不能指望 SFT 单独补齐长程交互能力，以及怎样用固定短 SFT 协议替代失真的基座代理指标。",
+    "sources": [
+      {
+        "title": "Priming Base Models for Agentic Post-Training (arXiv:2610.22019)",
+        "url": "https://arxiv.org/abs/2610.22019"
+      }
+    ],
+    "related": [
+      "cs336",
+      "hf-dpo"
+    ],
+    "category": "llm",
+    "guideId": "llm-post-training",
+    "track": "agent-post-training"
+  },
+  {
+    "id": "frontier-mosaic-rl",
+    "date": "2026.10.15",
+    "label": "Agent 后训练 · Huawei",
+    "title": "Mosaic：面向多会话上下文压缩与子代理分支的 Agentic RL",
+    "teaser": "华为与香港科技大学提出无 Critic 分层优化，消除单会话 RL 训练假设与真实多会话执行之间的错配。",
+    "lead": "现有 Agentic RL 大多假设单条轨迹始终在一个连续累积的上下文会话里完成，但真实 Agent 广泛使用上下文压缩与子代理分支（subagent forking），使一条轨迹跨越多个会话。华为基础模型实验室与香港科技大学团队由此提出多会话 Agentic RL 设定与 Mosaic 算法。",
+    "change": "相比把整条轨迹优势粗暴广播到所有会话的做法，Mosaic 采用无 Critic 的分层信用分配：在轨迹层将 session 消耗信号纳入优势估计，在会话层依据估计的边际贡献塑形各会话优势。基于 Qwen3.5-4B 在 BrowseComp 上的实验表明，Mosaic 在上下文压缩和子代理分支两种场景下均优于优势广播基线，同时平均消耗更少会话数。",
+    "learn": "结合“Agent 前沿”与 CompactionRL 观察：当一个任务拆成多个独立上下文窗口执行时，训练信号如何既奖励最终成功、又区分哪些子会话真正贡献了边际信息。",
+    "sources": [
+      {
+        "title": "Mosaic (arXiv:2610.22174)",
+        "url": "https://arxiv.org/abs/2610.22174"
+      }
+    ],
+    "related": [
+      "cs336",
+      "stanford-cs224r"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-memory",
+    "track": "agent-post-training"
+  },
+  {
+    "id": "frontier-rti-agent-rl",
+    "date": "2026.10.12",
+    "label": "Agent 后训练 · Alibaba Group（v2 修订）",
+    "title": "Rollout-Time Intervention：用采样期干预突破 Agent RL 的能力天花板",
+    "teaser": "阿里巴巴团队在采样过程中引入评测准则纠正失败轨迹，经分布偏移过滤后稳定推高策略能力边界。",
+    "lead": "Agent 强化学习长期受限于 on-policy 探索瓶颈：一旦任务超出模型当前能力边界，成功轨迹极度稀疏，训练往往停滞甚至塌缩。阿里巴巴 Token Hub 与高德团队联合香港科技大学（广州）提出采样期干预技术 RTI（v1 发于 2026.10.09，v2 修订于 2026.10.12）。",
+    "change": "RTI 在 rollout 阶段利用奖励侧的评测准则（evaluation rubrics）实时介入，将原本失败的探索轨迹扭转为成功样本，从而为策略极少独立解出的难题提供有效学习信号；针对干预轨迹天然带来的 off-policy 风险，方法通过过滤分布偏移过大的轨迹保持优化稳定。五项基准实验显示，RTI 持续优于常规 RL 基线，使后训练策略显著突破原有能力上限。",
+    "learn": "读“预训练、SFT、LoRA 与偏好优化”与 RL 章节时，重点对照纯 on-policy 采样与带分布过滤的 off-policy 引导轨迹在探索效率与稳定性之间的权衡。",
+    "sources": [
+      {
+        "title": "Rollout-Time Intervention v2 (arXiv:2610.13438)",
+        "url": "https://arxiv.org/abs/2610.13438"
+      }
+    ],
+    "related": [
+      "cs336",
+      "stanford-cs224r"
+    ],
+    "category": "llm",
+    "guideId": "llm-post-training",
+    "track": "agent-post-training"
+  },
+  {
+    "id": "frontier-vhd-play",
+    "date": "2026.09.23",
+    "label": "Agent 后训练 · Alibaba Group",
+    "title": "VHD-Play：从可解数学机制反向生成低成本、可验证的 Agentic RL 环境",
+    "teaser": "阿里巴巴团队以每环境几美分的成本合成 3,300 个有状态工具环境，训练 35B 模型在电商长程基准反超更大旗舰。",
+    "lead": "扩展 Agentic RL 的关键瓶颈之一是构造多样、有状态且评分精确的交互环境。阿里巴巴 Token Foundry 联合佐治亚理工学院提出 VHD-Play，反转“先建环境再补规则”的常规流水线，从源头保证环境动力学与轨迹评分严格对齐。",
+    "change": "流水线先采样并求解隐藏数学机制，再由语料驱动的 setter 将决策过程渲染为可执行的有状态工具接口，使动力学与参考评分同源生成，最终以单个环境几美分的成本构建 3,300 个多样环境。仅在 3 类机制上训练 Qwen3.6-35B-A3B，就将其五类诊断平均分从 0.204 提升至 0.815，并迁移到 8 类未见机制及通用函数调用、旅行规划与 365 天电商基准（全程零破产并超过 Qwen3.7-Max）。",
+    "learn": "对照 ToolVerse 一起读：关注作者通过对比“纯文字题”与“有状态隐藏参数环境”得出的结论——大部分可学习的能力差距来自有状态交互本身，而非静态解题。",
+    "sources": [
+      {
+        "title": "Verifiable Hidden Dynamics Play (arXiv:2609.27321)",
+        "url": "https://arxiv.org/abs/2609.27321"
+      }
+    ],
+    "related": [
+      "cs336",
+      "stanford-cs224r"
+    ],
+    "category": "llm",
+    "guideId": "llm-agent-memory",
+    "track": "agent-post-training"
+  },
+  {
+    "id": "frontier-agent-lightning",
+    "date": "2026.08.18",
+    "label": "Agent 后训练 · Microsoft",
+    "title": "Agent Lightning v1.0：让部署态 Agent Harness 直接参与强化学习",
+    "teaser": "微软提出 Harnessed Agentic RL 范式与约 3,500 行轻量框架，仅用 6K 样本令 Qwen3.5-9B 在 SWE-bench Verified 提升 14.6 分。",
+    "lead": "传统 Agentic RL 往往需要把 Agent 重写进训练引擎内部，导致训练与真实部署脚手架脱节。微软团队提出 Harnessed Agentic RL 范式并发布 Agent Lightning v1.0，通过解耦的 LLM 端点代理让任意现成 Agent Harness 直接接入强化学习后训练。",
+    "change": "在这种范式下，部署态 Harness 继续掌控环境交互循环，而训练引擎仅通过代理观测请求—响应序列；框架以约 3,500 行代码系统攻克由此引发的重分词（retokenization）、样本合并、优势计算、损失归一化与后端调度问题。在完整可复现的编程 Agent RL 流程中，仅凭 6K 训练样本与适中算力，即将 Qwen3.5-9B 在 SWE-bench Verified 上的通过率从 41.8% 提升至 56.4%（+14.6 个百分点）。",
+    "learn": "把本篇与 Agent Harness 专题连起来看：理解“推理时的脚手架架构”和“后训练时的 RL 引擎”如何通过代理层解耦，避免维护两套不一致的交互循环。",
+    "sources": [
+      {
+        "title": "Agent Lightning v1.0 (arXiv:2608.17528)",
+        "url": "https://arxiv.org/abs/2608.17528"
+      }
+    ],
+    "related": [
+      "cs336",
+      "stanford-cs224r"
+    ],
+    "category": "llm",
+    "guideId": "llm-post-training",
+    "track": "agent-post-training"
+  },
+  {
     "id": "frontier-compactionrl",
     "date": "2026.10.01",
     "label": "Agent · 论文修订",
@@ -19,7 +362,8 @@
       "openvla"
     ],
     "category": "llm",
-    "guideId": "llm-agent-memory"
+    "guideId": "llm-agent-memory",
+    "track": "agent-post-training"
   },
   {
     "id": "frontier-tts-evaluation",
@@ -40,7 +384,8 @@
       "cs336"
     ],
     "category": "llm",
-    "guideId": "llm-test-time-compute"
+    "guideId": "llm-test-time-compute",
+    "track": "reasoning-multimodal"
   },
   {
     "id": "frontier-qwen-hybrid",
@@ -62,7 +407,8 @@
       "clip"
     ],
     "category": "llm",
-    "guideId": "llm-hybrid-multimodal"
+    "guideId": "llm-hybrid-multimodal",
+    "track": "loop-arch"
   },
   {
     "id": "frontier-gemini-long-work",
@@ -83,7 +429,8 @@
       "cs336"
     ],
     "category": "llm",
-    "guideId": "llm-agent-memory"
+    "guideId": "llm-agent-memory",
+    "track": "reasoning-multimodal"
   },
   {
     "id": "mem-memory",
@@ -106,7 +453,8 @@
       "pi07"
     ],
     "category": "embodied",
-    "guideId": "memory-world-handbook"
+    "guideId": "memory-world-handbook",
+    "track": "embodied-policy"
   },
   {
     "id": "rlt-online",
@@ -129,7 +477,8 @@
       "stanford-cs224r"
     ],
     "category": "embodied",
-    "guideId": "memory-world-handbook"
+    "guideId": "memory-world-handbook",
+    "track": "embodied-policy"
   },
   {
     "id": "cosmos3-world",
@@ -156,7 +505,8 @@
       "mit-flow-diffusion"
     ],
     "category": "embodied",
-    "guideId": "memory-world-handbook"
+    "guideId": "memory-world-handbook",
+    "track": "embodied-world-sim"
   },
   {
     "id": "multimodal-transfer",
@@ -178,7 +528,8 @@
     "related": [
       "clip",
       "mit-flow-diffusion"
-    ]
+    ],
+    "track": "reasoning-multimodal"
   },
   {
     "id": "frontier-toolverse",
@@ -199,6 +550,7 @@
       "cs336"
     ],
     "category": "llm",
-    "guideId": "llm-agent-memory"
+    "guideId": "llm-agent-memory",
+    "track": "agent-post-training"
   }
 ]

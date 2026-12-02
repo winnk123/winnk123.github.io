@@ -136,7 +136,7 @@ location.hash='#guide?id=multimodal-video-audio';events.hashchange();assert.ok(e
 inputLab('frames',6);assert.ok(elements.get('visual-lab-output').innerHTML.includes('1 帧'));
 inputLab('frames',3);assert.ok(elements.get('visual-lab-output').innerHTML.includes('0 帧'));
 assert.ok(!/音频|音视频|语音|声学|声音|Whisper|Omni/.test(JSON.stringify(guides)+JSON.stringify(run('news'))));
-assert.equal(run('news.length'),16);
+assert.equal(run('news.length'),31);
 for(const n of run('news'))if(n.guideId)assert.ok(articleIds.has(n.guideId));
 location.hash='#guides?query=DAgger';events.hashchange();assert.ok(elements.get('guide-results').innerHTML.includes('模仿学习与动作生成'),'search must include new explanatory body');
 location.hash='#guides?topic=llm';events.hashchange();assert.equal((elements.get('guide-results').innerHTML.match(/class="direction-card"/g)||[]).length,6);

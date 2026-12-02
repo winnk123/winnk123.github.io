@@ -12,18 +12,21 @@
   const link=(href,label,classes='')=>`<a class="${classes}" href="${escapeHtml(href)}">${label}</a>`;
   const external=resource=>`<a class="course-resource-link" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(resource.label)} <span aria-hidden="true">↗</span></a>`;
   const countMaterials=course=>course.lectures.filter(lecture=>(lecture.resources||[]).some(resource=>resource.kind!=='video')).length;
-  let activeCourse=null,selectedId=null,loadedLecture=null,articleRequest=0,indexCategory='all',directoryCollapsed=false;
+  let activeCourse=null,selectedId=null,loadedLecture=null,articleRequest=0,indexCategory='all',directoryCollapsed=true;
   const articleCache=new Map();
   const directoryStorageKey='atlas-course-directory-collapsed';
-  try{directoryCollapsed=globalThis.localStorage?.getItem(directoryStorageKey)==='1';}catch{}
-  function applyDirectoryState(){
-    const directory=byId('course-directory'),toggle=byId('course-directory-toggle');
-    if(directory)directory.hidden=directoryCollapsed;
-    if(toggle){
-      toggle.textContent=directoryCollapsed?'展开课程目录':'收起课程目录';
-      toggle.setAttribute?.('aria-expanded',String(!directoryCollapsed));
-      toggle.setAttribute?.('aria-pressed',String(directoryCollapsed));
-    }
+  try{
+    const saved=globalThis.localStorage?.getItem(directoryStorageKey);
+    if(saved==='0')directoryCollapsed=false;
+    else if(saved==='1')directoryCollapsed=true;
+  }catch{}
+  function setDirectoryCollapsed(collapsed,persist=false){
+    directoryCollapsed=collapsed;
+    if(persist){try{globalThis.localStorage?.setItem(directoryStorageKey,collapsed?'1':'0');}catch{}}
+    const directory=byId('course-directory'),expand=byId('course-directory-expand'),collapse=byId('course-directory-collapse');
+    if(directory)directory.hidden=collapsed;
+    if(expand){expand.hidden=!collapsed;expand.setAttribute?.('aria-expanded',String(!collapsed));}
+    if(collapse){collapse.setAttribute?.('aria-expanded',String(!collapsed));}
   }
 
   function matches(lecture,query){
@@ -152,7 +155,7 @@
     }
     const lecture=course.lectures.find(item=>item.id===requestedLecture);
     if(!lecture){missing('没有找到这篇讲次笔记。请返回课程主页查看目录。');return;}
-    showView('reading');selectedId=lecture.id;applyDirectoryState();
+    showView('reading');selectedId=lecture.id;setDirectoryCollapsed(directoryCollapsed);
     document.title=`${lecture.title} · ${course.title} · Learning Atlas`;
     byId('course-reader-breadcrumb').innerHTML=link('#courses','基础课程')+'<span aria-hidden="true">/</span>'+link(route(course),escapeHtml(course.title))+'<span aria-hidden="true">/</span>'+`<span>第 ${lecture.number} 讲</span>`;
     byId('course-back-home').href=route(course);
@@ -185,12 +188,9 @@
     byId('course-home-query').addEventListener('input',renderSchedule);
     byId('course-stage-filter').addEventListener('change',renderSchedule);
     byId('course-query').addEventListener('input',event=>renderList(event.currentTarget.value));
-    applyDirectoryState();
-    byId('course-directory-toggle')?.addEventListener('click',()=>{
-      directoryCollapsed=!directoryCollapsed;
-      try{globalThis.localStorage?.setItem(directoryStorageKey,directoryCollapsed?'1':'0');}catch{}
-      applyDirectoryState();
-    });
+    setDirectoryCollapsed(directoryCollapsed);
+    byId('course-directory-expand')?.addEventListener('click',()=>setDirectoryCollapsed(false,true));
+    byId('course-directory-collapse')?.addEventListener('click',()=>setDirectoryCollapsed(true,true));
     byId('course-article-body').addEventListener('click',event=>{const image=event.target.closest('.course-native-article img');if(image)zoomFigure(image);});
     byId('course-article-body').addEventListener('keydown',event=>{
       if(!['Enter',' '].includes(event.key))return;

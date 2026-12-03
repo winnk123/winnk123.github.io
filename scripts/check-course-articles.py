@@ -97,7 +97,7 @@ def source_evidence(module, nodes, source, *, include_code_captions=True):
                 elif name == 'includegraphics':
                     counts['images'] += 1
                     continue
-                elif name == 'href':
+                elif name in {'href', 'parbox', 'resizebox', 'textcolor'}:
                     args = args[-1:]
                 elif name == 'multicolumn':
                     args = args[2:3]

@@ -3336,6 +3336,2070 @@
         }
       ],
       "displayTitle": "现代 AI 系统：智能体与系统优化"
+    },
+    {
+      "id": "cs312",
+      "title": "CS 312",
+      "subtitle": "Deep Learning Alchemy",
+      "provider": "Stanford University",
+      "term": "Fall 2026",
+      "category": "深度学习",
+      "tags": [
+        "优化与尺度律",
+        "架构与泛化",
+        "深度理论"
+      ],
+      "summary": "Stanford University 2026 秋季 Tatsunori Hashimoto 与 Suhas Kotha 联合讲授《CS 312: Deep Learning Alchemy》全学期 12 讲完整笔记（已完结）。以“可证伪预测即理解”为科学方法论，在 d8 模式生物平台上系统贯通实验方法与缩放定律、优化动力学（NQM、muP、Muon、河谷地形与稳定性边缘 EoS）、架构信号传播与序列混合（mHC、Attention、SSM、深度与秩瓶颈）、数据受限泛化与压缩理论，以及深度策略梯度强化学习。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://deep-learning-alchemy.github.io/",
+          "description": "课程大纲、日程与官方公开资料入口"
+        }
+      ],
+      "stages": [
+        {
+          "title": "科学方法、实验基础与缩放定律",
+          "summary": "建立“预测即理解”范式与 d8 模式生物基线，掌握超参数缩放推导与训练随机性统计检验。",
+          "lectures": [
+            1,
+            2
+          ]
+        },
+        {
+          "title": "优化器理论、缩放极限与非凸地形动力学",
+          "summary": "贯通噪声二次模型、权重衰减旋转均衡、muP/Muon、模式连通性、河谷调度与稳定性边缘 EoS。",
+          "lectures": [
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "title": "架构信号传播、序列混合与表达能力瓶颈",
+          "summary": "纵贯残差与 mHC 平均场理论、注意力/SSM/DeltaNet 时间混合，以及深度宽度分离与低秩瓶颈。",
+          "lectures": [
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "title": "数据受限泛化、压缩理论与强化学习前沿",
+          "summary": "系统分析无限算力高维岭回归、最小描述长度与隐式压缩，并收官于深度策略梯度强化学习动力学。",
+          "lectures": [
+            10,
+            11,
+            12
+          ]
+        }
+      ],
+      "cover": {
+        "label": "CS 312",
+        "lines": [
+          "deep learning",
+          "alchemy."
+        ],
+        "caption": "OPTIMIZATION · ARCHITECTURE · GENERALIZATION"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Introduction: Prediction as Understanding & the d8 Model Organism",
+          "summary": "确立“以预测验证理解”的深度学习科学研究范式，建立 d8 模式生物与 LLMs 101 预训练及 Decoder-Only 架构基线。",
+          "instructor": "Tatsunori Hashimoto, Suhas Kotha",
+          "date": "2026-09-22",
+          "resources": [
+            {
+              "label": "CS 312 lecture_01.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_01.pdf"
+            },
+            {
+              "label": "CS 312 llms_101_slides.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/llms_101_slides.pdf"
+            },
+            {
+              "label": "CS 312 llms_101_handout.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/llms_101_handout.pdf"
+            },
+            {
+              "label": "CS 312 a1_basics.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/assignments/a1_basics.pdf"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "Basics: Hyperparameters, Scaling Laws, Stochasticity & Debugging",
+          "summary": "剖析超参数敏感性、Chinchilla 缩放定律核算与外推陷阱、超参数跨尺度缩放推导及训练混沌随机性检验。",
+          "instructor": "Tatsunori Hashimoto",
+          "date": "2026-09-24",
+          "resources": [
+            {
+              "label": "CS 312 lecture_02.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_02.pdf"
+            },
+            {
+              "label": "CS 312 basics_answer_slides.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/quizzes/basics_answer_slides.pdf"
+            },
+            {
+              "label": "CS 312 a2_hyperparameter_scaling.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/assignments/a2_hyperparameter_scaling.pdf"
+            },
+            {
+              "label": "Step Law",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.04715"
+            },
+            {
+              "label": "Kaplan et al. Scaling Laws",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2001.08361"
+            },
+            {
+              "label": "Summers & Dinneen Nondeterminism",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2103.04514"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "Optimization 1A: Anatomy of an Optimizer, Noisy Quadratic Model & Weight Decay",
+          "summary": "通过噪声二次模型推导稳态风险与临界批大小，剖析优化器不变性及归一化网络下权重衰减的旋转均衡机理。",
+          "instructor": "Tatsunori Hashimoto",
+          "date": "2026-10-01",
+          "resources": [
+            {
+              "label": "CS 312 lecture_03.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_03.pdf"
+            },
+            {
+              "label": "Zhang et al. Noisy Quadratic Model",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1907.04164"
+            },
+            {
+              "label": "Hyperball",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.16899"
+            },
+            {
+              "label": "Weight Decay Blog Part 2",
+              "kind": "reading",
+              "url": "https://whenwen.github.io/wd_blog/public/weight-decay-part-2.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "Optimization 1B: Scaling Limits, Feature Learning, muP & Muon",
+          "summary": "沿动态对齐与最大更新参数化（muP）推导跨尺度特征学习条件，统一非欧谱范数最速下降与实用 Muon 优化器。",
+          "instructor": "Tatsunori Hashimoto",
+          "date": "2026-10-06",
+          "resources": [
+            {
+              "label": "CS 312 lecture_04.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_04.pdf"
+            },
+            {
+              "label": "CS 312 hyperparameter_scaling_answer_slides.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/quizzes/hyperparameter_scaling_answer_slides.pdf"
+            },
+            {
+              "label": "CS 312 a3_optimization2.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/assignments/a3_optimization2.pdf"
+            },
+            {
+              "label": "Everett et al. Scaling Exponents Across Parameterizations",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.05872"
+            },
+            {
+              "label": "Tensor Programs V: Zero-Shot Hyperparameter Transfer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2203.03466"
+            },
+            {
+              "label": "Muon Optimizer Blog",
+              "kind": "reading",
+              "url": "https://kellerjordan.github.io/posts/muon/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "Optimization 2A: Loss Basins, Mode Connectivity, River Valley & Saddle Points",
+          "summary": "刻画损失盆地与线性模式连通性、Hessian/Gauss-Newton 曲率，揭示河谷地形如何决定 WSD 调度与权重平均收益。",
+          "instructor": "Suhas Kotha",
+          "date": "2026-10-13",
+          "resources": [
+            {
+              "label": "CS 312 lecture_05.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_05.pdf"
+            },
+            {
+              "label": "Garipov et al. Mode Connectivity",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1802.10026"
+            },
+            {
+              "label": "Wen et al. River Valley / WSD",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2410.05192"
+            },
+            {
+              "label": "Dauphin et al. Saddle Points",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1406.2572"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Optimization 2B: Sharpness, Edge of Stability, Self-Stabilization & Flat Minima",
+          "summary": "完整推导渐进锐化、稳定性边缘（EoS）阈值 2/η 与中心流自稳定机制，拓展至动量、小批量与 Adam 诊断。",
+          "instructor": "Suhas Kotha",
+          "date": "2026-10-15",
+          "resources": [
+            {
+              "label": "CS 312 lecture_06.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_06.pdf"
+            },
+            {
+              "label": "CS 312 optimization2_answer_slides.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/quizzes/optimization2_answer_slides.pdf"
+            },
+            {
+              "label": "CS 312 a4_architecture1.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/assignments/a4_architecture1.pdf"
+            },
+            {
+              "label": "Cohen et al. Edge of Stability",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2103.00065"
+            },
+            {
+              "label": "Cohen et al. Central Flows",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2410.24206"
+            },
+            {
+              "label": "Foret et al. Sharpness-Aware Minimization (SAM)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2010.01412"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Architecture 1A: Signal Propagation, Residual Connections & mHC",
+          "summary": "结合平均场理论与混沌边缘剖析深层信号传播，系统比较 Pre-LN/Post-LN、动态等距与流形约束超连接（mHC）。",
+          "instructor": "Tatsunori Hashimoto",
+          "date": "2026-10-22",
+          "resources": [
+            {
+              "label": "CS 312 lecture_07.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_07.pdf"
+            },
+            {
+              "label": "He et al. Identity Mappings in Deep Residual Networks",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1603.05027"
+            },
+            {
+              "label": "Schoenholz et al. Deep Information Propagation",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1611.01232"
+            },
+            {
+              "label": "mHC: Manifold-Constrained Hyper-Connections",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.24880"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Architecture 1B: Time Mixing, LSTMs, Attention & State Space Models",
+          "summary": "以广义端到端 Jacobian 串联循环网络留存病态、Softmax 注意力汇点与巨幅激活、线性注意力、SSM 与 DeltaNet。",
+          "instructor": "Tatsunori Hashimoto",
+          "date": "2026-10-27",
+          "resources": [
+            {
+              "label": "CS 312 lecture_08.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_08.pdf"
+            },
+            {
+              "label": "CS 312 stability_answer_slides.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/quizzes/stability_answer_slides.pdf"
+            },
+            {
+              "label": "CS 312 a5_capacity.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/assignments/a5_capacity.pdf"
+            },
+            {
+              "label": "Pascanu et al. On the Difficulty of Training RNNs",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1211.5063"
+            },
+            {
+              "label": "Attention Sinks",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2410.10781"
+            },
+            {
+              "label": "DeltaNet Explained Part 1",
+              "kind": "reading",
+              "url": "https://sustcsonglin.github.io/blog/2024/deltanet-1/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Architecture 2: Depth vs. Width, Realized Expressivity & Transformer Bottlenecks",
+          "summary": "区分理论表达、经验形状与实际可学复杂度，推导深度指数分离并定位 Transformer Softmax 与注意力低秩瓶颈。",
+          "instructor": "Tatsunori Hashimoto",
+          "date": "2026-11-05",
+          "resources": [
+            {
+              "label": "CS 312 lecture_09.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_09.pdf"
+            },
+            {
+              "label": "CS 312 capacity_answer_slides.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/quizzes/capacity_answer_slides.pdf"
+            },
+            {
+              "label": "CS 312 a6_generalization.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/assignments/a6_generalization.pdf"
+            },
+            {
+              "label": "Telgarsky Benefits of Depth",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1602.04485"
+            },
+            {
+              "label": "Hanin & Rolnick Complexity of Linear Regions",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1901.09021"
+            },
+            {
+              "label": "Yang et al. Breaking the Softmax Bottleneck",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1711.03953"
+            },
+            {
+              "label": "Liu et al. Transformers Learn Shortcuts to Automata",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2210.10749"
+            }
+          ]
+        },
+        {
+          "id": "lecture-10",
+          "number": 10,
+          "title": "Generalization 1: Regularization, High-Dimensional Least Squares & Fine-Tuning",
+          "summary": "转向数据受限与无限算力预训练范式，推导高维最小二乘双下降、岭回归权重衰减缩放律、集成与微调配方。",
+          "instructor": "Suhas Kotha, Tatsunori Hashimoto",
+          "date": "2026-11-12",
+          "resources": [
+            {
+              "label": "CS 312 lecture_10.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_10.pdf"
+            },
+            {
+              "label": "Hastie et al. High-Dimensional Ridgeless Least Squares",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1903.08560"
+            },
+            {
+              "label": "Infinite Compute",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.14786"
+            },
+            {
+              "label": "Hernandez et al. Scaling Laws for Transfer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2102.01293"
+            }
+          ]
+        },
+        {
+          "id": "lecture-11",
+          "number": 11,
+          "title": "Generalization 2: Compression & Data Scaling",
+          "summary": "以算法信息论与最小描述长度（MDL）统一架构复杂度、平坦极小值隐式压缩及“少过滤、多增强”的数据谱理论。",
+          "instructor": "Suhas Kotha, Tatsunori Hashimoto",
+          "date": "2026-11-17",
+          "resources": [
+            {
+              "label": "CS 312 lecture_11.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_11.pdf"
+            },
+            {
+              "label": "CS 312 generalization_answer_slides.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/quizzes/generalization_answer_slides.pdf"
+            },
+            {
+              "label": "CS 312 a7_exotic_rl.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/assignments/a7_exotic_rl.pdf"
+            }
+          ]
+        },
+        {
+          "id": "lecture-12",
+          "number": 12,
+          "title": "Exotic: Reinforcement Learning (Deep Policy Gradients)",
+          "summary": "剖析强化学习非平稳分布与探索崩塌，推导深度策略梯度、REINFORCE、GAE 方差缩减及离策略裁剪与中心化。",
+          "instructor": "Suhas Kotha",
+          "date": "2026-12-01",
+          "resources": [
+            {
+              "label": "CS 312 lecture_12.pdf",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_12.pdf"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "深度学习炼金术"
+    },
+    {
+      "id": "coms6998",
+      "title": "COMS 6998",
+      "subtitle": "AI-Native Computing",
+      "provider": "Columbia University",
+      "term": "Fall 2026",
+      "category": "AI 系统",
+      "tags": [
+        "推理与芯片",
+        "具身智能系统",
+        "AI 赋能系统"
+      ],
+      "summary": "Columbia University 2026 秋季 Zishen Wan 教授《COMS 6998: AI-Native Computing》已公开 Weeks 1–8 完整笔记（持续更新中；注：Week 6 校内 CourseWorks 受限客座课件未收录，严格基于官网公开研讨课件与论文撰写）。围绕“计算赋能 AI”与“AI 赋能计算”双轮主线，纵贯 Roofline 与 FlashAttention、vLLM/SGLang 与智能体服务系统、脉动阵列与 TPU v4 芯片、具身物理 AI 推理与软硬件协同、神经符号加速，以及 AlphaDev/AlphaEvolve/KernelBench 自动系统优化。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://wan-research-group.github.io/coms6998-f26/",
+          "description": "课程大纲、日程与官方公开资料入口"
+        }
+      ],
+      "stages": [
+        {
+          "title": "AI 原生计算全景、性能建模与服务系统",
+          "summary": "确立双向协同方法论，掌握 Roofline/FlashAttention 及 vLLM/SGLang/智能体工作流服务系统。",
+          "lectures": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "title": "AI 专用硬件与具身物理智能系统",
+          "summary": "深入脉动阵列与 Google TPU v1–v4 架构，拓展至具身 VLA 推理建模（VLA-Perf）与软硬件协同芯片。",
+          "lectures": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "title": "神经符号加速与 AI 赋能编译器/核函数",
+          "summary": "攻克神经符号不规则计算（Scallop/Lobster/CogSys），并转向 AlphaDev、AlphaEvolve 与 KernelBench。",
+          "lectures": [
+            7,
+            8
+          ]
+        }
+      ],
+      "cover": {
+        "label": "COMS 6998",
+        "lines": [
+          "ai-native",
+          "computing."
+        ],
+        "caption": "SERVING · SILICON · PHYSICAL AI"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Course Introduction: AI as Workload, AI as Designer",
+          "summary": "剖析算力剪刀差与“AI 作为负载/AI 作为设计者”双轮范式，结合《苦涩的教训》与体系结构 2.0 确立全课方法论。",
+          "instructor": "Zishen Wan",
+          "date": "2026-09-11",
+          "resources": [
+            {
+              "label": "COMS 6998 COMS6998_F26_Week1.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/COMS6998_F26_Week1.pdf"
+            },
+            {
+              "label": "GenAI for Systems: Recurring Challenges and Design Principles from Software to Silicon",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.15241"
+            },
+            {
+              "label": "Architecture 2.0 SIGARCH Blog",
+              "kind": "reading",
+              "url": "https://www.sigarch.org/architecture-2-0-why-computer-architects-need-a-data-centric-ai-gymnasium/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "How to Study an AI Computing System + LLM Inference Fundamentals",
+          "summary": "建立 AI 系统度量与 Roofline 能耗边界模型，拆解 LLM Prefill/Decode 耦合瓶颈与 FlashAttention/Flash-Decoding。",
+          "instructor": "Zishen Wan",
+          "date": "2026-09-18",
+          "resources": [
+            {
+              "label": "COMS 6998 COMS6998_F26_Week2.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/COMS6998_F26_Week2.pdf"
+            },
+            {
+              "label": "FlashAttention",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2205.14135"
+            },
+            {
+              "label": "MLPerf Inference Benchmark",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1911.02549"
+            },
+            {
+              "label": "Efficient Processing of Deep Neural Networks (Sze et al.)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1703.09039"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "Serving Systems for LLMs and AI Agents",
+          "summary": "纵贯 vLLM/PagedAttention、SGLang/RadixAttention、数据中心热电与相分离能效及智能体工作流物理计划编译。",
+          "instructor": "Jovan Stojkovic, Zishen Wan",
+          "date": "2026-09-25",
+          "resources": [
+            {
+              "label": "COMS 6998 week03-guest-jovan-stojkovic.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/week03-guest-jovan-stojkovic.pdf"
+            },
+            {
+              "label": "COMS 6998 week03-pagedattention-aaron-cherian.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week03-pagedattention-aaron-cherian.pptx"
+            },
+            {
+              "label": "COMS 6998 week03-sglang-gavin-zou-pingchuan-dong.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week03-sglang-gavin-zou-pingchuan-dong.pptx"
+            },
+            {
+              "label": "PagedAttention / vLLM",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2309.06180"
+            },
+            {
+              "label": "SGLang / RadixAttention",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2312.07104"
+            },
+            {
+              "label": "Architectural Implications of Agentic AI Workflows",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2608.04458"
+            },
+            {
+              "label": "DynamoLLM",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2408.00741"
+            },
+            {
+              "label": "DyServe",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.02942"
+            },
+            {
+              "label": "DistServe",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.09670"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "AI Hardware: Accelerators and System-on-Chips",
+          "summary": "解析脉动阵列数据复用与映射空间、可重构互连与暗硅权衡，回溯 Google TPU v1 至 TPU v4 光交换超算演进。",
+          "instructor": "Tushar Krishna, Zishen Wan",
+          "date": "2026-10-02",
+          "resources": [
+            {
+              "label": "COMS 6998 week04-guest-tushar-krishna.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/week04-guest-tushar-krishna.pdf"
+            },
+            {
+              "label": "COMS 6998 openai-jalapeno-hot-chips-2026.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/readings/openai-jalapeno-hot-chips-2026.pdf"
+            },
+            {
+              "label": "COMS 6998 week04-tpu-lizhong-wang-jiangrui-xu.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week04-tpu-lizhong-wang-jiangrui-xu.pptx"
+            },
+            {
+              "label": "COMS 6998 week04-jalapeno-shen-li-yichen-xu.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week04-jalapeno-shen-li-yichen-xu.pptx"
+            },
+            {
+              "label": "Agile SoC Development with Open ESP",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2009.01178"
+            },
+            {
+              "label": "Gemmini",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1911.09925"
+            },
+            {
+              "label": "TPU v4",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2304.01433"
+            },
+            {
+              "label": "MAESTRO",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1805.02566"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "Physical AI I: Inference Systems and Serving for Embodied AI",
+          "summary": "梳理具身智能生成式与组合式推理及世界模型规划，借助 VLA-Perf 与 Roofline 模型对 VLA 推理做系统瓶颈审计。",
+          "instructor": "Yilun Du, Zishen Wan",
+          "date": "2026-10-09",
+          "resources": [
+            {
+              "label": "COMS 6998 week05-guest-yilun-du.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/week05-guest-yilun-du.pdf"
+            },
+            {
+              "label": "COMS 6998 week05-vla-perf-shiyao-marcus-lam-pulak-mehrotra.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week05-vla-perf-shiyao-marcus-lam-pulak-mehrotra.pdf"
+            },
+            {
+              "label": "COMS 6998 week05-embodied-cpp-ryan-ma-george-wang.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week05-embodied-cpp-ryan-ma-george-wang.pptx"
+            },
+            {
+              "label": "Embodied.cpp",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.02501"
+            },
+            {
+              "label": "VLA-Perf",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.18397"
+            },
+            {
+              "label": "VLASH",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.01031"
+            },
+            {
+              "label": "pi0: A Vision-Language-Action Flow Model",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2410.24164"
+            },
+            {
+              "label": "Generative AI in Embodied Systems (ISPASS 2025)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2504.18945"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Physical AI II: Hardware-Software Co-Design and Architecture",
+          "summary": "基于公开研讨资料系统解剖物理 AI 软硬件协同架构：多智能体协同 ReCA、连续轨迹 DaDu-Corki 与稀疏扩散 Deltoris。",
+          "instructor": "Zishen Wan (Public Seminar Materials)",
+          "date": "2026-10-16",
+          "resources": [
+            {
+              "label": "COMS 6998 week06-reca-yishan-song-shurui-hu.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week06-reca-yishan-song-shurui-hu.pdf"
+            },
+            {
+              "label": "DaDu-Corki",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.04292"
+            },
+            {
+              "label": "Deltoris",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2608.04428"
+            },
+            {
+              "label": "VLA Speculative Co-Design",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2608.15636"
+            },
+            {
+              "label": "RobotPerf",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2309.09212"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Accelerating Neuro-Symbolic and Compositional AI",
+          "summary": "剖析神经符号组合推理的非规则瓶颈，串联可微逻辑编程 Scallop、GPU 并行系统 Lobster 与专用硬件 CogSys/NSFlow。",
+          "instructor": "Zishen Wan",
+          "date": "2026-10-23",
+          "resources": [
+            {
+              "label": "COMS 6998 COMS6998_F26_Week7.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/COMS6998_F26_Week7.pdf"
+            },
+            {
+              "label": "COMS 6998 week07-cogsys-vayun-gupta.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week07-cogsys-vayun-gupta.pptx"
+            },
+            {
+              "label": "COMS 6998 week07-lobster-dakshinamoorthy-amirthaganesan.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week07-lobster-dakshinamoorthy-amirthaganesan.pptx"
+            },
+            {
+              "label": "REASON",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.20784"
+            },
+            {
+              "label": "Lobster",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.21937"
+            },
+            {
+              "label": "Scallop",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2304.04812"
+            },
+            {
+              "label": "NSFlow",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2504.19323"
+            },
+            {
+              "label": "Towards Cognitive AI Systems",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.01040"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "AI for Software Systems: Compilers and GPU Kernels",
+          "summary": "聚焦 AI 赋能底层软件与核函数优化，深度拆解 AlphaDev 汇编发现、AlphaEvolve 进化智能体与 KernelBench 诊断。",
+          "instructor": "Zishen Wan",
+          "date": "2026-10-30",
+          "resources": [
+            {
+              "label": "COMS 6998 week08-alphadev-part1-baichuan-xiang.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week08-alphadev-part1-baichuan-xiang.pptx"
+            },
+            {
+              "label": "COMS 6998 week08-alphadev-part2-zixin-wan.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week08-alphadev-part2-zixin-wan.pptx"
+            },
+            {
+              "label": "COMS 6998 week08-alphaevolve-lei-chi.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week08-alphaevolve-lei-chi.pptx"
+            },
+            {
+              "label": "COMS 6998 week08-kernelbench-mingkai-li-shufeng-chen.pdf",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/students/week08-kernelbench-mingkai-li-shufeng-chen.pptx"
+            },
+            {
+              "label": "AlphaEvolve",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.13131"
+            },
+            {
+              "label": "KernelBench",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2502.10517"
+            },
+            {
+              "label": "Kevin: Multi-Turn RL for Generating CUDA Kernels",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.11948"
+            },
+            {
+              "label": "CompilerGym",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2109.08267"
+            },
+            {
+              "label": "ECO",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.15669"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "AI 原生计算系统"
+    },
+    {
+      "id": "cs146s",
+      "title": "CS146S",
+      "subtitle": "The Modern Software Developer",
+      "provider": "Stanford University",
+      "term": "Fall 2025 Archive",
+      "category": "软件工程",
+      "tags": [
+        "AI 编程代理",
+        "上下文与 IDE",
+        "安全与运维"
+      ],
+      "summary": "Stanford University《CS146S: The Modern Software Developer》（Fall 2025 公开归档）全部 9 周完整笔记（已完结；基于官网完全开放的 /fall2025 公开课件与文档，Week 5/8 受限链接已按零绕过原则排除并显式标注）。由 Mihail Eric 联合 Cognition、Anthropic Claude Code、Graphite 与 Resolve AI 一线工程专家讲授，覆盖编程大模型与提示模式、MCP 协议、AI IDE 与上下文工程、多智能体编码管理、现代终端产品、AI 测试安全、AI 代码审查、应用生成及 AI SRE 自动化运维全生命周期。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://themodernsoftware.dev/fall2025",
+          "description": "课程大纲、日程与官方公开资料入口"
+        }
+      ],
+      "stages": [
+        {
+          "title": "编程大模型、MCP 协议与 AI IDE 上下文工程",
+          "summary": "夯实大模型提示接口、最小编程智能体与 MCP 架构，掌握规格驱动开发与长上下文治理防线。",
+          "lectures": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "title": "多智能体编码模式与现代开发者工具产品",
+          "summary": "深入 Claude Code 架构哲学与人机验证闭环，拆解爆发式 AI 开发者终端产品的七大设计原则。",
+          "lectures": [
+            4,
+            5
+          ]
+        },
+        {
+          "title": "测试安全、代码审查、全栈生成与 AI SRE 运维",
+          "summary": "纵贯 SAST/DAST 与提示注入防御、AutoCommenter/Graphite 代码审查、WebContainer 应用生成及 AI SRE 排障。",
+          "lectures": [
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      ],
+      "cover": {
+        "label": "CS146S",
+        "lines": [
+          "modern software",
+          "developer."
+        ],
+        "caption": "MCP · AI IDE · DEVSECOPS"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Introduction to Coding LLMs and AI Development",
+          "summary": "梳理编程大模型数学机理与推理边界，提炼将自然语言转化为可编程接口的高阶提示工程模式与 Codex 实践。",
+          "instructor": "Mihail Eric",
+          "date": "2025-09-22",
+          "resources": [
+            {
+              "label": "CS146S week01_mon_intro_llm.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1zT2Ofy88cajLTLkd7TcuSM4BCELvF9qQdHmlz33i4t0/edit?usp=sharing"
+            },
+            {
+              "label": "CS146S week01_fri_power_prompting.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1MIhw8p6TLGdbQ9TcxhXSs5BaPf5d_h77QY70RHNfeGs/edit?usp=drive_link"
+            },
+            {
+              "label": "CS146S how_openai_uses_codex.pdf",
+              "kind": "slides",
+              "url": "https://cdn.openai.com/pdf/6a2631dc-783e-479b-b1a4-af0cfbd38630/how-openai-uses-codex.pdf"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "The Anatomy of Coding Agents & Model Context Protocol (MCP)",
+          "summary": "解剖最小化编程智能体循环，深潜模型上下文协议（MCP）原语、传输与认证，阐明为何 REST API 需面向智能体重构。",
+          "instructor": "Mihail Eric",
+          "date": "2025-09-29",
+          "resources": [
+            {
+              "label": "CS146S week02_mon_coding_agent_scratch.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/11CP26VhsjnZOmi9YFgLlonzdib9BLyAlgc4cEvC5Fps/edit?usp=sharing"
+            },
+            {
+              "label": "CS146S week02_fri_custom_mcp_server.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1zSC2ra77XOUrJeyS85houg1DU7z9hq5Y4ebagTch-5o/edit?usp=drive_link"
+            },
+            {
+              "label": "MCP Introduction (Stytch)",
+              "kind": "reading",
+              "url": "https://stytch.com/blog/model-context-protocol-introduction/"
+            },
+            {
+              "label": "APIs Don't Make Good MCP Tools",
+              "kind": "reading",
+              "url": "https://www.reillywood.com/blog/apis-dont-make-good-mcp-tools/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "The AI IDE: Context Engineering, PRDs & Cognition Research",
+          "summary": "剖析 AI IDE 架构、PRD 规格驱动与代码库上下文优化，联合 Cognition 研究诊断长上下文失效模式与工具人机工程学。",
+          "instructor": "Mihail Eric, Silas Alberti",
+          "date": "2025-10-06",
+          "resources": [
+            {
+              "label": "CS146S week03_mon_optimal_ide_setup.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/11pQNCde_mmRnImBat0Zymnp8TCS_cT_1up7zbcj6Sjg/edit?usp=sharing"
+            },
+            {
+              "label": "CS146S week03_fri_silas_alberti_cognition.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1i0pRttHf72lgz8C-n7DSegcLBgncYZe_ppU7dB9zhUA/edit?usp=sharing"
+            },
+            {
+              "label": "How Long Contexts Fail",
+              "kind": "reading",
+              "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html"
+            },
+            {
+              "label": "Writing Effective Tools for Agents (Anthropic)",
+              "kind": "reading",
+              "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "Coding Agent Patterns: Agent Management & Claude Code Architecture",
+          "summary": "联合 Anthropic Claude Code 核心架构师探讨从编码转向智能体管理的范式跃迁、多端架构哲学与确定性验证闭环。",
+          "instructor": "Mihail Eric, Boris Cherny",
+          "date": "2025-10-13",
+          "resources": [
+            {
+              "label": "CS146S week04_mon_agent_manager.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/19mgkwAnJDc7JuJy0zhhoY0ZC15DiNpxL8kchPDnRkRQ/edit?usp=sharing"
+            },
+            {
+              "label": "CS146S week04_fri_boris_cherny_claude_code.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1bv7Zozn6z45CAh-IyX99dMPMyXCHC7zj95UfwErBYQ8/edit?usp=sharing"
+            },
+            {
+              "label": "CS146S how_anthropic_uses_claude_code.pdf",
+              "kind": "slides",
+              "url": "https://www-cdn.anthropic.com/58284b19e702b49db9302d5b6f135ad8871e7658.pdf"
+            },
+            {
+              "label": "Claude Code Best Practices",
+              "kind": "reading",
+              "url": "https://www.anthropic.com/engineering/claude-code-best-practices"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "The Modern Terminal & Building Breakout AI Developer Products",
+          "summary": "基于公开周一主讲课件提炼爆发式 AI 开发者产品的七大原则，拆解现代智能终端的交互入口、护城河与遥测飞轮。",
+          "instructor": "Mihail Eric",
+          "date": "2025-10-20",
+          "resources": [
+            {
+              "label": "CS146S week05_mon_breakout_ai_dev_product.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1Djd4eBLBbRkma8rFnJAWMT0ptct_UGB8hipmoqFVkxQ/edit?usp=sharing"
+            },
+            {
+              "label": "Warp vs Claude Code",
+              "kind": "reading",
+              "url": "https://www.warp.dev/university/getting-started/warp-vs-claude-code"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "AI Testing and Security: QA, SAST, DAST & Agentic Threats",
+          "summary": "串联 SAST/DAST/IAST/SCA 经典应用安全体系与提示注入/工具投毒等智能体威胁，实证对比 AI 漏洞发现权衡。",
+          "instructor": "Mihail Eric",
+          "date": "2025-10-27",
+          "resources": [
+            {
+              "label": "CS146S week06_mon_ai_qa_sast_dast.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1C05bCLasMDigBbkwdWbiz4WrXibzi6ua4hQQbTod_8c/edit?usp=sharing"
+            },
+            {
+              "label": "SAST vs DAST (Splunk)",
+              "kind": "reading",
+              "url": "https://www.splunk.com/en_us/blog/learn/sast-vs-dast.html"
+            },
+            {
+              "label": "Copilot RCE via Prompt Injection",
+              "kind": "reading",
+              "url": "https://embracethered.com/blog/posts/2025/github-copilot-remote-code-execution-via-prompt-injection/"
+            },
+            {
+              "label": "Semgrep: Finding Vulnerabilities with Claude Code & Codex",
+              "kind": "reading",
+              "url": "https://semgrep.dev/blog/2025/finding-vulnerabilities-in-modern-web-apps-using-claude-code-and-openai-codex/"
+            },
+            {
+              "label": "Context Rot (Chroma)",
+              "kind": "reading",
+              "url": "https://research.trychroma.com/context-rot"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Modern Software Support & AI Code Review",
+          "summary": "剖析代码审查经济学与信噪比博弈，深入 Google AutoCommenter 工业架构与 Graphite 堆叠 PR 及五支柱外环工程栈。",
+          "instructor": "Mihail Eric, Tomas Reimers",
+          "date": "2025-11-03",
+          "resources": [
+            {
+              "label": "CS146S week07_mon_ai_code_review.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1NkPzpuSQt6Esbnr2-EnxM9007TL6ebSPFwITyVY-QxU/edit?usp=sharing"
+            },
+            {
+              "label": "CS146S week07_fri_tomas_reimers_graphite.pdf",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/1hwF-RIkOJ_OFy17BKhzFyCtxSS7Pcf7p/view?usp=drive_link"
+            },
+            {
+              "label": "AI-Assisted Assessment of Coding Practices in Modern Code Review",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2405.13565"
+            },
+            {
+              "label": "Graphite: AI Code Review Best Practices",
+              "kind": "reading",
+              "url": "https://graphite.dev/guides/ai-code-review-implementation-best-practices"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Automated UI and App Building: End-to-End Generation",
+          "summary": "基于公开周一主讲课件拆解单提示全栈应用生成流水线、WebContainer 浏览器沙箱、视觉验证与生产代码交接边界。",
+          "instructor": "Mihail Eric",
+          "date": "2025-11-10",
+          "resources": [
+            {
+              "label": "CS146S week08_mon_end_to_end_apps.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1GrVLsfMFIXMiGjIW9D7EJIyLYh_-3ReHHNd_vRfZUoo/edit?usp=sharing"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Agents Post-Deployment: Observability, DevOps & Automated Incident Response",
+          "summary": "深入生产运维“困难 70%”，贯通黄金信号、分布式追踪与 SRE 错误预算，结合 Resolve AI 解剖多智能体 AI SRE 架构。",
+          "instructor": "Mihail Eric, Mayank Agarwal, Milind Ganjoo",
+          "date": "2025-11-17",
+          "resources": [
+            {
+              "label": "CS146S week09_mon_incident_response_devops.pdf",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1Mfe-auWAsg9URCujneKnHr0AbO8O-_U4QXBVOlO4qp0/edit?usp=sharing"
+            },
+            {
+              "label": "CS146S week09_fri_resolve_ai.pdf",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/11WnEbMGc9kny_WBpMN10I8oP8XsiQOnM/view?usp=sharing"
+            },
+            {
+              "label": "Observability Basics (Last9)",
+              "kind": "reading",
+              "url": "https://last9.io/blog/traces-spans-observability-basics/"
+            },
+            {
+              "label": "Kubernetes Troubleshooting in Resolve AI",
+              "kind": "reading",
+              "url": "https://resolve.ai/blog/kubernetes-troubleshooting-in-resolve-ai"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "现代软件开发者"
+    },
+    {
+      "id": "cmu-11768",
+      "title": "11-768",
+      "subtitle": "AI Agents",
+      "provider": "Carnegie Mellon University",
+      "term": "Fall 2026",
+      "category": "AI 智能体",
+      "tags": [
+        "智能体能力",
+        "训练与系统",
+        "搜索与可信"
+      ],
+      "summary": "Carnegie Mellon University 2026 秋季 Graham Neubig、Daniel Fried 与多位一线研究者联合讲授《11-768: AI Agents》已公开全部 21 讲完整笔记（持续更新中；L01–L14 结合官方 YouTube 逐字稿与课件、L15–L21 结合官方课件与一手 arXiv 论文精读）。体系化贯通工具调用、长上下文缓存、记忆与技能、规划协调、编程/计算机使用/深度研究三大垂直领域、SFT 与 RL 算法及训练系统、安全护栏、OpenHands 与编排监控、人机/多智能体交互，以及推理时搜索与可信自治。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://www.cmu-agents.com/",
+          "description": "课程大纲、日程与官方公开资料入口"
+        }
+      ],
+      "stages": [
+        {
+          "title": "智能体导论与四大核心能力",
+          "summary": "建立智能体闭环心智模型，系统掌握工具调用与 MCP、长上下文缓存经济学、技能记忆与规划协调。",
+          "lectures": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "title": "三大垂直领域与模型后训练（SFT & RL 系统）",
+          "summary": "纵贯编程、计算机使用与深度研究三大领域，深入轨迹 SFT/ADP、GRPO/离策略 RL 算法与大规模 RL 训练系统。",
+          "lectures": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "title": "安全防线、工程框架、监控与未来工作",
+          "summary": "剖析五层安全纵深防御、OpenHands SDK 与软件工厂、LangGraph 编排与 Hodoscope 监控，以及劳动力影响实证。",
+          "lectures": [
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "title": "交互博弈、推理时搜索与可信自治",
+          "summary": "覆盖多智能体与人机协同学习、重排序/PDR/RTV/Meta-Harness、树搜索与世界模型，收官于可信渐进自治。",
+          "lectures": [
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        }
+      ],
+      "cover": {
+        "label": "CMU 11-768",
+        "lines": [
+          "ai",
+          "agents."
+        ],
+        "caption": "CAPABILITIES · RL · TRUST"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Course Overview: What Is an Agent?",
+          "summary": "建立 AI 智能体的环境交互闭环形式化定义，辨析模型、脚手架与环境边界，并鸟瞰全学期五大课程支柱。",
+          "instructor": "Daniel Fried, Graham Neubig",
+          "date": "2026-08-25",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 1 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-01-agents.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=UwfjzyLnvMg"
+            },
+            {
+              "label": "Toolformer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2302.04761"
+            },
+            {
+              "label": "ReAct",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2210.03629"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "Agent Capabilities 1: Tool Use",
+          "summary": "对比函数调用与 CodeAct 编程式工具调用，解析 XGrammar 约束解码、REST/MCP 协议与工具并发稳定性建模。",
+          "instructor": "Graham Neubig",
+          "date": "2026-08-27",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 2 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=jXChFB4JSyw"
+            },
+            {
+              "label": "What Are Tools Anyway?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2403.15452"
+            },
+            {
+              "label": "CodeAct",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.01030"
+            },
+            {
+              "label": "Toolformer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2302.04761"
+            },
+            {
+              "label": "XGrammar",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2411.15100"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "Agent Capabilities 2: Context Management for Long-Context Agents",
+          "summary": "量化长程智能体上下文二次膨胀，拆解 KV Cache 前缀缓存命中纪律、压缩遮蔽策略与真实 API 定价架构。",
+          "instructor": "Graham Neubig",
+          "date": "2026-09-01",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 3 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-03-long-context.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=AiwCCvFW1uE"
+            },
+            {
+              "label": "DistServe",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.09670"
+            },
+            {
+              "label": "Attention Is All You Need",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1706.03762"
+            },
+            {
+              "label": "Longformer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2004.05150"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "Agent Capabilities 3: Skills and Memory",
+          "summary": "以“归纳技能”串联智能体记忆与技能，剖析 MemGPT 分页记忆及 AWM、ASI、ReasoningBank、SAGE 自演化方法。",
+          "instructor": "Daniel Fried",
+          "date": "2026-09-03",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 4 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=6zigF2a-2Pw"
+            },
+            {
+              "label": "SkillsBench",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.12670"
+            },
+            {
+              "label": "MemGPT",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.08560"
+            },
+            {
+              "label": "Agent Workflow Memory (AWM)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2409.07429"
+            },
+            {
+              "label": "Agent Skill Induction (ASI)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2504.06821"
+            },
+            {
+              "label": "ReasoningBank",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.25140"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "Agent Capabilities 4: Planning, Task Decomposition, and Multi-Agent Coordination",
+          "summary": "剖析显式规划（Plan Mode）的安全与认知价值，深入层次任务分解、PPP 主动推断与 MACU 可变 DAG 协调。",
+          "instructor": "Daniel Fried",
+          "date": "2026-09-08",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 5 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-05-planning.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=S8v-dR4s29M"
+            },
+            {
+              "label": "Least-to-Most Prompting",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2205.10625"
+            },
+            {
+              "label": "Decomposed Prompting",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2210.02406"
+            },
+            {
+              "label": "Code as Policies",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2209.07753"
+            },
+            {
+              "label": "SayCan",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2204.01691"
+            },
+            {
+              "label": "Plan-and-Act",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.09572"
+            },
+            {
+              "label": "Thinking vs. Doing",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.07976"
+            },
+            {
+              "label": "Calibrate-Then-Act",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.16699"
+            },
+            {
+              "label": "Recursive Agent Optimization (RAO)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2605.06639"
+            },
+            {
+              "label": "Multi-Agent Computer Use (MACU)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.01533"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Domains 1: Coding Agents",
+          "summary": "纵贯 FIM、Agentless 与自主编程代理，拆解增量代码编辑协议、SWE-bench 演进及 SWE-Playground 合成环境训练。",
+          "instructor": "Graham Neubig",
+          "date": "2026-09-10",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 6 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-06-coding-agents.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=1BWeH1oOM7k"
+            },
+            {
+              "label": "OLMo",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.00838"
+            },
+            {
+              "label": "StarCoder",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.06161"
+            },
+            {
+              "label": "Whitespace-run tokens",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2107.03374"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Computer Use Agents",
+          "summary": "梳理 GUI 智能体四层基准谱系与观测动作空间，详解 CUA-Gym、Gym-Anything 自动化环境生成与 GSPO 训练。",
+          "instructor": "Jing Yu Koh",
+          "date": "2026-09-15",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 7 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-07-computer-use-agents.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=jwGluLrrqjQ"
+            },
+            {
+              "label": "WebArena",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2307.13854"
+            },
+            {
+              "label": "VisualWebArena",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.13649"
+            },
+            {
+              "label": "OSWorld",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2404.07972"
+            },
+            {
+              "label": "OpenCUA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2508.09123"
+            },
+            {
+              "label": "CUA-Gym",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2605.25624"
+            },
+            {
+              "label": "Multi-Agent Computer Use (MACU)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.01533"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Training 1: Supervised Fine-Tuning (SFT)",
+          "summary": "剖析轨迹掩码与拒绝采样微调（RFT），通过 Agent Data Protocol（ADP）解决多源智能体训练数据格式碎片化。",
+          "instructor": "Yueqi Song",
+          "date": "2026-09-17",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 8 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-08-sft.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=O3HSU0AoILc"
+            },
+            {
+              "label": "Kimi K3",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.24653"
+            },
+            {
+              "label": "DeepSeek-R1",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2501.12948"
+            },
+            {
+              "label": "Kimi K2",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.20534"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Training 2: Reinforcement Learning Basics",
+          "summary": "完整推导策略梯度、REINFORCE、PPO 与 GRPO，定量剖析 GRPO 难度偏差并引入 DrGRPO 无偏归一化修正。",
+          "instructor": "Daniel Fried",
+          "date": "2026-09-22",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 9 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-09-rl-basics.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=paAcPaaYZGM"
+            },
+            {
+              "label": "ReST",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2308.08998"
+            },
+            {
+              "label": "ReST-EM",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2312.06585"
+            },
+            {
+              "label": "DeepSeekMath",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.03300"
+            },
+            {
+              "label": "DrGRPO",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.20783"
+            }
+          ]
+        },
+        {
+          "id": "lecture-10",
+          "number": 10,
+          "title": "Domains 3: Deep Research Agents",
+          "summary": "构建开放网络深度研究智能体架构，解析 BrowseComp 基准及 Search-R1、Tongyi DeepResearch 的可验证 RL 训练。",
+          "instructor": "Akari Asai",
+          "date": "2026-09-24",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 10 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-10-deep-research-agents.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=nKUBrXFQBUM"
+            },
+            {
+              "label": "BrowseComp",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2504.12516"
+            },
+            {
+              "label": "DeepResearch Bench",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.11763"
+            },
+            {
+              "label": "Tongyi DeepResearch",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.24701"
+            },
+            {
+              "label": "DR Tulu",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2511.19399"
+            },
+            {
+              "label": "AgentIR",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.04384"
+            }
+          ]
+        },
+        {
+          "id": "lecture-11",
+          "number": 11,
+          "title": "Training 3: Advanced RL Algorithms",
+          "summary": "攻克长轨迹离策略重要性权重爆炸，推导 GSPO/CISPO/CTPO、防奖励劫持、在线自蒸馏（OPSD）与 ECHO 世界模型。",
+          "instructor": "Graham Neubig",
+          "date": "2026-09-29",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 11 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-11-rl-advanced.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=jKx7_fOZRzg"
+            },
+            {
+              "label": "InstructGPT",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2203.02155"
+            },
+            {
+              "label": "Generalized Advantage Estimation (GAE)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1506.02438"
+            },
+            {
+              "label": "Let’s Verify Step by Step",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.20050"
+            }
+          ]
+        },
+        {
+          "id": "lecture-12",
+          "number": 12,
+          "title": "Training 4: RL Systems",
+          "summary": "解剖双引擎解耦 RL 训练系统、PULSE 权重同步、TITO 词元直通、异步弹性 Rollout、AstraFlow 与 Multi-LoRA。",
+          "instructor": "Apurva Gandhi",
+          "date": "2026-10-01",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 12 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-12-rl-systems.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=dwR6NP9nI-8"
+            }
+          ]
+        },
+        {
+          "id": "lecture-13",
+          "number": 13,
+          "title": "Safety 1: Agent Safety",
+          "summary": "从删库与供应链投毒等真实事故出发，构建红队对齐、沙箱隔离、凭证代理、执行前监控与安全评测五层防线。",
+          "instructor": "Graham Neubig",
+          "date": "2026-10-06",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 13 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-13-agent-safety.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=Mbonnq-PUGM"
+            },
+            {
+              "label": "AgentDojo",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2406.13352"
+            },
+            {
+              "label": "ToolEmu",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2309.15817"
+            },
+            {
+              "label": "Security Challenges in AI Agent Deployment: Insights from a Large Scale Public Competition",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.20526"
+            }
+          ]
+        },
+        {
+          "id": "lecture-14",
+          "number": 14,
+          "title": "Frameworks 1: OpenHands",
+          "summary": "深度剖析 OpenHands 事件溯源 SDK、单/多智能体权衡、本地云端执行、软件工厂自动化及 SkillRefiner 离线提炼。",
+          "instructor": "Graham Neubig",
+          "date": "2026-10-08",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 14 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-14-openhands.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=VAzZkT68h2Q"
+            },
+            {
+              "label": "OpenHands Software Agent SDK report",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2511.03690"
+            },
+            {
+              "label": "HumanEval",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2107.03374"
+            },
+            {
+              "label": "SWE-bench",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.06770"
+            }
+          ]
+        },
+        {
+          "id": "lecture-15",
+          "number": 15,
+          "title": "Frameworks 2: Orchestration and Monitoring",
+          "summary": "结合 LangGraph 状态图编排、持久化检查点与 Docent/Hodoscope 无监督轨迹分布挖掘，打造可运维智能体流水线。",
+          "instructor": "Daniel Fried",
+          "date": "2026-10-20",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 15 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-15-orchestration-and-monitoring.pdf"
+            },
+            {
+              "label": "Hodoscope: Unsupervised Monitoring for AI Misbehaviors",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2604.11072"
+            }
+          ]
+        },
+        {
+          "id": "lecture-16",
+          "number": 16,
+          "title": "Agents and the Future of Work",
+          "summary": "对比 AI 职业覆盖率实证、43 个真实工作基准盲区、TAHI 开放式评估顽疾与 WorkBank 人机协作替代—增强效应。",
+          "instructor": "Zora Wang",
+          "date": "2026-10-27",
+          "resources": [
+            {
+              "label": "CMU 11-768 Zora Wang lecture slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/2026-10-27-zora-wang.pdf"
+            },
+            {
+              "label": "How Well Does Agent Development Reflect Real-World Work?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.01203"
+            },
+            {
+              "label": "GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.04374"
+            },
+            {
+              "label": "CollabSkill: Evaluating Human-Agent Collaboration on Real-World Tasks",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.09833"
+            },
+            {
+              "label": "Efficient Test-Time Adaptation through Human-AI Interaction",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2609.04141"
+            },
+            {
+              "label": "Future of Work with AI Agents: Auditing Automation and Augmentation Potential across the U.S. Workforce",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.06576"
+            }
+          ]
+        },
+        {
+          "id": "lecture-17",
+          "number": 17,
+          "title": "Interaction 1: Multi-Agent Interaction",
+          "summary": "基于 POSG 形式化贯通角色分工、辩论、MACU、GitSwarm 异步共享、SWEET-RL、模拟器坍缩与可扩展监督博弈。",
+          "instructor": "Saujas Vaduguru",
+          "date": "2026-10-29",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 18 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-18-multi-agent-systems.pdf"
+            },
+            {
+              "label": "Improving Factuality and Reasoning in Language Models through Multiagent Debate",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.14325"
+            },
+            {
+              "label": "Multi-Agent Computer Use",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.01533"
+            },
+            {
+              "label": "Scaling Discovery through Test-Time Communication",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2609.21032"
+            },
+            {
+              "label": "SWEET-RL: Training Multi-Turn LLM Agents on Collaborative Reasoning Tasks",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.15478"
+            },
+            {
+              "label": "Don’t lie to your friends: Learning what you know from collaborative self-play",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.14481"
+            },
+            {
+              "label": "Debating with More Persuasive LLMs Leads to More Truthful Answers",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.06782"
+            }
+          ]
+        },
+        {
+          "id": "lecture-18",
+          "number": 18,
+          "title": "Interaction 2: Human-Agent Interaction",
+          "summary": "建立协作努力缩放（CES）与主动式心智模型（ToM-SWE），推导 PULSE/PPI++ 线上评测并剖析代码理解赤字。",
+          "instructor": "Valerie Chen",
+          "date": "2026-11-10",
+          "resources": [
+            {
+              "label": "CMU 11-768 Valerie Chen lecture slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/2026-11-10-valerie-chen.pdf"
+            },
+            {
+              "label": "Completion ≠ Collaboration: Scaling Collaborative Effort with Agents",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.25744"
+            },
+            {
+              "label": "How can we assess human-agent interactions? Case studies in software agent design",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.09801"
+            },
+            {
+              "label": "Code with Me or for Me? How Increasing AI Automation Transforms Developer Workflows",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.08149"
+            },
+            {
+              "label": "(Im)Paired Programming: Coding Agents Improve Productivity but Harm Understanding",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.26375"
+            }
+          ]
+        },
+        {
+          "id": "lecture-19",
+          "number": 19,
+          "title": "Search 1: Reranking and Critic Models",
+          "summary": "推导重复采样 pass@k 与不完美验证器上限，详解 PDR、长程递归锦标赛投票（RTV）、Meta-Harness 与 WHALE。",
+          "instructor": "Daniel Fried",
+          "date": "2026-11-12",
+          "resources": [
+            {
+              "label": "CMU 11-768 Lecture 20 slides",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/lecture-20-search-basics.pdf"
+            },
+            {
+              "label": "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.21787"
+            },
+            {
+              "label": "Rethinking Thinking Tokens: LLMs as Improvement Operators (PDR)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.01123"
+            },
+            {
+              "label": "Scaling Test-Time Compute for Agentic Coding",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2604.16529"
+            },
+            {
+              "label": "Meta-Harness: End-to-End Optimization of Model Harnesses",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.28052"
+            }
+          ]
+        },
+        {
+          "id": "lecture-20",
+          "number": 20,
+          "title": "Search 2: Tree Search",
+          "summary": "打通 UCT/PUCT 与 LLM 树搜索鸿沟，涵盖 ToT/GoT/SoS、不可逆环境搜索、WebDreamer/CWM 世界模型与并行分解。",
+          "instructor": "Jing Yu Koh",
+          "date": "2026-11-17",
+          "resources": [
+            {
+              "label": "CMU 11-768 JY Koh lecture slides: Search and Planning",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/2026-11-17-jy-koh.pdf"
+            },
+            {
+              "label": "Tree of Thoughts",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.10601"
+            },
+            {
+              "label": "Stream of Search (SoS)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2404.03683"
+            },
+            {
+              "label": "Tree Search for Language Model Agents",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.01476"
+            },
+            {
+              "label": "WebDreamer: Model-Based Planning for Web Agents",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2411.06559"
+            },
+            {
+              "label": "Recursive Language Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.24601"
+            },
+            {
+              "label": "Multi-Agent Computer Use (MACU)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.01533"
+            }
+          ]
+        },
+        {
+          "id": "lecture-21",
+          "number": 21,
+          "title": "How to Trust Your AI Agents",
+          "summary": "沿五阶验证阶梯剖析基准双重效度陷阱（ABC），提出以持续评测、证据包与五级渐进自治为核心的可信智能体架构。",
+          "instructor": "Karthik Narasimhan",
+          "date": "2026-11-19",
+          "resources": [
+            {
+              "label": "CMU 11-768 Karthik Narasimhan lecture slides: How to Trust Your AI Agents",
+              "kind": "slides",
+              "url": "https://www.cmu-agents.com/slides/2026-11-19-karthik-narasimhan.pdf"
+            },
+            {
+              "label": "WebShop: Towards Scalable Real-World Web Interaction with Grounded Language Agents",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2207.01206"
+            },
+            {
+              "label": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.06770"
+            },
+            {
+              "label": "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2406.12045"
+            },
+            {
+              "label": "Establishing Best Practices for Building Rigorous Agentic Benchmarks (Agentic Benchmark Checklist)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.02825"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "AI 智能体"
     }
   ]
 }

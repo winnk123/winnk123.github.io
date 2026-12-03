@@ -191,6 +191,7 @@ IGNORED_MACROS = {
     "textwidth", "textheight", "linewidth", "medskip", "bigskip", "smallskip",
     "setlength", "renewcommand", "lstset", "tabcolsep", "arraystretch",
     "samepage", "begingroup", "endgroup", "tcbset", "setcounter",
+    "normalfont", "nobreak",
 }
 SYMBOL_MACROS = {
     "%": "%", "_": "_", "#": "#", "$": "$", "&": "&", "{": "{", "}": "}", "-": "",
@@ -201,7 +202,7 @@ SYMBOL_MACROS = {
     "textasciitilde": "~", "textasciicircum": "^", "textbackslash": "\\",
     "textdollar": "$", "checkmark": "✓", "i": "ı",
     "o": "ø", "O": "Ø", "l": "ł", "L": "Ł", "textvisiblespace": "␣",
-    ",": "\u2009", " ": " ", "quad": "\u2001", "qquad": "\u2001\u2001",
+    ",": "\u2009", ";": "\u2004", ":": "\u2005", "!": "", " ": " ", "quad": "\u2001", "qquad": "\u2001\u2001",
 }
 ACCENT_MAPS = {
     "'": {"a": "á", "e": "é", "i": "í", "o": "ó", "u": "ú", "y": "ý", "c": "ć", "n": "ń", "s": "ś", "z": "ź",
@@ -219,6 +220,7 @@ ACCENT_MAPS = {
     "=": {"a": "ā", "e": "ē", "i": "ī", "o": "ō", "u": "ū", "A": "Ā", "E": "Ē", "I": "Ī", "O": "Ō", "U": "Ū"},
     "u": {"a": "ă", "e": "ĕ", "g": "ğ", "i": "ĭ", "o": "ŏ", "u": "ŭ", "A": "Ă", "G": "Ğ"},
     "c": {"c": "ç", "C": "Ç", "s": "ş", "S": "Ş"},
+    "k": {"a": "ą", "e": "ę", "i": "į", "o": "ǫ", "u": "ų", "A": "Ą", "E": "Ę", "I": "Į", "O": "Ǫ", "U": "Ų"},
 }
 
 
@@ -261,8 +263,57 @@ def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
     def _clean_text_arg(match):
         body = match.group(2)
         body = re.sub(r"\\textbackslash\s*", "\u29f5", body)
-        body = body.replace(r"\_", "_").replace(r"\{", "{").replace(r"\}", "}")
+        for esc, rep in ((r"\_", "_"), (r"\{", "{"), (r"\}", "}"), (r"\#", "#"), (r"\%", "%"), (r"\&", "&"), (r"\$", "$")):
+            body = body.replace(esc, rep)
+        for acc_cmd, table in ACCENT_MAPS.items():
+            if len(acc_cmd) == 1 and not acc_cmd.isalpha():
+                pat = re.compile(r"\\" + re.escape(acc_cmd) + r"(?:\{([A-Za-z])\}|([A-Za-z]))")
+            else:
+                pat = re.compile(r"\\" + re.escape(acc_cmd) + r"\{([A-Za-z])\}")
+            body = pat.sub(lambda m, t=table: t.get(m.group(1) or m.group(2), m.group(1) or m.group(2)), body)
         return match.group(1) + body + "}"
+
+    # Split inline $...$ embedded inside \text{...}/\texttt{...} into \cmd{...} <math> \cmd{...} so latex2mathml renders nested math cleanly.
+    def _split_inline_math_in_text(expr: str) -> str:
+        out: list[str] = []
+        i = 0
+        n = len(expr)
+        cmds = (r"\texttt{", r"\textbf{", r"\textit{", r"\text{")
+        while i < n:
+            matched_cmd = next((c for c in cmds if expr.startswith(c, i)), None)
+            if matched_cmd:
+                depth = 1
+                j = i + len(matched_cmd)
+                while j < n and depth > 0:
+                    if expr[j] == "\\" and j + 1 < n:
+                        j += 2
+                        continue
+                    if expr[j] == "{":
+                        depth += 1
+                    elif expr[j] == "}":
+                        depth -= 1
+                    j += 1
+                inner = expr[i + len(matched_cmd) : j - 1]
+                if "$" in inner and re.search(r"(?<!\\)\$", inner):
+                    parts = re.split(r"(?<!\\)\$", inner)
+                    rebuilt: list[str] = []
+                    for idx, part in enumerate(parts):
+                        if not part:
+                            continue
+                        if idx % 2 == 0:
+                            rebuilt.append(matched_cmd + part + "}")
+                        else:
+                            rebuilt.append(" " + part + " ")
+                    out.append("".join(rebuilt))
+                else:
+                    out.append(expr[i:j])
+                i = j
+            else:
+                out.append(expr[i])
+                i += 1
+        return "".join(out)
+
+    expression = _split_inline_math_in_text(expression)
 
     # Unwrap nested formatting macros inside \text{...} (latex2mathml splits at the first '}').
     expression = re.sub(
@@ -448,7 +499,14 @@ def make_context():
             MacroSpec("quad", MacroStandardArgsParser(argspec="")),
             MacroSpec("qquad", MacroStandardArgsParser(argspec="")),
             MacroSpec(",", MacroStandardArgsParser(argspec="")),
+            MacroSpec(";", MacroStandardArgsParser(argspec="")),
+            MacroSpec(":", MacroStandardArgsParser(argspec="")),
+            MacroSpec("!", MacroStandardArgsParser(argspec="")),
             MacroSpec(" ", MacroStandardArgsParser(argspec="")),
+            MacroSpec("k", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("parbox", MacroStandardArgsParser(argspec="[{{")),
+            MacroSpec("resizebox", MacroStandardArgsParser(argspec="{{{")),
+            MacroSpec("textcolor", MacroStandardArgsParser(argspec="[{{")),
         ],
         environments=[
             EnvironmentSpec("importantbox", MacroStandardArgsParser(argspec="{")),
@@ -585,7 +643,7 @@ class ArticleRenderer:
                     "\\usepackage[fontset=fandol]{ctex}\n"
                     "\\usepackage{amsmath,amssymb}\n"
                     "\\usepackage{tikz}\n"
-                    "\\usetikzlibrary{arrows.meta,positioning,calc,shapes,decorations.pathreplacing}\n"
+                    "\\usetikzlibrary{arrows.meta,positioning,calc,shapes,shapes.geometric,fit,backgrounds,decorations.pathreplacing}\n"
                     "\\begin{document}\n"
                     f"{raw}\n"
                     "\\end{document}\n"
@@ -980,6 +1038,15 @@ class ArticleRenderer:
         wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "textrm": "span", "mbox": "span", "text": "span", "ensuremath": "span", "textsuperscript": "sup", "textsubscript": "sub"}
         if name == "multicolumn" and len(args) >= 3:
             return arg_markup(2), False
+        if name == "parbox" and args:
+            return f"<span>{arg_markup(len(args)-1)}</span>", False
+        if name == "textcolor" and args:
+            return f"<span>{arg_markup(len(args)-1)}</span>", False
+        if name == "resizebox" and args:
+            last = args[-1]
+            if isinstance(last, LatexGroupNode):
+                return self.render_flow(last.nodelist), True
+            return arg_markup(len(args)-1), False
         if name in wrappers and args:
             tag = wrappers[name]
             klass = ' class="course-small-caps"' if name == "textsc" else ""

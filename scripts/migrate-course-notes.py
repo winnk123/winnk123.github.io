@@ -186,22 +186,24 @@ IGNORED_MACROS = {
     "raggedright", "arraybackslash", "small", "footnotesize", "scriptsize", "tiny", "normalsize", "large",
     "Large", "LARGE", "huge", "Huge", "bfseries", "itshape", "rmfamily", "ttfamily",
     "color", "pagebreak", "newpage", "clearpage", "phantom", "hphantom", "vphantom",
-    "toprule", "midrule", "bottomrule", "hline", "cline", "addlinespace", "tabularnewline",
+    "toprule", "midrule", "bottomrule", "hline", "cline", "cmidrule", "addlinespace", "tabularnewline",
     "selectlanguage", "foreignlanguage", "allowbreak", "linebreak", "sloppypar", "hypersetup",
     "textwidth", "textheight", "linewidth", "medskip", "bigskip", "smallskip",
     "setlength", "renewcommand", "lstset", "tabcolsep", "arraystretch",
 }
 SYMBOL_MACROS = {
-    "%": "%", "_": "_", "#": "#", "$": "$", "&": "&", "{": "{", "}": "}",
-    "~": "\u00a0", "S": "§", "LaTeX": "LaTeX", "TeX": "TeX", "ldots": "…",
+    "%": "%", "_": "_", "#": "#", "$": "$", "&": "&", "{": "{", "}": "}", "-": "",
+    "~": "\u00a0", "S": "§", "P": "¶", "dag": "†", "ddag": "‡",
+    "LaTeX": "LaTeX", "TeX": "TeX", "ldots": "…",
     "dots": "…", "textemdash": "—", "textendash": "–", "textellipsis": "…",
+    "textquoteleft": "‘", "textquoteright": "’",
     "textasciitilde": "~", "textasciicircum": "^", "textbackslash": "\\",
-    "o": "ø", "O": "Ø", "textvisiblespace": "␣",
+    "o": "ø", "O": "Ø", "l": "ł", "L": "Ł", "textvisiblespace": "␣",
     ",": "\u2009", " ": " ", "quad": "\u2001", "qquad": "\u2001\u2001",
 }
 ACCENT_MAPS = {
-    "'": {"a": "á", "e": "é", "i": "í", "o": "ó", "u": "ú", "y": "ý", "c": "ć", "n": "ń",
-          "A": "Á", "E": "É", "I": "Í", "O": "Ó", "U": "Ú", "Y": "Ý"},
+    "'": {"a": "á", "e": "é", "i": "í", "o": "ó", "u": "ú", "y": "ý", "c": "ć", "n": "ń", "s": "ś", "z": "ź",
+          "A": "Á", "E": "É", "I": "Í", "O": "Ó", "U": "Ú", "Y": "Ý", "C": "Ć", "N": "Ń", "S": "Ś", "Z": "Ź"},
     '"': {"a": "ä", "e": "ë", "i": "ï", "o": "ö", "u": "ü", "y": "ÿ",
           "A": "Ä", "E": "Ë", "I": "Ï", "O": "Ö", "U": "Ü"},
     "`": {"a": "à", "e": "è", "i": "ì", "o": "ò", "u": "ù",
@@ -209,6 +211,11 @@ ACCENT_MAPS = {
     "^": {"a": "â", "e": "ê", "i": "î", "o": "ô", "u": "û",
           "A": "Â", "E": "Ê", "I": "Î", "O": "Ô", "U": "Û"},
     "~": {"a": "ã", "n": "ñ", "o": "õ", "A": "Ã", "N": "Ñ", "O": "Õ"},
+    "v": {"c": "č", "s": "š", "z": "ž", "r": "ř", "e": "ě", "n": "ň", "d": "ď", "t": "ť",
+          "C": "Č", "S": "Š", "Z": "Ž", "R": "Ř", "E": "Ě"},
+    "H": {"o": "ő", "u": "ű", "O": "Ő", "U": "Ű"},
+    "=": {"a": "ā", "e": "ē", "i": "ī", "o": "ō", "u": "ū", "A": "Ā", "E": "Ē", "I": "Ī", "O": "Ō", "U": "Ū"},
+    "u": {"a": "ă", "e": "ĕ", "g": "ğ", "i": "ĭ", "o": "ŏ", "u": "ŭ", "A": "Ă", "G": "Ğ"},
 }
 
 
@@ -223,8 +230,12 @@ def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
     if env_name in {"align", "align*", "aligned"}:
         cols = _array_cols(expression)
         expression = r"\begin{array}{" + cols + "}\n" + expression.strip() + "\n" + r"\end{array}"
-    elif env_name in {"gather", "gather*", "multline", "multline*"}:
+    elif env_name in {"gather", "gather*"}:
         expression = r"\begin{array}{c}\n" + expression.strip() + "\n" + r"\end{array}"
+    elif env_name in {"multline", "multline*"}:
+        # Join wrapped multline rows cleanly so cross-row delimiters (e.g. \Bigg[ ... \\ ... \Bigg])
+        # never break latex2mathml's array parser.
+        expression = re.sub(r"\\\\\s*(?:\[[^\]]*\])?", " ", expression.strip())
 
     def _repl_aligned(match):
         inner = match.group(1)
@@ -235,10 +246,20 @@ def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
     expression = re.sub(r"\\arg\s*\\max\b", r"\\operatorname{arg\\,max}", expression)
     expression = re.sub(r"\\arg\s*\\min\b", r"\\operatorname{arg\\,min}", expression)
     expression = re.sub(r"\\arg\b", r"\\operatorname{arg}", expression)
+    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(?:lvert|rvert)\b", "|", expression)
+    expression = re.sub(r"\\(?:lvert|rvert)\b", "|", expression)
     expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(langle|rangle|\||Vert|\{|\})", r"\\\1", expression)
+    expression = re.sub(r"\\P\b", r"\\text{¶}", expression)
+
+    def _clean_text_arg(match):
+        body = match.group(2)
+        body = re.sub(r"\\textbackslash\s*", "\u29f5", body)
+        body = body.replace(r"\_", "_").replace(r"\{", "{").replace(r"\}", "}")
+        return match.group(1) + body + "}"
+
     expression = re.sub(
-        r"(\\(?:text|texttt|textbf|textit|mathrm|operatorname)\{)([^{}]*)\}",
-        lambda m: m.group(1) + m.group(2).replace(r"\_", "_") + "}",
+        r"(\\(?:text|texttt|textbf|textit|mathrm|operatorname)\{)((?:\\\{|\\\}|[^{}])*)\}",
+        _clean_text_arg,
         expression,
     )
     return expression
@@ -311,6 +332,38 @@ class LstlistingArgsParser(MacroStandardArgsParser):
         return (argd, pos, length)
 
 
+class CmidruleArgsParser(MacroStandardArgsParser):
+    """Consume optional booktabs (lr) trim specifier and mandatory {a-b} range."""
+
+    def __init__(self):
+        super().__init__(argspec="")
+
+    def parse_args(self, w, pos, parsing_state=None):
+        start = pos
+        while pos < len(w.s) and w.s[pos] in " \t":
+            pos += 1
+        if pos < len(w.s) and w.s[pos] == "(":
+            close = w.s.find(")", pos)
+            if close != -1:
+                pos = close + 1
+        while pos < len(w.s) and w.s[pos] in " \t":
+            pos += 1
+        if pos < len(w.s) and w.s[pos] == "{":
+            close = w.s.find("}", pos)
+            if close != -1:
+                pos = close + 1
+        argd = ParsedVerbatimArgs(
+            verbatim_chars_node=w.make_node(
+                LatexCharsNode,
+                parsing_state=parsing_state,
+                chars=w.s[start:pos],
+                pos=start,
+                len=pos - start,
+            )
+        )
+        return (argd, start, pos - start)
+
+
 def make_context():
     context = get_default_latex_context_db()
     context.add_context_category(
@@ -336,9 +389,25 @@ def make_context():
             MacroSpec("renewcommand", MacroStandardArgsParser(argspec="*{{")),
             MacroSpec("lstset", MacroStandardArgsParser(argspec="{")),
             MacroSpec("textsuperscript", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("textsubscript", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("multicolumn", MacroStandardArgsParser(argspec="{{{")),
+            MacroSpec("cmidrule", args_parser=CmidruleArgsParser()),
+            MacroSpec("\\", MacroStandardArgsParser(argspec="*[")),
             MacroSpec("'", MacroStandardArgsParser(argspec="{")),
             MacroSpec('"', MacroStandardArgsParser(argspec="{")),
+            MacroSpec("v", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("H", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("=", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("u", MacroStandardArgsParser(argspec="{")),
             MacroSpec("o", MacroStandardArgsParser(argspec="")),
+            MacroSpec("l", MacroStandardArgsParser(argspec="")),
+            MacroSpec("L", MacroStandardArgsParser(argspec="")),
+            MacroSpec("P", MacroStandardArgsParser(argspec="")),
+            MacroSpec("dag", MacroStandardArgsParser(argspec="")),
+            MacroSpec("ddag", MacroStandardArgsParser(argspec="")),
+            MacroSpec("textquoteleft", MacroStandardArgsParser(argspec="")),
+            MacroSpec("textquoteright", MacroStandardArgsParser(argspec="")),
+            MacroSpec("-", MacroStandardArgsParser(argspec="")),
             MacroSpec("textvisiblespace", MacroStandardArgsParser(argspec="")),
             MacroSpec("medskip", MacroStandardArgsParser(argspec="")),
             MacroSpec("bigskip", MacroStandardArgsParser(argspec="")),
@@ -687,7 +756,7 @@ class ArticleRenderer:
                 rows[-1].append(cell)
                 cell = []
                 rows.append([])
-            elif isinstance(child, LatexMacroNode) and child.macroname in {"toprule", "midrule", "bottomrule", "hline", "addlinespace"}:
+            elif isinstance(child, LatexMacroNode) and child.macroname in {"toprule", "midrule", "bottomrule", "hline", "cmidrule", "cline", "addlinespace"}:
                 continue
             else:
                 cell.append(child)
@@ -697,11 +766,30 @@ class ArticleRenderer:
         for row in rows:
             if not row:
                 continue
-            rendered_cells = [self.render_inline(parts) for parts in row]
-            if not any(cell_html.strip() for cell_html in rendered_cells):
+            rendered_cells: list[tuple[int, str]] = []
+            for parts in row:
+                meaningful = [
+                    p for p in parts
+                    if not isinstance(p, LatexCommentNode)
+                    and not (isinstance(p, LatexCharsNode) and not p.chars.strip())
+                    and not (isinstance(p, LatexMacroNode) and p.macroname in IGNORED_MACROS)
+                ]
+                if len(meaningful) == 1 and isinstance(meaningful[0], LatexMacroNode) and meaningful[0].macroname == "multicolumn":
+                    mc_args = [a for a in getattr(getattr(meaningful[0], "nodeargd", None), "argnlist", []) or [] if a is not None]
+                    span_raw = group_text(mc_args[0]).strip() if len(mc_args) >= 1 else "1"
+                    colspan = int(span_raw) if span_raw.isdigit() and int(span_raw) > 1 else 1
+                    content_node = mc_args[2] if len(mc_args) >= 3 else None
+                    cell_html = self.render_inline(content_node.nodelist if isinstance(content_node, LatexGroupNode) else ([content_node] if content_node else []))
+                    rendered_cells.append((colspan, cell_html))
+                else:
+                    rendered_cells.append((1, self.render_inline(parts)))
+            if not any(cell_html.strip() for _, cell_html in rendered_cells):
                 continue
             tag = "th" if not rendered_rows else "td"
-            cells = "".join(f"<{tag}>{cell_html}</{tag}>" for cell_html in rendered_cells)
+            cells = "".join(
+                f'<{tag}{f" colspan=\"{colspan}\"" if colspan > 1 else ""}>{cell_html}</{tag}>'
+                for colspan, cell_html in rendered_cells
+            )
             rendered_rows.append(f"<tr>{cells}</tr>")
         if not rendered_rows:
             return ""
@@ -846,7 +934,9 @@ class ArticleRenderer:
         if name in ACCENT_MAPS and args:
             char = group_text(args[-1]).strip()
             return html_text(ACCENT_MAPS[name].get(char, char)), False
-        wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "textrm": "span", "mbox": "span", "text": "span", "ensuremath": "span", "textsuperscript": "sup"}
+        wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "textrm": "span", "mbox": "span", "text": "span", "ensuremath": "span", "textsuperscript": "sup", "textsubscript": "sub"}
+        if name == "multicolumn" and len(args) >= 3:
+            return arg_markup(2), False
         if name in wrappers and args:
             tag = wrappers[name]
             klass = ' class="course-small-caps"' if name == "textsc" else ""

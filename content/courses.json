@@ -921,6 +921,950 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cs25-v6",
+      "title": "CS25",
+      "subtitle": "Transformers United V6",
+      "provider": "Stanford University",
+      "term": "Spring 2026",
+      "category": "语言模型",
+      "tags": [
+        "Transformer 前沿",
+        "规模化训练与推理",
+        "世界模型与多模态"
+      ],
+      "summary": "Stanford University 2026 春季《CS25: Transformers United V6》前沿专题系列课程笔记。已完整收录全部 7 讲配备官方公开课件的课程（第 1、2、4、5、6、8、9 讲），涵盖架构基石、JEPA 世界模型、千卡超大规模训练、下一代预训练、参数与上下文泛化、原生多模态智能与生产级推理服务（无官方课件的第 3、7 讲待人工补充视频截图后发布）。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://web.stanford.edu/class/cs25/",
+          "description": "Stanford CS25 V6 课程日程、特邀讲者与官方课件链接"
+        },
+        {
+          "label": "官方视频播放列表",
+          "kind": "video",
+          "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rNiJRchCzutFw5ItR_Z27CM",
+          "description": "Stanford Online 官方 YouTube 播放列表（V6 对应条目 #42–#50）"
+        }
+      ],
+      "stages": [
+        {
+          "title": "架构基础与世界模型",
+          "summary": "重温 Transformer 核心机制，延伸至表征空间预测与 JEPA 世界模型。",
+          "lectures": [
+            1,
+            2
+          ]
+        },
+        {
+          "title": "规模化训练、预训练与泛化",
+          "summary": "深入千卡分布式训练、下一代预训练配方及参数与上下文双模式泛化。",
+          "lectures": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "title": "原生多模态与生产级推理",
+          "summary": "贯通原生多模态统一建模与高并发生产级 Transformer 推理服务实战。",
+          "lectures": [
+            8,
+            9
+          ]
+        }
+      ],
+      "cover": {
+        "label": "CS25 V6",
+        "lines": [
+          "transformers",
+          "united."
+        ],
+        "caption": "WORLD MODELS · ULTRA-SCALE · SERVING"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Overview of Transformers",
+          "summary": "从循环网络瓶颈回溯 Transformer 核心数学机制，系统梳理自注意力、位置编码、架构演进与语言模型前沿研究脉络。",
+          "instructor": "Steven Feng, Karan P. Singh",
+          "date": "2026-04-02",
+          "resources": [
+            {
+              "label": "CS25 V6 Lecture 1 Official Slides (Overview of Transformers)",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/153Gu4BIfpnn6jj6WmXlsyD7kv702zcrB/view?usp=sharing"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=bHSDPgZYie0"
+            },
+            {
+              "label": "Baby Scale: Investigating Models Trained on Individual Children's Language Input",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.29522"
+            },
+            {
+              "label": "Bringing Up a Bilingual BabyLM: Investigating Multilingual Language Acquisition Using Small-Scale Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.29552"
+            },
+            {
+              "label": "To Memorize or to Retrieve: Scaling Laws for RAG-Considerate Pretraining",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2604.00715"
+            },
+            {
+              "label": "Curriculum-Guided Layer Scaling for Language Model Pretraining",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.11389"
+            },
+            {
+              "label": "Interpretable Cross-Network Attention for Resting-State fMRI Representation Learning",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.00786"
+            },
+            {
+              "label": "A Unified Definition of Hallucination: It's The World Model, Stupid!",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.21577"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "From Representation Learning to World Modeling through Joint Embedding Predictive Architectures",
+          "summary": "剖析联合嵌入预测架构（JEPA）如何在表征空间预测抽象语义，避免像素级生成坍缩并迈向世界模型与规划。",
+          "instructor": "Hazel Nam, Lucas Maes",
+          "date": "2026-04-09",
+          "resources": [
+            {
+              "label": "CS25 V6 Lecture 2 Official Slides",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/1bF5Yfzf-FG5iNIAgsXn2DwVD3l3ymvZW/view?usp=sharing"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=GBd7iuJkW08"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "The Ultra-Scale Talk: Scaling Training to Thousands of GPUs",
+          "summary": "从单卡显存解剖出发，系统展开 5D 并行、ZeRO/FSDP、DualPipe 流水线重叠与 FP8 通信优化的千卡级训练工程实战。",
+          "instructor": "Nouamane Tazi",
+          "date": "2026-04-23",
+          "resources": [
+            {
+              "label": "CS25 V6 Lecture 4 Official Slides",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/1dxdC76Rk_o6UEd5AqhHjp0rapsxYOR6j/view?usp=sharing"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=I5BKi32IEa8"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "From Next-Token Prediction to Next-Generation Intelligence: The Future of Pretraining",
+          "summary": "超越朴素 Next-Token Prediction：探讨高质量合成数据、推理语料配比、多词元预测与面向下一代智能的预训练范式升级。",
+          "instructor": "Shrimai Prabhumoye",
+          "date": "2026-04-30",
+          "resources": [
+            {
+              "label": "CS25 V6 Lecture 5 Official Slides",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/1NXeTjVrvZdESyUbyh2ayrEVxhNatuFiN/view?usp=sharing"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=e_H_tkpCAK4"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Distinct Modes of Generalization from Parameters and Context, and Paths to Bridge the Gap",
+          "summary": "区分参数化泛化与上下文内泛化两种机制的本质差异，探讨如何通过元训练、记忆路由与归纳偏置弥合两者鸿沟。",
+          "instructor": "Andrew Lampinen",
+          "date": "2026-05-07",
+          "resources": [
+            {
+              "label": "CS25 V6 Lecture 6 Official Slides",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/1-YIOa5Yal4RCjAsV-0tnW_NNDGbY1GTo/view?usp=sharing"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=dJtHauhRasc"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "From Language Models to Native Multimodal Intelligence",
+          "summary": "剖析从拼接式视觉语言模型走向原生多模态统一架构的演进逻辑，涵盖离散/连续分词、混合模态注意力与联合扩展律。",
+          "instructor": "Victoria Lin",
+          "date": "2026-05-21",
+          "resources": [
+            {
+              "label": "CS25 V6 Lecture 8 Official Slides",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/10Doblrt3Le_FpbVQoMP0DbuCIO3rtWPW/view?usp=sharing"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=NDdc39KYqDU"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Serving Transformers: Lessons from the Trenches of Production Inference",
+          "summary": "深入生产级 Transformer 推理一线：拆解 Prefill/Decode 物理瓶颈、KV 缓存调度、连续批处理、投机解码与吞吐—延迟帕累托前沿。",
+          "instructor": "Charles Frye",
+          "date": "2026-05-28",
+          "resources": [
+            {
+              "label": "CS25 V6 Lecture 9 Official Slides",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/1mwRSslwZUCph1Au-9tY3ZJPrjXTnbAxm/view?usp=sharing"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=ZUdIsRZhWXI"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "Transformers 联合前沿专题（V6）"
+    },
+    {
+      "id": "cs8803-llm",
+      "title": "CS 8803-LLM",
+      "subtitle": "Large Language Models",
+      "provider": "Georgia Institute of Technology",
+      "term": "Spring 2026",
+      "category": "语言模型",
+      "tags": [
+        "论文研讨",
+        "推理与自博弈",
+        "架构与安全"
+      ],
+      "summary": "Georgia Institute of Technology 2026 春季 Wei Xu 教授研究生前沿研讨课《CS 8803-LLM》全学期 23 讲完整笔记。基于官方 37 份研讨课件与 40+ 篇一手 arXiv 论文精读，系统贯通预训练数据与嵌入表征、稀疏 MoE 与高效注意力、推理强化学习与自博弈、线性与扩散新架构、安全与机理可解释性、不确定性校准及精度缩放定律。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/",
+          "description": "全学期 23 讲日程、全部 37 份研讨 PDF 课件与必读论文清单"
+        }
+      ],
+      "stages": [
+        {
+          "title": "导论、预训练与表征基础",
+          "summary": "建立 LLM 技术版图与论文精读方法，深入数据配比、公平分词、文本嵌入与稀疏 MoE。",
+          "lectures": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "title": "概率推理、对齐与智能体基础设施",
+          "summary": "贯通贝叶斯信念推断、DPO 与探索型智能体、工作流记忆、OpenHands SDK 与高效长上下文注意力。",
+          "lectures": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "title": "强化学习、复合系统与测试时扩展",
+          "summary": "深入 GRPO/DAPO/Dr. GRPO、Optimas、代码世界模型、零数据/语料/仓库自博弈及 TTT-Discover。",
+          "lectures": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "title": "模式坍缩与后自回归新架构",
+          "summary": "剖析开放式同质化蜂群效应，深入快速权重/DeltaNet 并行线性注意力与 Diffusion-LM/LLaDA 扩散语言模型。",
+          "lectures": [
+            17,
+            18,
+            19
+          ]
+        },
+        {
+          "title": "安全、机理可解释、校准与缩放定律",
+          "summary": "覆盖涌现失对齐与安全注意力头、TopK SAE 与 Crosscoder、主动消歧与置信度路由及 Chinchilla 与精度缩放律。",
+          "lectures": [
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      ],
+      "cover": {
+        "label": "CS 8803-LLM",
+        "lines": [
+          "frontier",
+          "seminar."
+        ],
+        "caption": "REASONING · ARCHITECTURES · SCALING"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Course Overview: 2025–2026 LLM Landscape and Research Methodology",
+          "summary": "全景鸟瞰 2025–2026 大语言模型技术版图，系统梳理预训练、推理、智能体与安全脉络，并结合 Jason Eisner 指南建立前沿论文精读方法论。",
+          "instructor": "Wei Xu",
+          "date": "2026-01-12",
+          "resources": [
+            {
+              "label": "CS 8803-LLM Course Overview Slides",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1EGUaR_Q_unPv50d6CB_W-_kQ-QbcV2k59bG0avkUUPw/edit?usp=sharing"
+            },
+            {
+              "label": "How to read a paper",
+              "kind": "reading",
+              "url": "https://www.cs.jhu.edu/~jason/advice/how-to-read-a-paper.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "Pretraining: Data Mixing and Parity-Aware BPE",
+          "summary": "精读 Chameleon 离线核岭回归数据配比与 Parity-Aware BPE 公平分词，打通预训练宏观域采样与微观词表构建的协同优化。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-02",
+          "resources": [
+            {
+              "label": "Chameleon: A Flexible Data-mixing Framework for Language Models (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-02/chameleon-a-flexible-data-mixing-framework-for.pdf"
+            },
+            {
+              "label": "Parity-Aware Byte-Pair Encoding: Improving Cross-lingual Fairness in Tokenization (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-02/parity-aware-byte-pair-encoding-improving-cross.pdf"
+            },
+            {
+              "label": "Chameleon: A Flexible Data-mixing Framework for Language Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2505.24844"
+            },
+            {
+              "label": "Parity-Aware Byte-Pair Encoding: Improving Cross-lingual Fairness in Tokenization",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2508.04796"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "Embeddings: LLM-Based Text Embeddings and MMTEB",
+          "summary": "剖析 E5-Mistral 纯合成数据激活解码器文本嵌入，以及 MMTEB 覆盖 250+ 语言与 500+ 任务的大规模多语表征评测体系。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-04",
+          "resources": [
+            {
+              "label": "Improving Text Embeddings with Large Language Models (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-04/improving-text-embeddings-with-large-language-models.pdf"
+            },
+            {
+              "label": "arXiv:2401.00368",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.00368"
+            },
+            {
+              "label": "MMTEB: Massive Multilingual Text Embedding Benchmark (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-04/mmteb-massive-multilingual-text-embedding-benchmark.pdf"
+            },
+            {
+              "label": "arXiv:2502.13595",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2502.13595"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "Efficient Architectures and Embeddings: DeepSeek-V2 and NV-Embed",
+          "summary": "深度拆解 DeepSeek-V2 的多头潜注意力（MLA）与细粒度 MoE 架构，并结合 NV-Embed 剖析双向注意与潜注意力池化的表征跃升。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-09",
+          "resources": [
+            {
+              "label": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-09/deepseek-v2-a-strong-economical-and-efficient-mixture.pdf"
+            },
+            {
+              "label": "arXiv:2405.04434",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2405.04434"
+            },
+            {
+              "label": "NV-Embed: Improved Techniques for Training LLMs as Generali… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-09/nv-embed-improved-techniques-for-training-llms-as.pdf"
+            },
+            {
+              "label": "arXiv:2405.17428",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2405.17428"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "Mixture-of-Experts: Sparsely-Gated MoE and MoE Embedding Models",
+          "summary": "贯通 2017 年稀疏门控 MoE 开山之作与 2024 年 MoEE 路由权重嵌入，从稀疏激活负载均衡走向路由表征的语义互补挖掘。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-11",
+          "resources": [
+            {
+              "label": "Outrageously Large Neural Networks: The Sparsely-Gated Mixt… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-11/outrageously-large-neural-networks-the-sparsely-gated.pdf"
+            },
+            {
+              "label": "arXiv:1701.06538",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1701.06538"
+            },
+            {
+              "label": "Your Mixture-of-Experts LLM Is Secretly an Embedding Model … (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-11/your-mixture-of-experts-llm-is-secretly-an-embedding.pdf"
+            },
+            {
+              "label": "arXiv:2410.10814",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2410.10814"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Reasoning: Trustworthy Bayesian Inference with LLMs (BIRD)",
+          "summary": "精读 BIRD 贝叶斯推理框架：将语言模型对情景条件的概率判断转化为可优化因子图推断，实现可解释、校准可控的信念更新。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-16",
+          "resources": [
+            {
+              "label": "BIRD: A Trustworthy Bayesian Inference Framework for Large … (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-16/bird-a-trustworthy-bayesian-inference-framework-for.pdf"
+            },
+            {
+              "label": "arXiv:2404.12494",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2404.12494"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Reasoning and Alignment: DPO and Generally Curious Agents",
+          "summary": "完整推导直接偏好优化（DPO）的闭式重参数化与隐式奖励机制，并结合 PAPRIKA 探讨交互式探索与信息增益驱动的好奇智能体。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-18",
+          "resources": [
+            {
+              "label": "Direct Preference Optimization: Your Language Model is Secr… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-18/direct-preference-optimization-your-language-model-is.pdf"
+            },
+            {
+              "label": "arXiv:2305.18290",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.18290"
+            },
+            {
+              "label": "Training a Generally Curious Agent (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-18/training-a-generally-curious-agent.pdf"
+            },
+            {
+              "label": "arXiv:2502.17543",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2502.17543"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Agent Harness: Agent Workflow Memory and OpenHands Software Agent SDK",
+          "summary": "拆解 Agent Workflow Memory（AWM）的在线工作流归纳与 OpenHands Software Agent SDK 的事件溯源、沙箱隔离与工程脚手架设计。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-23",
+          "resources": [
+            {
+              "label": "Agent Workflow Memory (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-23/agent-workflow-memory.pdf"
+            },
+            {
+              "label": "arXiv:2409.07429",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2409.07429"
+            },
+            {
+              "label": "The OpenHands Software Agent SDK: A Composable and Extensib… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-23/the-openhands-software-agent-sdk-a-composable-and.pdf"
+            },
+            {
+              "label": "arXiv:2511.03690",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2511.03690"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Long-Context: Efficient Streaming Language Models with Attention Sinks",
+          "summary": "深度剖析 Attention Sinks 成因与 StreamingLLM 滚动 KV 缓存机制，打通 400 万词元流式推理及 Softpick 等无汇聚注意力演进。",
+          "instructor": "Wei Xu",
+          "date": "2026-02-25",
+          "resources": [
+            {
+              "label": "Efficient Streaming Language Models with Attention Sinks (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-02-25/efficient-streaming-language-models-with-attention.pdf"
+            },
+            {
+              "label": "arXiv:2309.17453",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2309.17453"
+            }
+          ]
+        },
+        {
+          "id": "lecture-10",
+          "number": 10,
+          "title": "Attention: DeepSeek-V3.2 and TransMLA",
+          "summary": "精读 DeepSeek-V3.2 的闪电索引器稀疏注意力（DSA）与可扩展智能体 RL，以及 TransMLA 将现有 GQA 模型高效迁移为 MLA 的数学方法。",
+          "instructor": "Wei Xu",
+          "date": "2026-03-02",
+          "resources": [
+            {
+              "label": "DeepSeek-V3.2: Pushing the Frontier of Open Large Language … (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-02/deepseek-v3-2-pushing-the-frontier-of-open-large.pdf"
+            },
+            {
+              "label": "arXiv:2512.02556",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.02556"
+            },
+            {
+              "label": "TransMLA: Multi-Head Latent Attention Is All You Need (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-02/transmla-multi-head-latent-attention-is-all-you-need.pdf"
+            },
+            {
+              "label": "arXiv:2502.07864",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2502.07864"
+            }
+          ]
+        },
+        {
+          "id": "lecture-11",
+          "number": 11,
+          "title": "Reinforcement Learning: GRPO, DAPO, and Understanding R1-Zero-Like Training",
+          "summary": "系统推导从 PPO、GRPO 到 DAPO 与 Dr. GRPO 的数学演化谱系，拆解熵坍缩、回复长度偏置与题目难度偏置的根源与消除方案。",
+          "instructor": "Wei Xu",
+          "date": "2026-03-04",
+          "resources": [
+            {
+              "label": "GRPO, DAPO, and \"Understanding R1-Zero-Like Training\" (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-04/grpo-dapo-and-understanding-r1-zero-like-training.pdf"
+            },
+            {
+              "label": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models (GRPO)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.03300"
+            },
+            {
+              "label": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.14476"
+            },
+            {
+              "label": "Understanding R1-Zero-Like Training: A Critical Perspective (Dr. GRPO)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.20783"
+            }
+          ]
+        },
+        {
+          "id": "lecture-12",
+          "number": 12,
+          "title": "Reasoning Systems: Optimas for Compound AI Systems",
+          "summary": "精读 Optimas 复合 AI 系统全局对齐局部奖励函数框架，统一优化包含异构提示词、权重与超参数的复杂多组件智能体流水线。",
+          "instructor": "Wei Xu",
+          "date": "2026-03-09",
+          "resources": [
+            {
+              "label": "Optimas: Optimizing Compound AI Systems with Globally Align… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-09/optimas-optimizing-compound-ai-systems-with-globally.pdf"
+            },
+            {
+              "label": "arXiv:2507.03041",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.03041"
+            }
+          ]
+        },
+        {
+          "id": "lecture-13",
+          "number": 13,
+          "title": "Reasoning for Code: Code World Model (CWM)",
+          "summary": "深入剖析 Meta FAIR 32B 代码世界模型（CWM）：从可追踪 Python 执行轨迹与多阶段异步 RL 走向具备神经调试能力的软件智能体。",
+          "instructor": "Wei Xu",
+          "date": "2026-03-11",
+          "resources": [
+            {
+              "label": "CWM: An Open-Weights LLM for Research on Code Generation wi… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-11/cwm-an-open-weights-llm-for-research-on-code.pdf"
+            },
+            {
+              "label": "arXiv:2510.02387",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.02387"
+            }
+          ]
+        },
+        {
+          "id": "lecture-14",
+          "number": 14,
+          "title": "Self-Play RL: Absolute Zero Reasoner with Zero Data",
+          "summary": "精读 Absolute Zero Reasoner（AZR）：无需任何人类标注数据，凭单一模型自博弈出题与 Python 沙箱验证驱动跨领域数学与代码推理涌现。",
+          "instructor": "Wei Xu",
+          "date": "2026-03-16",
+          "resources": [
+            {
+              "label": "Absolute Zero: Reinforced Self-play Reasoning with Zero Data (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-16/absolute-zero-reinforced-self-play-reasoning-with.pdf"
+            },
+            {
+              "label": "arXiv:2505.03335",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2505.03335"
+            }
+          ]
+        },
+        {
+          "id": "lecture-15",
+          "number": 15,
+          "title": "Self-Play RL: SPICE and Self-Play Software Agents",
+          "summary": "对比语料锚定自博弈（SPICE）与真实代码库沙箱自博弈（Self-Play SWE-RL），剖析开放式闭环自我演化中的防幻觉与非对称难度博弈。",
+          "instructor": "Wei Xu",
+          "date": "2026-03-18",
+          "resources": [
+            {
+              "label": "SPICE: Self-Play In Corpus Environments Improves Reasoning (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-18/spice-self-play-in-corpus-environments-improves.pdf"
+            },
+            {
+              "label": "arXiv:2510.24684",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.24684"
+            },
+            {
+              "label": "Toward Training Superintelligent Software Agents through Se… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-18/toward-training-superintelligent-software-agents.pdf"
+            },
+            {
+              "label": "arXiv:2512.18552",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.18552"
+            }
+          ]
+        },
+        {
+          "id": "lecture-16",
+          "number": 16,
+          "title": "Test-Time Scaling: Optimal Test-Time Compute and Learning to Discover",
+          "summary": "纵贯固定权重测试时计算最优分配（Snell 等）与测试时强化学习科学发现（TTT-Discover），揭示推理算力从搜索走向权重实时演化的范式跃迁。",
+          "instructor": "Wei Xu",
+          "date": "2026-03-30",
+          "resources": [
+            {
+              "label": "Learning to Discover at Test Time (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-30/learning-to-discover-at-test-time.pdf"
+            },
+            {
+              "label": "arXiv:2601.16175",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.16175"
+            },
+            {
+              "label": "Scaling LLM Test-Time Compute Optimally Can be More Effecti… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-03-30/scaling-llm-test-time-compute-optimally-can-be-more.pdf"
+            },
+            {
+              "label": "arXiv:2408.03314",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2408.03314"
+            }
+          ]
+        },
+        {
+          "id": "lecture-17",
+          "number": 17,
+          "title": "Mode Collapse: Artificial Hivemind and Open-Ended Homogeneity",
+          "summary": "精读 Artificial Hivemind 与 Infinity-Chat 基准：量化开放式生成中的模型内重复与跨 70+ 模型同质化，并揭示奖励模型误校准与 RLHF 模式坍缩根源。",
+          "instructor": "Wei Xu",
+          "date": "2026-04-01",
+          "resources": [
+            {
+              "label": "Artificial Hivemind: The Open-Ended Homogeneity of Language… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-01/artificial-hivemind-the-open-ended-homogeneity-of.pdf"
+            },
+            {
+              "label": "arXiv:2510.22954",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.22954"
+            }
+          ]
+        },
+        {
+          "id": "lecture-18",
+          "number": 18,
+          "title": "Linear Transformers: Fast Weight Programmers and Parallel Delta Rule",
+          "summary": "打通线性注意力即快速权重编程器（FWP）的理论统一与 DeltaNet 基于 WY 表示和分块并行三角求逆的硬件高效实现。",
+          "instructor": "Wei Xu",
+          "date": "2026-04-06",
+          "resources": [
+            {
+              "label": "Linear transformers are secretly fast weight programmers (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-06/linear-transformers-are-secretly-fast-weight.pdf"
+            },
+            {
+              "label": "arXiv:2102.11174",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2102.11174"
+            },
+            {
+              "label": "Parallelizing Linear Transformers with the Delta Rule over … (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-06/parallelizing-linear-transformers-with-the-delta-rule.pdf"
+            },
+            {
+              "label": "arXiv:2406.06484",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2406.06484"
+            }
+          ]
+        },
+        {
+          "id": "lecture-19",
+          "number": 19,
+          "title": "Diffusion Language Models: Diffusion-LM and LLaDA",
+          "summary": "横跨连续嵌入空间可控扩散（Diffusion-LM）与 8B 规模离散掩码扩散语言模型（LLaDA），重审非自回归生成范式的概率边界与逆向诅咒突破。",
+          "instructor": "Wei Xu",
+          "date": "2026-04-08",
+          "resources": [
+            {
+              "label": "Diffusion-LM Improves Controllable Text Generation (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-08/diffusion-lm-improves-controllable-text-generation.pdf"
+            },
+            {
+              "label": "arXiv:2205.14217",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2205.14217"
+            },
+            {
+              "label": "Large Language Diffusion Models (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-08/large-language-diffusion-models.pdf"
+            },
+            {
+              "label": "arXiv:2502.09992",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2502.09992"
+            }
+          ]
+        },
+        {
+          "id": "lecture-20",
+          "number": 20,
+          "title": "Safety: Emergent Misalignment and Safety Attention Heads",
+          "summary": "结合“涌现失对齐”行为实验与“安全注意力头”机理定位，揭示狭窄微调触发广域人格偏移的脆弱性及极少数注意力头主导拒绝闸门的电路结构。",
+          "instructor": "Wei Xu",
+          "date": "2026-04-13",
+          "resources": [
+            {
+              "label": "Emergent Misalignment: Narrow finetuning can produce broadl… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-13/emergent-misalignment-narrow-finetuning-can-produce.pdf"
+            },
+            {
+              "label": "arXiv:2502.17424",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2502.17424"
+            },
+            {
+              "label": "On the Role of Attention Heads in Large Language Model Safe… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-13/on-the-role-of-attention-heads-in-large-language.pdf"
+            },
+            {
+              "label": "arXiv:2410.13708",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2410.13708"
+            }
+          ]
+        },
+        {
+          "id": "lecture-21",
+          "number": 21,
+          "title": "Mechanistic Interpretability: Sparse Autoencoders and Crosscoders",
+          "summary": "系统拆解 OpenAI 千万特征 TopK 稀疏自编码器（SAE）缩放律与评测体系，以及 Anthropic 跨层/跨模型对比稀疏 Crosscoder 机理剖析方法。",
+          "instructor": "Wei Xu",
+          "date": "2026-04-15",
+          "resources": [
+            {
+              "label": "Scaling and Evaluating Sparse Autoencoders (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-15/scaling-and-evaluating-sparse-autoencoders.pdf"
+            },
+            {
+              "label": "arXiv:2406.04093",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2406.04093"
+            },
+            {
+              "label": "Sparse Crosscoders for Cross-Layer Features and Model Diffi… (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-15/sparse-crosscoders-for-cross-layer-features-and-model.pdf"
+            },
+            {
+              "label": "Anthropic Transformer Circuits: Sparse Crosscoders",
+              "kind": "reading",
+              "url": "https://transformer-circuits.pub/2024/crosscoders/index.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-22",
+          "number": 22,
+          "title": "Calibration: Active Task Disambiguation and Confidence Token Routing",
+          "summary": "统一建模任务意图不确定性与模型认知不确定性：精读期望信息增益主动任务消歧（ATD）与置信度词元路由（Self-REF）。",
+          "instructor": "Wei Xu",
+          "date": "2026-04-20",
+          "resources": [
+            {
+              "label": "Active Task Disambiguation with LLMs (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-20/active-task-disambiguation-with-llms.pdf"
+            },
+            {
+              "label": "arXiv:2502.04485",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2502.04485"
+            },
+            {
+              "label": "Learning to Route LLMs with Confidence Tokens (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-20/learning-to-route-llms-with-confidence-tokens.pdf"
+            },
+            {
+              "label": "arXiv:2410.13284",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2410.13284"
+            }
+          ]
+        },
+        {
+          "id": "lecture-23",
+          "number": 23,
+          "title": "Scaling Laws: Precision Scaling Laws and Chinchilla Compute-Optimal Training",
+          "summary": "作为课程收官之讲，贯通 Chinchilla 计算最优训练缩放律（N, D）与精度缩放定律（N, D, P），推导过训练量化退化临界点与 7–8 bit 计算最优精度。",
+          "instructor": "Wei Xu",
+          "date": "2026-04-22",
+          "resources": [
+            {
+              "label": "Scaling Laws for Precision (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-22/scaling-laws-for-precision.pdf"
+            },
+            {
+              "label": "arXiv:2411.04330",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2411.04330"
+            },
+            {
+              "label": "Training compute-optimal large language models (Slides)",
+              "kind": "slides",
+              "url": "https://cocoxu.github.io/CS8803-LLM-spring2026/presentations/2026-04-22/training-compute-optimal-large-language-models.pdf"
+            },
+            {
+              "label": "arXiv:2203.15556",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2203.15556"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "大语言模型前沿研讨"
     }
   ]
 }

@@ -73,7 +73,7 @@ def compact(value):
     return re.sub(r'\s+', '', value)
 
 
-def source_evidence(module, nodes, source):
+def source_evidence(module, nodes, source, *, include_code_captions=True):
     fragments, code = [], []
     counts = Counter()
     def walk(nodes):
@@ -89,7 +89,7 @@ def source_evidence(module, nodes, source):
             elif isinstance(node, module.LatexMacroNode):
                 name = node.macroname
                 args = [x for x in getattr(getattr(node, 'nodeargd', None), 'argnlist', []) if x is not None]
-                if name in module.IGNORED_MACROS or name in {'ref', 'eqref', 'string'} or name in module.ACCENT_MAPS:
+                if name in module.IGNORED_MACROS or name in {'ref', 'eqref', 'string', '\\'} or name in module.ACCENT_MAPS:
                     continue
                 if name == 'lecturefig':
                     counts['images'] += 1
@@ -99,6 +99,8 @@ def source_evidence(module, nodes, source):
                     continue
                 elif name == 'href':
                     args = args[-1:]
+                elif name == 'multicolumn':
+                    args = args[2:3]
                 elif name == 'texorpdfstring':
                     args = args[:1]
                 elif name == 'footnote':
@@ -116,6 +118,10 @@ def source_evidence(module, nodes, source):
                     raw = source[node.pos:node.pos + node.len]
                     start = re.match(r'\\begin\{lstlisting\}(?:\[([^\]]*)\])?', raw, re.S)
                     code.append(raw[start.end():raw.rfind(r'\end{lstlisting}')].strip('\r\n'))
+                    raw_caption = module.extract_braced_option(start.group(1) or '', 'caption') if (start and include_code_captions) else None
+                    if raw_caption:
+                        cap_nodes, _, _ = module.LatexWalker(raw_caption, latex_context=module.make_context()).get_latex_nodes()
+                        walk(cap_nodes)
                     continue
                 if name == 'tikzpicture':
                     counts['images'] += 1
@@ -202,7 +208,7 @@ def main():
             original = module.source_body(directory, number, course_id=course_id, course_spec=source_spec)
             assert hashlib.sha256(original.encode()).hexdigest() == entry['sourceBodySha256'], f'{identity}: stale source migration'
             nodes, _, _ = module.LatexWalker(original, latex_context=module.make_context()).get_latex_nodes()
-            fragments, codes, expected = source_evidence(module, nodes, original)
+            fragments, codes, expected = source_evidence(module, nodes, original, include_code_captions='course-code-caption' in text)
             rendered_text = compact(''.join(parsed.parts))
             missing = [fragment for fragment in fragments if fragment not in rendered_text]
             assert not missing, f'{identity}: missing {len(missing)} source text fragments: {missing[:5]}'

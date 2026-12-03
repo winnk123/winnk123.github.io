@@ -185,11 +185,12 @@ IGNORED_MACROS = {
     "label", "index", "vspace", "hspace", "vfill", "hfill", "noindent", "centering",
     "raggedright", "arraybackslash", "small", "footnotesize", "scriptsize", "tiny", "normalsize", "large",
     "Large", "LARGE", "huge", "Huge", "bfseries", "itshape", "rmfamily", "ttfamily",
-    "color", "pagebreak", "newpage", "clearpage", "phantom", "hphantom", "vphantom",
+    "color", "pagebreak", "nopagebreak", "newpage", "clearpage", "phantom", "hphantom", "vphantom",
     "toprule", "midrule", "bottomrule", "hline", "cline", "cmidrule", "addlinespace", "tabularnewline",
     "selectlanguage", "foreignlanguage", "allowbreak", "linebreak", "sloppypar", "hypersetup",
     "textwidth", "textheight", "linewidth", "medskip", "bigskip", "smallskip",
     "setlength", "renewcommand", "lstset", "tabcolsep", "arraystretch",
+    "samepage", "begingroup", "endgroup", "tcbset", "setcounter",
 }
 SYMBOL_MACROS = {
     "%": "%", "_": "_", "#": "#", "$": "$", "&": "&", "{": "{", "}": "}", "-": "",
@@ -198,6 +199,7 @@ SYMBOL_MACROS = {
     "dots": "…", "textemdash": "—", "textendash": "–", "textellipsis": "…",
     "textquoteleft": "‘", "textquoteright": "’",
     "textasciitilde": "~", "textasciicircum": "^", "textbackslash": "\\",
+    "textdollar": "$", "checkmark": "✓", "i": "ı",
     "o": "ø", "O": "Ø", "l": "ł", "L": "Ł", "textvisiblespace": "␣",
     ",": "\u2009", " ": " ", "quad": "\u2001", "qquad": "\u2001\u2001",
 }
@@ -216,6 +218,7 @@ ACCENT_MAPS = {
     "H": {"o": "ő", "u": "ű", "O": "Ő", "U": "Ű"},
     "=": {"a": "ā", "e": "ē", "i": "ī", "o": "ō", "u": "ū", "A": "Ā", "E": "Ē", "I": "Ī", "O": "Ō", "U": "Ū"},
     "u": {"a": "ă", "e": "ĕ", "g": "ğ", "i": "ĭ", "o": "ŏ", "u": "ŭ", "A": "Ă", "G": "Ğ"},
+    "c": {"c": "ç", "C": "Ç", "s": "ş", "S": "Ş"},
 }
 
 
@@ -231,11 +234,15 @@ def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
         cols = _array_cols(expression)
         expression = r"\begin{array}{" + cols + "}\n" + expression.strip() + "\n" + r"\end{array}"
     elif env_name in {"gather", "gather*"}:
-        expression = r"\begin{array}{c}\n" + expression.strip() + "\n" + r"\end{array}"
+        expression = r"\begin{array}{c}" + "\n" + expression.strip() + "\n" + r"\end{array}"
     elif env_name in {"multline", "multline*"}:
         # Join wrapped multline rows cleanly so cross-row delimiters (e.g. \Bigg[ ... \\ ... \Bigg])
         # never break latex2mathml's array parser.
         expression = re.sub(r"\\\\\s*(?:\[[^\]]*\])?", " ", expression.strip())
+    elif env_name is None and r"\\" in expression and r"\begin{" not in expression:
+        expression = r"\begin{array}{c}" + "\n" + expression.strip() + "\n" + r"\end{array}"
+
+    expression = re.sub(r"\\allowbreak\b\s*", "", expression)
 
     def _repl_aligned(match):
         inner = match.group(1)
@@ -256,6 +263,22 @@ def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
         body = re.sub(r"\\textbackslash\s*", "\u29f5", body)
         body = body.replace(r"\_", "_").replace(r"\{", "{").replace(r"\}", "}")
         return match.group(1) + body + "}"
+
+    # Unwrap nested formatting macros inside \text{...} (latex2mathml splits at the first '}').
+    expression = re.sub(
+        r"\\text\{\s*\\(texttt|textbf|textit|mathrm)\{((?:\\\{|\\\}|[^{}])*)\}\s*\}",
+        r"\\\1{\2}",
+        expression,
+    )
+    for _ in range(3):
+        updated = re.sub(
+            r"(\\text\{(?:\\\{|\\\}|[^{}])*?)\\(?:texttt|textbf|textit|emph|mathrm)\{((?:\\\{|\\\}|[^{}])*)\}",
+            r"\1\2",
+            expression,
+        )
+        if updated == expression:
+            break
+        expression = updated
 
     expression = re.sub(
         r"(\\(?:text|texttt|textbf|textit|mathrm|operatorname)\{)((?:\\\{|\\\}|[^{}])*)\}",
@@ -378,6 +401,16 @@ def make_context():
             MacroSpec("href", MacroStandardArgsParser(argspec="{{")),
             MacroSpec("url", MacroStandardArgsParser(argspec="{")),
             MacroSpec("nolinkurl", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("path", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("tcbset", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("setcounter", MacroStandardArgsParser(argspec="{{")),
+            MacroSpec("samepage", MacroStandardArgsParser(argspec="")),
+            MacroSpec("begingroup", MacroStandardArgsParser(argspec="")),
+            MacroSpec("endgroup", MacroStandardArgsParser(argspec="")),
+            MacroSpec("c", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("i", MacroStandardArgsParser(argspec="")),
+            MacroSpec("textdollar", MacroStandardArgsParser(argspec="")),
+            MacroSpec("checkmark", MacroStandardArgsParser(argspec="")),
             MacroSpec("caption", MacroStandardArgsParser(argspec="{")),
             MacroSpec("item", MacroStandardArgsParser(argspec="[")),
             MacroSpec("ref", MacroStandardArgsParser(argspec="{")),
@@ -512,6 +545,16 @@ class ArticleRenderer:
     def render_mathml(self, expression: str, display: bool, env_name: str | None = None) -> str:
         normalized = normalize_math_latex(expression, env_name=env_name)
         converted = convert(normalized, display="block" if display else "inline")
+        converted = re.sub(
+            r"(<mtext\b[^>]*>)(.*?)(</mtext>)",
+            lambda m: (
+                m.group(1)
+                + re.sub(r"&(?!#?\w+;)", "&amp;", m.group(2)).replace("<", "&lt;").replace(">", "&gt;")
+                + m.group(3)
+            ),
+            converted,
+            flags=re.S,
+        )
         root = ET.fromstring(converted)
         root.set("aria-label", re.sub(r"\s+", " ", expression).strip()[:500])
         ET.register_namespace("", "http://www.w3.org/1998/Math/MathML")
@@ -838,7 +881,7 @@ class ArticleRenderer:
             return f'<div class="course-centered">{body}</div>'
         if env in MATH_ENVIRONMENTS or env in {"cases", "bmatrix", "pmatrix", "aligned", "array"}:
             return self.math_environment(node)
-        if env in {"titlepage", "document"}:
+        if env in {"titlepage", "document", "samepage"}:
             body = self.render_flow(node.nodelist or [])
             return body
         body = self.render_flow(node.nodelist or [])
@@ -913,7 +956,7 @@ class ArticleRenderer:
             if not re.match(r"^(https?://|mailto:)", url, re.I):
                 return arg_markup(1), False
             return f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{arg_markup(1)}</a>', False
-        if name in {"url", "nolinkurl"} and args:
+        if name in {"url", "nolinkurl", "path"} and args:
             url = group_text(args[-1]).strip()
             shown = html_text(url)
             if name == "url" and re.match(r"^https?://", url, re.I):

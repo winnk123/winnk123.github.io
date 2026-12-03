@@ -1865,6 +1865,1477 @@
         }
       ],
       "displayTitle": "大语言模型前沿研讨"
+    },
+    {
+      "id": "cs329z",
+      "title": "CS 329Z",
+      "subtitle": "Engineering AI Agents",
+      "provider": "Stanford University",
+      "term": "Fall 2026",
+      "category": "AI 智能体",
+      "tags": [
+        "智能体工程",
+        "评测与数据",
+        "安全与前沿"
+      ],
+      "summary": "Stanford University 2026 秋季《CS 329Z: Engineering AI Agents》全学期 19 讲完整笔记。由 Diyi Yang、Michael Ryan、John Yang 联袂 Andrew Ng、Terminal-Bench 与 SWE-bench 核心作者讲授，完整贯通模型与检索基石、工具与框架编排、记忆与多智能体架构、提示与权重优化、数据与评测基建、安全护栏以及编程与主动式智能体前沿。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://cs329z.stanford.edu/",
+          "description": "Stanford CS 329Z 课程大纲、逐讲 PDF 课件、客座安排与官方公告"
+        },
+        {
+          "label": "Lecture 5 框架实战代码仓库",
+          "kind": "repository",
+          "url": "https://github.com/stanford-cs329z/lecture5-frameworks",
+          "description": "第 5 讲官方 DSPy、LangGraph 与手写智能体循环对照代码"
+        }
+      ],
+      "stages": [
+        {
+          "title": "智能体基础、检索与工具调用",
+          "summary": "建立复合 AI 系统心智模型，掌握 LLM 构建者底层机制、RAG 管线与函数调用契约。",
+          "lectures": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "title": "编排框架、设计模式、记忆与多智能体",
+          "summary": "拆解 DSPy/LangGraph/Harnesses、控制流与上下文模式、认知记忆架构与多智能体协同。",
+          "lectures": [
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "title": "优化、轨迹数据与评测基准",
+          "summary": "纵贯提示与权重优化、Terminal-Bench 终端评测、智能体数据采集清洗与评测方法论。",
+          "lectures": [
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "title": "一线对谈、裁判基建、安全与前沿智能体",
+          "summary": "融合 Andrew Ng 与 SWE-bench 对谈、LLM/Agent-as-a-Judge、安全护栏、代码与主动式智能体。",
+          "lectures": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ],
+      "cover": {
+        "label": "CS 329Z",
+        "lines": [
+          "engineering",
+          "agents."
+        ],
+        "caption": "ARCHITECTURE · DATA · EVALUATION"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Introduction — What Are Agentic Systems?",
+          "summary": "建立智能体系统的整体坐标系，拆解规划、推理、记忆与工具四大核心能力及复合式 AI 三层工程栈。",
+          "instructor": "Diyi Yang",
+          "date": "2026-09-23",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 01 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture01.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/DGI4vucR71w"
+            },
+            {
+              "label": "AI Agents That Matter",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.01502"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "LLMs for Builders",
+          "summary": "面向构建者系统梳理采样解码、Transformer 与混合注意力架构、全阶段训练流程及测试时计算扩展。",
+          "instructor": "Michael Ryan",
+          "date": "2026-09-28",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 02 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture02.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/Vr1NzH8bT44"
+            },
+            {
+              "label": "Attention Is All You Need",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1706.03762"
+            },
+            {
+              "label": "Transformers are RNNs",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2006.16236"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "Retrieval-Augmented Generation (RAG)",
+          "summary": "推导 RAG 概率建模与演进谱系，深入分块层次索引、混合检索与 ColBERT 延迟交互全链路。",
+          "instructor": "Diyi Yang",
+          "date": "2026-09-30",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 03 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture03.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/psLc-46GqY0"
+            },
+            {
+              "label": "RAG",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2005.11401"
+            },
+            {
+              "label": "DPR",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2004.04906"
+            },
+            {
+              "label": "ColBERT",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2004.12832"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "Tool Use & Function Calling",
+          "summary": "收尾 RAG 失效边界，沿 Toolformer、ToolkenGPT、ToolLLM、Gorilla 与 MCP 拆解工具调用工程。",
+          "instructor": "Diyi Yang",
+          "date": "2026-10-05",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 04 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture04.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/s0S38lz6O7M"
+            },
+            {
+              "label": "Toolformer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2302.04761"
+            },
+            {
+              "label": "Gorilla",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.15334"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "Frameworks & Orchestration",
+          "summary": "对照官方代码仓库，深度比较零框架循环、DSPy 声明式编译、LangGraph 状态图与开源脚手架权衡。",
+          "instructor": "Michael Ryan",
+          "date": "2026-10-07",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 05 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture05.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/q0Q-Hy8TTps"
+            },
+            {
+              "label": "DSPy",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.03714"
+            },
+            {
+              "label": "Lecture 5 官方实战代码仓库",
+              "kind": "repository",
+              "url": "https://github.com/stanford-cs329z/lecture5-frameworks"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Agent Design Patterns & Scaffolds",
+          "summary": "从软件工程设计模式视角梳理工作流—智能体光谱、推理行动循环与上下文裁剪压缩脚手架模式。",
+          "instructor": "Michael Ryan",
+          "date": "2026-10-12",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 06 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture06.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/JC_pLC5EX_w"
+            },
+            {
+              "label": "ReAct",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2210.03629"
+            },
+            {
+              "label": "Reflexion",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2303.11366"
+            },
+            {
+              "label": "CodeAct",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.01030"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Agent Memory Architectures",
+          "summary": "基于 CoALA 认知框架拆解情景、语义与程序性记忆载体，横评 MemGPT、记忆流、图记忆与评测基准。",
+          "instructor": "Michael Ryan",
+          "date": "2026-10-14",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 07 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture07.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/qh5tP6PBZ6U"
+            },
+            {
+              "label": "CoALA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2309.02427"
+            },
+            {
+              "label": "MemGPT",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.08560"
+            },
+            {
+              "label": "Generative Agents",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2304.03442"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Multi-Agent Systems",
+          "summary": "剖析单/多智能体边界、编排拓扑与通信税定量扩展律，并深入 MCP/A2A 互操作与涌现协作风险。",
+          "instructor": "Michael Ryan",
+          "date": "2026-10-19",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 08 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture08.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/TlX_ft_PQIM"
+            },
+            {
+              "label": "AutoGen",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2308.08155"
+            },
+            {
+              "label": "Why Do Multi-Agent LLM Systems Fail?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.13657"
+            },
+            {
+              "label": "Towards a Science of Scaling Agent Systems",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.08296"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Optimization: Prompts vs. Weights",
+          "summary": "对比提示上下文优化（DSPy/TextGrad/GEPA）与权重优化（SFT/RLVR/蒸馏），前瞻智能体自主优化。",
+          "instructor": "Michael Ryan",
+          "date": "2026-10-21",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 09 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture09.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/e_m99aR7_3Q"
+            },
+            {
+              "label": "GEPA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.19457"
+            },
+            {
+              "label": "MIPRO",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2406.11695"
+            },
+            {
+              "label": "DeepSeekMath / GRPO",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.03300"
+            }
+          ]
+        },
+        {
+          "id": "lecture-10",
+          "number": 10,
+          "title": "Guest Lecture: Terminal-Bench",
+          "summary": "Terminal-Bench 核心作者客座精讲：从演绎软件工程转向归纳式开发，拆解 Harbor 框架与防作弊任务构建。",
+          "instructor": "Ryan Marten, Alex Shaw",
+          "date": "2026-10-26",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 10 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture10.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/7GW-9ug2nvw"
+            },
+            {
+              "label": "Terminal-Bench",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.11868"
+            }
+          ]
+        },
+        {
+          "id": "lecture-11",
+          "number": 11,
+          "title": "What Data Do Agents Need?",
+          "summary": "剖析轨迹、环境与奖励验证三大智能体数据支柱，系统对比人工演示、数字资产挖掘与环境仿真路线。",
+          "instructor": "John Yang",
+          "date": "2026-10-28",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 11 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture11.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/HbgZFwWj4vY"
+            }
+          ]
+        },
+        {
+          "id": "lecture-12",
+          "number": 12,
+          "title": "Data Selection & Quality",
+          "summary": "构建数据质量筛选全景框架，深入任务环境验证、动态课程、错误轨迹重写与规模—质量实证权衡。",
+          "instructor": "John Yang",
+          "date": "2026-11-02",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 12 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture12.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/y2cwbmOy12U"
+            },
+            {
+              "label": "SWE-smith",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2504.21798"
+            },
+            {
+              "label": "Who Validates the Validators?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2404.12272"
+            },
+            {
+              "label": "LIMA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.11206"
+            }
+          ]
+        },
+        {
+          "id": "lecture-13",
+          "number": 13,
+          "title": "Evaluation Fundamentals & Benchmark Design",
+          "summary": "建立智能体评测方法论，直面 Goodhart 定律与数据污染暗面，形式化拆解任务构造与评测协议。",
+          "instructor": "John Yang",
+          "date": "2026-11-04",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 13 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture13.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/_iVIugwpiUI"
+            },
+            {
+              "label": "Establishing Best Practices for Building Rigorous Agentic Benchmarks",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.02825"
+            },
+            {
+              "label": "tinyBenchmarks",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.14992"
+            }
+          ]
+        },
+        {
+          "id": "lecture-14",
+          "number": 14,
+          "title": "Fireside Chat with Andrew Ng",
+          "summary": "Andrew Ng 炉边深度对谈：错误分析纪律、锯齿状智能、代码智能体时代能力重构与 AI 原生教育。",
+          "instructor": "Andrew Ng, Diyi Yang",
+          "date": "2026-11-09",
+          "resources": [
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/aDHf1r6ZZRA"
+            }
+          ],
+          "materialsNote": "本讲为炉边对话形式，官方未发布 PPT 课件；笔记严格依据 Stanford Online 完整人工逐字稿整理。"
+        },
+        {
+          "id": "lecture-15",
+          "number": 15,
+          "title": "LLM-as-Judge & Evaluation Infrastructure",
+          "summary": "构建代码—模型—人工三层混合评分器，剖析 LLM-as-a-Judge 偏置校正、Agent-as-a-Judge 与统计基建。",
+          "instructor": "John Yang",
+          "date": "2026-11-11",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 15 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture15.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/J61-q-mk9y0"
+            },
+            {
+              "label": "MT-Bench / LLM-as-a-Judge",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2306.05685"
+            },
+            {
+              "label": "AutoMetrics",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.17267"
+            }
+          ]
+        },
+        {
+          "id": "lecture-16",
+          "number": 16,
+          "title": "Guest Lecture: SWE-bench",
+          "summary": "SWE-bench 作者客座回顾真实仓库代码基准诞生全历程，解析执行验证管线、SWE-Llama 与生态演化。",
+          "instructor": "Carlos Jimenez, Alexander Wettig",
+          "date": "2026-11-16",
+          "resources": [
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/heiGKFgvJvk"
+            },
+            {
+              "label": "SWE-bench",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.06770"
+            }
+          ],
+          "materialsNote": "本讲为客座访谈形式，官方未发布 PPT 课件；笔记基于完整逐字稿与 SWE-bench 一手论文（arXiv:2310.06770）整理。"
+        },
+        {
+          "id": "lecture-17",
+          "number": 17,
+          "title": "Agent Safety & Guardrails",
+          "summary": "建立智能体安全威胁模型，覆盖自主事故、提示注入、隐私泄露（PrivacyLens）、合谋与护栏纵深防御。",
+          "instructor": "Diyi Yang",
+          "date": "2026-11-18",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 17 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture17.pdf"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://youtu.be/svGRZtwuUs4"
+            },
+            {
+              "label": "PrivacyLens",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2409.00138"
+            },
+            {
+              "label": "Searching for Privacy Risks in LLM Agents via Simulation",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2508.10880"
+            },
+            {
+              "label": "Agentic LLMs as Powerful Deanonymizers",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.05918"
+            },
+            {
+              "label": "Contextualized Privacy Defense",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.02983"
+            }
+          ]
+        },
+        {
+          "id": "lecture-18",
+          "number": 18,
+          "title": "Coding & Software Agents",
+          "summary": "回溯程序综合到软件工程智能体演进，深入 SWE-agent 的 ACI 接口设计、OpenHands 事件流与基准谱系。",
+          "instructor": "John Yang",
+          "date": "2026-11-30",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 18 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture18.pdf"
+            },
+            {
+              "label": "SWE-agent",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2405.15793"
+            },
+            {
+              "label": "OpenHands",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.16741"
+            }
+          ],
+          "materialsNote": "截至 2026-12-03 官方已发布完整 PDF 课件，Stanford Online 录像尚未上线；笔记基于官方课件与 SWE-agent/OpenHands 一手论文撰写。"
+        },
+        {
+          "id": "lecture-19",
+          "number": 19,
+          "title": "Proactive Agents",
+          "summary": "剖析常驻主动式智能体的 Horvitz 介入效用理论、通用用户建模（GUM/GUMBO）、下一动作预测与端侧隐私。",
+          "instructor": "Diyi Yang",
+          "date": "2026-12-02",
+          "resources": [
+            {
+              "label": "CS 329Z Lecture 19 Slides",
+              "kind": "slides",
+              "url": "https://web.stanford.edu/class/cs329z/slides/lecture19.pdf"
+            },
+            {
+              "label": "Creating General User Models from Computer Use",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2505.10831"
+            },
+            {
+              "label": "Learning Next Action Predictors from Human-Computer Interaction",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.05923"
+            }
+          ],
+          "materialsNote": "截至 2026-12-03 官方已发布完整 PDF 课件，Stanford Online 录像尚未上线；笔记基于官方课件与 GUM/LongNAP 一手论文撰写。"
+        }
+      ],
+      "displayTitle": "AI 智能体系统工程"
+    },
+    {
+      "id": "mas-s62",
+      "title": "MAS.S62",
+      "subtitle": "Self-Evolving AI (How to AI an AI)",
+      "provider": "Massachusetts Institute of Technology",
+      "term": "Fall 2026",
+      "category": "AI 智能体",
+      "tags": [
+        "自我演化",
+        "脚手架与优化",
+        "自博弈与环境"
+      ],
+      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》已发布全部 8 讲完整笔记（持续更新中）。汇集 13 份官方课件与 39 篇一手核心 arXiv 论文，沿“上下文演化 → 脚手架演化 → 模型权重演化 → 交互环境演化”四层闭环系统梳理自我改进 AI 谱系。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://mit-mi.github.io/how2ai-course/fall2026/",
+          "description": "MIT MAS.S62 课程大纲、逐讲 PDF 课件、特邀客座报告与论文书单"
+        },
+        {
+          "label": "课程源码仓库",
+          "kind": "repository",
+          "url": "https://github.com/MIT-MI/how2ai-course",
+          "description": "MIT Multisensory Intelligence 课题组官方公开课程仓库"
+        }
+      ],
+      "stages": [
+        {
+          "title": "全景导论与上下文演化",
+          "summary": "确立四层自我演化坐标系，贯通提示与记忆演化（DSPy/GEPA/ACE）及 LLM 程序搜索（FunSearch/AlphaEvolve）。",
+          "lectures": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "title": "脚手架与多智能体协同演化",
+          "summary": "深入记忆/工具/技能、递归语言模型（RLM）、Darwin Gödel Machine、Harness 工程实战与 CORAL 多智能体演化。",
+          "lectures": [
+            4,
+            5
+          ]
+        },
+        {
+          "title": "模型权重演化、自博弈与环境生成",
+          "summary": "系统推导 RLVR/TTT/SDPO、零数据自博弈（AZR/R-Zero/Goedel-Code-Prover）及自适应合成环境（AutoEnvScaling/SPADE）。",
+          "lectures": [
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "cover": {
+        "label": "MIT MAS.S62",
+        "lines": [
+          "self",
+          "evolving."
+        ],
+        "caption": "CONTEXT · HARNESS · MODEL · ENV"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Course Introduction: Foundation Models, Agents & Self-Evolution",
+          "summary": "从静态基座模型局限出发，回溯六年智能体演进与哥德尔机谱系，建立“上下文—脚手架—模型—环境”四层演化框架。",
+          "instructor": "Paul Liang",
+          "date": "2026-09-09",
+          "resources": [
+            {
+              "label": "MAS.S62 lec1 - intro.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec1%20-%20intro.pdf"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "Context Evolution I: Prompt Optimization, Memory, Tools & Knowledge",
+          "summary": "系统贯通提示脆弱性、APE/TextGrad/DSPy/GEPA 自动上下文优化、长上下文扩展及 ReasoningBank/ACE 策略本演化。",
+          "instructor": "Paul Liang, Qizheng Zhang",
+          "date": "2026-09-16",
+          "resources": [
+            {
+              "label": "MAS.S62 lec2 - context.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec2%20-%20context.pdf"
+            },
+            {
+              "label": "MAS.S62 context_guest.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/context_guest.pdf"
+            },
+            {
+              "label": "APE: Large Language Models Are Human-Level Prompt Engineers",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2211.01910"
+            },
+            {
+              "label": "TextGrad",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2406.07496"
+            },
+            {
+              "label": "DSPy",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.03714"
+            },
+            {
+              "label": "Reflexion",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2303.11366"
+            },
+            {
+              "label": "Evolving Prompts In-Context",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.17930"
+            },
+            {
+              "label": "GEPA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.19457"
+            },
+            {
+              "label": "ReasoningBank",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.25140"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "Context Evolution II: LLMs as Optimizers & Automated Discovery",
+          "summary": "深入 OPRO 通用优化器、FunSearch 岛屿程序搜索、AlphaEvolve 算法与硬件突破，以及 Autoresearch/AI Scientist 自动科研。",
+          "instructor": "Paul Liang",
+          "date": "2026-09-23",
+          "resources": [
+            {
+              "label": "MAS.S62 lec3 - llm optimizers.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec3%20-%20llm%20optimizers.pdf"
+            },
+            {
+              "label": "OPRO: Large Language Models as Optimizers",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2309.03409"
+            },
+            {
+              "label": "AlphaEvolve",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.13131"
+            },
+            {
+              "label": "The AI Scientist",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2408.06292"
+            },
+            {
+              "label": "Can LLMs Generate Novel Research Ideas?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2409.04109"
+            },
+            {
+              "label": "Towards End-to-End Automation of AI Research",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.15497"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "Harness Evolution I: Harness Components, Agent Memory & Harness Evolution",
+          "summary": "解剖 Agent = Model + Harness 五大组件，横评记忆谱系、CodeAct/Voyager 技能、递归语言模型（RLM）与 DGM/Meta-Harness。",
+          "instructor": "Paul Liang, Alex Zhang",
+          "date": "2026-10-07",
+          "resources": [
+            {
+              "label": "MAS.S62 lec4 - harness.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec4%20-%20harness.pdf"
+            },
+            {
+              "label": "MAS.S62 harness_guest.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/harness_guest.pdf"
+            },
+            {
+              "label": "Darwin Godel Machine",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2505.22954"
+            },
+            {
+              "label": "Recursive Language Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.24601"
+            },
+            {
+              "label": "Context Language Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2609.37725"
+            },
+            {
+              "label": "MEM1",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.15841"
+            },
+            {
+              "label": "Meta-Harness",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.28052"
+            },
+            {
+              "label": "Continual Harness",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2605.09998"
+            },
+            {
+              "label": "Harness Updating Is Not Harness Benefit",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2605.30621"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "Harness Evolution II: Harness Engineering, Tool/Skill & Multi-Agent Evolution",
+          "summary": "一线 Harness 工程实战：极简循环、SkillsBench 实证、MCP/Hooks 安全纵深防御、多智能体定量扩展律与 CORAL 演化。",
+          "instructor": "Ao Qu, Paul Liang",
+          "date": "2026-10-14",
+          "resources": [
+            {
+              "label": "MAS.S62 harness engineering tutorial.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/harness%20engineering%20tutorial.pdf"
+            },
+            {
+              "label": "MAS.S62 lec5 - multi agent.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec5%20-%20multi%20agent.pdf"
+            },
+            {
+              "label": "Toolformer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2302.04761"
+            },
+            {
+              "label": "ToolLLM",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2307.16789"
+            },
+            {
+              "label": "SkillsBench",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.12670"
+            },
+            {
+              "label": "Voyager",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2305.16291"
+            },
+            {
+              "label": "CORAL",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2604.01658"
+            },
+            {
+              "label": "Towards a Science of Scaling Agent Systems",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.08296"
+            },
+            {
+              "label": "Why Do Multi-Agent LLM Systems Fail?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.13657"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Model Evolution I: Reinforcement Learning, Distillation & Test-Time Training",
+          "summary": "推导 PPO/GRPO/RLVR 数学基础、TTT/TTRL/TTT-Discover 测试时学习、RL 抗遗忘机理（RL's Razor）与 OPSD/SDPO 自蒸馏。",
+          "instructor": "Paul Liang, Idan Shenfeld",
+          "date": "2026-10-21",
+          "resources": [
+            {
+              "label": "MAS.S62 lec6 - training.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec6%20-%20training.pdf"
+            },
+            {
+              "label": "MAS.S62 model_guest.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/model_guest.pdf"
+            },
+            {
+              "label": "DeepSeek-R1",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2501.12948"
+            },
+            {
+              "label": "On-Policy Distillation",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2306.13649"
+            },
+            {
+              "label": "TTRL",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2504.16084"
+            },
+            {
+              "label": "Self-Rewarding Language Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.10020"
+            },
+            {
+              "label": "s1: Simple Test-Time Scaling",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2501.19393"
+            },
+            {
+              "label": "Does RL Really Incentivize Reasoning Capacity?",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2504.13837"
+            },
+            {
+              "label": "Understanding R1-Zero-Like Training",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2503.20783"
+            },
+            {
+              "label": "RL's Razor",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.04259"
+            },
+            {
+              "label": "Self-Distilled Reasoner",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.18734"
+            },
+            {
+              "label": "Reinforcement Learning via Self-Distillation",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.20802"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Model Evolution II: RL in Practice & Self-Play Approaches",
+          "summary": "结合 verl 分布式 RL 工程实践，贯通 AlphaZero 到 Absolute Zero、R-Zero、Language Self-Play 与 Goedel-Code-Prover 自博弈。",
+          "instructor": "Paul Liang, Ao Qu, Alex Wilf",
+          "date": "2026-11-04",
+          "resources": [
+            {
+              "label": "MAS.S62 lec6 - rl in practice.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec6%20-%20rl%20in%20practice.pdf"
+            },
+            {
+              "label": "MAS.S62 lec7 - self play.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec7%20-%20self%20play.pdf"
+            },
+            {
+              "label": "Absolute Zero",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2505.03335"
+            },
+            {
+              "label": "R-Zero",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2508.05004"
+            },
+            {
+              "label": "Propose, Solve, Verify",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.18160"
+            },
+            {
+              "label": "Language Self-Play",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.07414"
+            },
+            {
+              "label": "Self-Challenging Language Model Agents",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.01716"
+            },
+            {
+              "label": "Goedel-Code-Prover",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.19329"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Environment Evolution I: Synthetic Data, Tasks & Environment Generation",
+          "summary": "剖析环境演化范式：AutoEnvScaling 双角色终端环境协同 RL、SPADE 自适应难度自博弈及 XLand/Paper2Agent/SOTOPIA。",
+          "instructor": "Simon Yu",
+          "date": "2026-11-11",
+          "resources": [
+            {
+              "label": "MAS.S62 env_guest.pdf",
+              "kind": "slides",
+              "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/env_guest.pdf"
+            },
+            {
+              "label": "Open-Ended Learning Leads to Generally Capable Agents",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2107.12808"
+            },
+            {
+              "label": "AutoEnvScaling",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2610.14163"
+            },
+            {
+              "label": "Paper2Agent",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.06917"
+            },
+            {
+              "label": "SPADE",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2608.19197"
+            },
+            {
+              "label": "SOTOPIA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.11667"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "自我演化人工智能"
+    },
+    {
+      "id": "cs2680",
+      "title": "CS 2680",
+      "subtitle": "Modern AI Systems: Agents and System Optimizations",
+      "provider": "Harvard University",
+      "term": "Fall 2026",
+      "category": "AI 系统",
+      "tags": [
+        "智能体系统",
+        "GPU 与推理服务",
+        "成本与评测"
+      ],
+      "summary": "Harvard University 2026 秋季 Juncheng Yang 教授《CS 2680: Modern AI Systems》已发布全部 12 讲完整笔记（持续更新中）。整合 14 份官方 PDF 课件、2 篇官方长文专著与核心论文，前半程纵贯 Claude Code、多智能体编排、上下文/记忆/可靠性、评测与降本增效，后半程直击 Transformer 算术、GPU 核函数编程、连续批处理/PagedAttention/分布式并行与投机解码。",
+      "resources": [
+        {
+          "label": "官方课程主页",
+          "kind": "website",
+          "url": "https://cs2680.com/",
+          "description": "Harvard CS 2680 课程日程、逐讲 PDF 课件、官方长文讲义与作业说明"
+        }
+      ],
+      "stages": [
+        {
+          "title": "现代 AI 系统导论与多智能体工程使用",
+          "summary": "建立全栈可观测系统观，深度解剖 Claude Code 控制平面与 100x 多智能体自治编码实践。",
+          "lectures": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "title": "智能体核心系统设计：上下文、协调、记忆与可靠性",
+          "summary": "系统掌握四级上下文治理与 ACI、多智能体扩展定律、MemGPT 虚拟分页记忆与五层故障归因防线。",
+          "lectures": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "title": "智能体评测基建与成本性能优化",
+          "summary": "贯通无偏 pass@k/pass^k 统计评测与防泄漏审计、前缀缓存经济学、模型级联路由与关键路径并行。",
+          "lectures": [
+            7,
+            8
+          ]
+        },
+        {
+          "title": "高效 LLM 推理服务、GPU 编程与投机解码",
+          "summary": "完整推导 Roofline 算术、GPU/CUDA/Triton/FlashAttention、连续批处理/PagedAttention/并行与投机解码。",
+          "lectures": [
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      ],
+      "cover": {
+        "label": "CS 2680",
+        "lines": [
+          "modern ai",
+          "systems."
+        ],
+        "caption": "AGENTS · GPU · SERVING"
+      },
+      "lectures": [
+        {
+          "id": "lecture-01",
+          "number": 1,
+          "title": "Course Overview and Modern AI Systems Stack",
+          "summary": "剖析现代 AI 系统与传统软件的五维分岔，确立单次成功任务成本与延迟优化目标及轨迹可观测事件树基建。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-09-02",
+          "resources": [
+            {
+              "label": "CS 2680 1_intro.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/1_intro.pdf"
+            },
+            {
+              "label": "CS 2680 assignments/assignment1.html",
+              "kind": "assignment",
+              "url": "https://cs2680.com/assignments/assignment1.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-02",
+          "number": 2,
+          "title": "Agents Use I: How Claude Code Works",
+          "summary": "深度解剖 Claude Code 执行循环、四级权限与压缩机制、CLAUDE.md/MEMORY.md 分层记忆及 Skills/MCP/Hooks 扩展体系。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-09-09",
+          "resources": [
+            {
+              "label": "CS 2680 2_agent_use_1.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/2_agent_use_1.pdf"
+            },
+            {
+              "label": "CS 2680 readings/sep-09.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/sep-09.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-03",
+          "number": 3,
+          "title": "Agents Use II: 100x Engineer with Multi-Agents",
+          "summary": "结合 Superpowers/Caveman 实战、多智能体并发边界与 16 智能体并行构建 Rust C 编译器案例，勾勒 Software 3.0 范式。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-09-14",
+          "resources": [
+            {
+              "label": "CS 2680 3_agent_use_2.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/3_agent_use_2.pdf"
+            },
+            {
+              "label": "CS 2680 readings/sep-14.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/sep-14.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-04",
+          "number": 4,
+          "title": "Agents Design I: Context Management and Tool Design",
+          "summary": "剖析 ReAct 控制循环、代码工具接口权衡、Context Rot 与 Lost-in-the-Middle 下的四级上下文治理与前缀缓存稳定。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-09-16",
+          "resources": [
+            {
+              "label": "CS 2680 4_agent_design_1.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/4_agent_design_1.pdf"
+            },
+            {
+              "label": "CS 2680 readings/sep-16.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/sep-16.html"
+            },
+            {
+              "label": "ReAct",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2210.03629"
+            }
+          ]
+        },
+        {
+          "id": "lecture-05",
+          "number": 5,
+          "title": "Agents Design II: Multi-Agent Architecture, Coordination, and Communication",
+          "summary": "对比八大经典多智能体拓扑、任务分解与通信失效模式，深入精读 Kim 等人 20 参数混合效应定量扩展规律。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-09-23",
+          "resources": [
+            {
+              "label": "CS 2680 5_agent_design_2.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/5_agent_design_2.pdf"
+            },
+            {
+              "label": "CS 2680 readings/sep-23.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/sep-23.html"
+            },
+            {
+              "label": "Towards a Science of Scaling Agent Systems",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2512.08296"
+            }
+          ]
+        },
+        {
+          "id": "lecture-06",
+          "number": 6,
+          "title": "Agents Design III: Agent Memory and Reliability",
+          "summary": "系统梳理有状态记忆生命周期与 MemGPT 虚拟分页架构，结合五层 26 类故障矩阵与 AgentDebug 建立防失效体系。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-09-28",
+          "resources": [
+            {
+              "label": "CS 2680 6_agent_design_3.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/6_agent_design_3.pdf"
+            },
+            {
+              "label": "CS 2680 readings/sep-28.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/sep-28.html"
+            },
+            {
+              "label": "Where Agents Fail",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.25370"
+            },
+            {
+              "label": "MemGPT",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2310.08560"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
+          "title": "Agent Design IV: Agent Evaluation and Benchmarks",
+          "summary": "结合官方评测专著推导无偏 pass@k/pass^k 与配对 Bootstrap 检验，横评 17 大交互基准并构建九维防泄漏审计。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-09-30",
+          "resources": [
+            {
+              "label": "CS 2680 7_agent_design_4.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/7_agent_design_4.pdf"
+            },
+            {
+              "label": "CS 2680 notes/agent-evaluation.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/notes/agent-evaluation.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Advanced Agent Design I: Cost and Performance Optimization",
+          "summary": "基于 116 亿词元真实遥测建立智能体成本经济学，覆盖 97.6% 缓存主导律、轨迹瘦身、级联路由与投机工具执行。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-10-07",
+          "resources": [
+            {
+              "label": "CS 2680 8_agent_design_5.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/8_agent_design_5.pdf"
+            },
+            {
+              "label": "CS 2680 notes/cost-effective-agents.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/notes/cost-effective-agents.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Efficient LLM Serving Basics I: Intro to LLMs",
+          "summary": "解析 LLM 推理生命周期与现代 Transformer 内部结构，量化 Llama 3 70B/H200 Roofline 瓶颈并纵览 MoE/MLA/新架构。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-10-19",
+          "resources": [
+            {
+              "label": "CS 2680 9_llm_serving_basics_1.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/9_llm_serving_basics_1.pdf"
+            },
+            {
+              "label": "CS 2680 readings/oct-19.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/oct-19.html"
+            },
+            {
+              "label": "Transformer",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1706.03762"
+            },
+            {
+              "label": "Llama 3",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.21783"
+            },
+            {
+              "label": "Mixtral",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.04088"
+            }
+          ]
+        },
+        {
+          "id": "lecture-10",
+          "number": 10,
+          "title": "Efficient LLM Serving Basics II: GPU Architecture & Programming",
+          "summary": "推导 GPU SIMT、Roofline 拐点与分块 GEMM、Hopper 内存层次与利特尔定律，贯通 CUDA/Triton/TileLang 与 FlashAttention。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-10-21",
+          "resources": [
+            {
+              "label": "CS 2680 10_llm_serving_basics_2a.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/10_llm_serving_basics_2a.pdf"
+            },
+            {
+              "label": "CS 2680 10_llm_serving_basics_2b.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/10_llm_serving_basics_2b.pdf"
+            },
+            {
+              "label": "CS 2680 feedback_assignment.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/feedback_assignment.pdf"
+            },
+            {
+              "label": "CS 2680 readings/oct-21.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/oct-21.html"
+            }
+          ]
+        },
+        {
+          "id": "lecture-11",
+          "number": 11,
+          "title": "Efficient LLM Serving Basics III: Batching, Paging, and Parallelism",
+          "summary": "推导 TTFT/Goodput 指标、连续批处理与分块预填充/PD 分离、vLLM PagedAttention 分页缓存及 TP/PP/EP 分布式并行。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-11-04",
+          "resources": [
+            {
+              "label": "CS 2680 11_llm_serving_basics_3.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/11_llm_serving_basics_3.pdf"
+            },
+            {
+              "label": "CS 2680 readings/nov-04.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/nov-04.html"
+            },
+            {
+              "label": "vLLM / PagedAttention",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2309.06180"
+            }
+          ]
+        },
+        {
+          "id": "lecture-12",
+          "number": 12,
+          "title": "Efficient LLM Serving: Speculative Decoding",
+          "summary": "严格证明投机采样无损分布不变性与加速比算术，贯通 Medusa/EAGLE/DSpark 草稿器、树注意力验证与长文/MoE 调度。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-11-11",
+          "resources": [
+            {
+              "label": "CS 2680 12_llm_serving_spec_decoding.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/12_llm_serving_spec_decoding.pdf"
+            },
+            {
+              "label": "CS 2680 readings/nov-11.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/nov-11.html"
+            },
+            {
+              "label": "Fast Inference from Transformers via Speculative Decoding",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2211.17192"
+            },
+            {
+              "label": "EAGLE",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.15077"
+            },
+            {
+              "label": "Medusa",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2401.10774"
+            },
+            {
+              "label": "DSpark",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.05147"
+            }
+          ]
+        }
+      ],
+      "displayTitle": "现代 AI 系统：智能体与系统优化"
     }
   ]
 }

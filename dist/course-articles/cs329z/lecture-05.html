@@ -1,0 +1,497 @@
+<section class="course-source-section level-3" id="lecture-05-heading-001-什么是-工程化-智能体-系统三支柱与框架全景"><h3>什么是“工程化”智能体：系统三支柱与框架全景</h3>
+<p>在构建现代大语言模型（Large Language Model, LLM）应用与自主智能体（Agentic Systems）的过程中，开发者的工作重心正在经历一次从“提示词手工艺”向“系统工程”的范式迁移。在前四讲中，课程依次拆解了智能体系统的基本概念、面向开发者的语言模型底层机制、检索增强生成（RAG）以及工具使用与函数调用（Tool Use &amp; Function Calling）。本讲（Stanford CS 329Z 第五讲）由 Michael Ryan 主讲，核心目标是面向实战，系统梳理当前智能体工程领域最主流的编程框架、开源脚手架（Agent Harnesses）、持久化编排引擎（Durable Orchestration）以及可观测性工具链（Observability &amp; Telemetry），并阐明这些高层抽象究竟封装了哪些底层系统设计细节。</p>
+<section class="course-source-section level-4" id="lecture-05-heading-002-框架抽象本质与-ai-系统三支柱"><h4>框架抽象本质与 AI 系统三支柱</h4>
+<p>为了界定“框架（Framework）”在课程整体知识体系中的位置，Michael Ryan 首先借用深度学习社区最熟悉的 PyTorch<sup class="course-footnote-ref" id="course-footnote-ref-05-1"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-1">1</a></sup> 自动微分机制作为教学类比。当研究者仅使用纯 Python 与 NumPy 实现线性回归训练时，必须显式写出前向预测、均方误差损失函数、对预测值的梯度解析式，再依据链式法则手动推导并累加权重与偏置的偏导数，最后执行参数更新；而在 PyTorch 中，开发者只需声明优化器与前向计算图，调用 <code>loss.backward()</code> 与 <code>optimizer.step()</code> 即可完成反向传播与梯度下降。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p04-98695db5.webp" alt="框架抽象的核心价值类比：左侧为纯 NumPy 手动推导并实现均方误差反向传播梯度更新，右侧为 PyTorch 通过自动微分抽象将梯度计算封装为 loss.backward() 与 optimizer.step()。" width="1800" height="1013" loading="lazy"><figcaption>框架抽象的核心价值类比：左侧为纯 NumPy 手动推导并实现均方误差反向传播梯度更新，右侧为 PyTorch 通过自动微分抽象将梯度计算封装为 <code>loss.backward()</code> 与 <code>optimizer.step()</code>。</figcaption></figure>
+<p>这一类比揭示了工程框架的两面性。一方面，PyTorch 并没有消除底层的微积分与计算图调度，而是将重复、易错的模板化机制提炼为简洁稳定的接口，使工程师能够将精力集中于模型架构与实验迭代；另一方面，正如深度学习工程师即使日常调用 <code>loss.backward()</code> 也仍需理解梯度消失、计算图内存占用与数值稳定性一样，智能体框架同样只是把提示词格式化、结构化解析、状态机流转、工具调用循环、重试与持久化等底层系统细节抽象起来。Michael Ryan 在开篇便明确了本讲的定位：本课程其余绝大多数课时都要求学生亲手实现并吃透智能体系统的底层原理，而本讲的使命是帮助学生建立对主流框架抽象的准确心智模型，做到既能借助框架高效开发，也能在调试与优化时随时穿透抽象层定位根因。本讲围绕以下三个核心学习目标展开：</p>
+<ul class="course-itemize"><li><p><strong>识别主流工程框架</strong>：掌握工作流编程、开源智能体脚手架、持久化编排及遥测追踪领域的核心工具。</p></li><li><p><strong>映射抽象与底层原理</strong>：将框架提供的签名、状态图、事件流、活动队列等概念还原为课程讨论的底层系统机制。</p></li><li><p><strong>评估工具的工程适用性</strong>：学会围绕任务复杂度、可靠性需求与调试成本，审慎权衡何时引入框架以及如何组合使用。</p></li></ul>
+<p>进一步追问：究竟什么是“搭建（Building）”一个 AI 智能体，什么又是“工程化（Engineering）”一个 AI 智能体？Michael Ryan 指出，任何可演进、可信赖的现代 AI 系统都建立在三大核心支柱之上：<strong>数据（Data）</strong>、<strong>系统或模型（System or Model）</strong>以及<strong>评估与指标（Evaluation + Metric）</strong>。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p12-ce6ad9c9.webp" alt="AI 系统工程化的三大支柱模型：仅构建中间层的模型、工作流或智能体只能称为“搭建 AI 系统”，唯有将数据资产、系统实现与量化评估指标闭环结合，才构成完整的 AI 系统工程。" width="1800" height="1013" loading="lazy"><figcaption>AI 系统工程化的三大支柱模型：仅构建中间层的模型、工作流或智能体只能称为“搭建 AI 系统”，唯有将数据资产、系统实现与量化评估指标闭环结合，才构成完整的 AI 系统工程。</figcaption></figure>
+<p>三大支柱各自承担不可替代的职责，并在迭代循环中彼此耦合：</p>
+<ol class="course-enumerate"><li><p><strong>数据（Data）</strong>：既包括离线准备的训练数据（Training Data）、人工标注示范（Demonstrations）与人类反馈（Human Feedback），也包括系统上线或测试运行期间持续产出的交互轨迹与采样展开（Rollouts）。数据既是评估的试金石，也是后续自动提示词优化、监督微调与强化学习的燃料。</p></li><li><p><strong>系统或模型（System or Model）</strong>：涵盖单一语言模型调用、将多次模型调用与程序逻辑串联的复合 AI 系统（Compound AI System / Workflow）<sup class="course-footnote-ref" id="course-footnote-ref-05-2"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-2">2</a></sup>，以及由模型主导工具决策与长程规划的自主智能体系统（Agentic System）。</p></li><li><p><strong>评估与指标（Evaluation + Metric）</strong>：为系统表现提供可度量的目标信号，例如软件工程任务的通过率（Pass Rate）、信息抽取任务的精确匹配（Exact Match）、开放生成任务中的大模型裁判（LLM-as-a-Judge），以及面向生产部署的成本（Cost）与延迟（Latency）约束。</p></li></ol>
+<aside class="course-source-callout important"><h4>“搭建智能体”与“工程化智能体”的分水岭</h4><p>Michael Ryan 强调，开发者完全可以在没有任何数据集和评估指标的情况下，用几行框架代码快速“拼装”出一个能够调用工具的智能体演示原型；但没有数据与评估支撑的系统只能凭直觉盲调（“shooting in the dark”），无法验证一次改动究竟带来了净提升还是引入了隐蔽回归。唯有把<strong>数据、系统与评估</strong>三支柱全部纳入工程闭环，并辅以持久化编排与可观测性监控，才算真正意义上在“工程化”智能体。从 CS 329Z 全学期课程布局来看，前中期聚焦于系统与架构（含本讲、设计模式、记忆架构、多智能体与优化），随后即转入数据需求与筛选、评估基础、LLM-as-Judge 基础设施以及安全护栏与主动智能体等前沿议题。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-003-自主性光谱-框架生态与统一实验沙盒"><h4>自主性光谱、框架生态与统一实验沙盒</h4>
+<p>面对层出不穷的开源项目与商业 SDK，初学者往往难以理清不同工具之间的边界。Michael Ryan 提出了一条极其清晰的二维坐标框架：水平轴刻画<strong>控制流自主性光谱（Spectrum of Control Flow / Agency）</strong>，垂直/顶层正交维度则刻画贯穿全光谱的<strong>可靠性（Reliability）</strong>与<strong>可观测性（Observability）</strong>基础设施。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p16-e08aaee4.webp" alt="智能体框架生态全景图：水平轴按控制流归属从单一模型调用过渡到程序编排的工作流，再延伸至模型主导决策的自主智能体；顶层横跨全光谱的是持久化可靠性引擎与可观测性追踪平台。" width="1800" height="1013" loading="lazy"><figcaption>智能体框架生态全景图：水平轴按控制流归属从单一模型调用过渡到程序编排的工作流，再延伸至模型主导决策的自主智能体；顶层横跨全光谱的是持久化可靠性引擎与可观测性追踪平台。</figcaption></figure>
+<p>沿着水平轴从左向右移动，本质变化在于<strong>控制流（Control Flow）的决策权从人类编写的确定性程序逐步移交给 AI 模型</strong>：</p>
+<ul class="course-itemize"><li><p><strong>模型层（Model）</strong>：语言模型仅作为大型软件系统中的一个局部组件被调用（例如单次文本分类或摘要）。该层的主流接口是 OpenAI API、Anthropic API 以及提供统一多供应商路由的 LiteLLM 等轻量客户端库。</p></li><li><p><strong>工作流或复合 AI 系统（Workflow / Compound AI System）</strong>：开发者将多次模型调用、外部工具与条件分支串联起来完成多步任务，但<strong>核心逻辑与编排控制流依然驻留在程序代码之中</strong>——例如由代码明确规定先调用模型抽取字段、再根据缺失情况决定是否路由至下游分支。本讲第一部分重点剖析的 <strong>DSPy</strong> 与 <strong>LangGraph</strong> 正处于这一区间，同时二者也内置了向右侧自主智能体延伸的封装模块。</p></li><li><p><strong>智能体（Agent）</strong>：任务目标由用户或开发者给出，但<strong>运行时控制流的主导权交给了 AI 模型本身</strong>——由模型自主决定下一步调用哪个工具、如何根据环境反馈修正错误、何时继续迭代以及何时终止任务。本讲第二部分对比的 <strong>mini-SWE-agent</strong>、<strong>OpenHands</strong>、<strong>Pi Agent</strong> 与 <strong>OpenClaw</strong> 等开源 Agent Harness 即面向这一层级。</p></li></ul>
+<p>在自主性光谱上方，任何准备进入长程运行或生产环境的系统都绕不开两类正交支撑设施：<strong>可靠性与持久化编排框架</strong>（如 Temporal）以及<strong>可观测性与遥测追踪平台</strong>（如 Langfuse、MLflow、LangSmith）。在课堂互动环节，有学生提问：在实际工程中，<strong>可观测性（Observability）与可靠性（Reliability）究竟该如何区分？</strong> Michael Ryan 给出了精准的架构界定：</p>
+<blockquote class="course-quote"><p>两者在真实工具产品中确实存在交叠，但职责重心截然不同。<strong>可观测性工具</strong>的核心目标是“透明化与暴露问题”——记录完整调用链路（Traces）、Token 消耗、延迟与异常堆栈，并将错误呈现给工程师以便定位与修复；而<strong>可靠性编排工具</strong>在提供执行历史追踪的基础上，更进一步承担“自动容错与自愈”职责——当网络抖动、速率限制或工作节点崩溃发生时，系统能够自动执行重试、状态回放与进程恢复，保证长程任务持续推进，开发者仅在事后按需复盘日志。</p></blockquote>
+<p>针对“课堂介绍的这些框架究竟只是学术玩具，还是在工业界真正落地”的常见疑问，Michael Ryan 展示了社区活跃度与招聘市场的一手证据：截至讲授时点，DSPy 在 GitHub 上已获得 38.5k Stars，LangGraph 达到 42.8k Stars，持久化工作流引擎 Temporal 拥有 23.5k Stars；在旧金山及全美招聘平台上，DSPy 开发者岗位与 LangGraph 相关工程岗位数以千计，且常常直接作为 Agent Engineer 职位的核心技能要求。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p17-8eb59b30.webp" alt="主流框架的开源生态与工业界需求证据：左侧显示 DSPy（38.5k）、LangGraph（42.8k）与 Temporal（23.5k）的 GitHub 星标规模，右侧展示了真实招聘平台中围绕 DSPy 与 LangGraph 的岗位需求。" width="1800" height="1013" loading="lazy"><figcaption>主流框架的开源生态与工业界需求证据：左侧显示 DSPy（38.5k）、LangGraph（42.8k）与 Temporal（23.5k）的 GitHub 星标规模，右侧展示了真实招聘平台中围绕 DSPy 与 LangGraph 的岗位需求。</figcaption></figure>
+<p>为了避免在不同框架演示中反复切换业务场景导致认知负担，Michael Ryan 配套开源了官方实时编程仓库 <code>lecture5-frameworks</code><sup class="course-footnote-ref" id="course-footnote-ref-05-3"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-3">3</a></sup>，使用同一套真实业务任务贯穿 DSPy、LangGraph 与 Temporal 三大技术栈：</p>
+<ul class="course-itemize"><li><p><strong>外部环境 <code>tinycal</code></strong>：一个仅依赖 Python 标准库构建的轻量级本地日历 Web 服务（监听 <code>127.0.0.1:8765</code>，前端每秒轮询刷新状态）及配套 SDK（<code>tinycal/sdk.py</code>）。SDK 导出了 7 个带完整类型注解与文档字符串的纯 Python 工具函数列表 <code>tinycal.TOOLS</code>：<code>today</code>、<code>list_events</code>、<code>add_event</code>、<code>update_event</code>、<code>delete_event</code>、<code>find_free_slots</code> 与 <code>clear_calendar</code>。值得注意的是，当参数非法或事件不存在时，SDK 会抛出携带人类可读错误信息的 <code>CalendarError</code>，使智能体能够读懂错误并自主纠正。</p></li><li><p><strong>基准任务与合成邮件数据集</strong>：核心工作流任务是从一封自然语言邮件中抽取事件名称、日期、开始时间与时长，判断是否包含有效日程；若有效，则为事件挑选一个贴合语义的 Emoji 并写入 <code>tinycal</code>。为了评测与优化小模型，仓库通过确定性脚本 <code>data/make_emails.py</code>（固定随机种子 329）生成了 50 封涵盖牙科洗牙、论文答辩、预算评审、疫苗接种等真实生活与科研场景的合成邮件（<code>data/emails.json</code>），故意混合了 6 种日期写法（如 <code>10/15/2026</code>、<code>15 October 2026</code>、<code>Thu 10/15/2026</code>）、5 种时间格式（含 <code>noon</code>、<code>a.m./p.m.</code>、24 小时制）以及多样化的时长表达（含缺省时长），每封邮件均带有黄金标注标签。</p></li><li><p><strong>模型配置与磁盘确定性缓存</strong>：默认大模型通过 OpenRouter 调用 <code>openai/gpt-5.4-nano</code>，待优化小模型选用开放权重的 <code>google/gemma-3-12b-it</code>。为了保证课堂与复现实验廉价且确定，DSPy 默认启用本地磁盘缓存（<code>~/.dspy_cache</code>），而针对仅内置内存缓存的 LangChain Core，仓库专门编写了约 30 行的 <code>SQLiteLLMCache</code>（<code>llm_cache.py</code>），将 <code>(prompt, llm_string)</code> 映射到序列化响应存入本地 SQLite 数据库（<code>.langchain_cache.db</code>），从而让整份 70 个单元格的 Jupyter Notebook 重复运行成本趋近于零且结果可复现。</p></li></ul>
+<aside class="course-source-callout knowledge"><h4>实验沙盒设计的工程启示：<code>tinycal</code> 与磁盘缓存</h4><p>审视 <code>lecture5-frameworks</code> 仓库的底层支撑代码，可以提炼出两条极易在个人项目中复用的好习惯：第一，<strong>将工具错误设计为面向 LLM 的可读契约</strong>——<code>tinycal/sdk.py</code> 刻意用纯标准库函数加清晰 docstring 充当工具接口，遇到非法输入时抛出附带精确诊断说明的 <code>CalendarError</code>，方便智能体读懂报错并自我修正；第二，<strong>在开发迭代期默认开启持久化 LLM 响应缓存</strong>——无论是 DSPy 原生磁盘缓存还是仅 30 行代码的 <code>SQLiteLLMCache</code>，都能大幅压低调试费用并确保多轮实验结果可复现。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-004-本章小结"><h4>本章小结</h4>
+<p>本章确立了贯穿全讲的分析坐标系：框架的本质是将重复且易错的底层系统机制封装为高层抽象，但工程师仍须保持穿透抽象层的能力。判断一个团队是在“搭建智能体”还是在“工程化智能体”，关键在于是否将数据、系统与评估三支柱纳入闭环。沿着<strong>模型 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 工作流 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 智能体</strong>的自主性光谱，控制流逐步从程序代码让渡给语言模型，而横跨全光谱的可靠性编排与可观测性追踪则构成了长程智能体走向生产环境的基石。接下来，我们将深入第一类核心抽象——面向工作流与复合 AI 系统的 DSPy 与 LangGraph 框架。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-05-heading-005-声明式编程与自动优化框架-dspy-深度剖析"><h3>声明式编程与自动优化框架：DSPy 深度剖析</h3>
+<p>在工作流与复合 AI 系统这一层级，传统开发方式高度依赖手工编写冗长、脆弱的提示词模板（Prompt Templates），一旦更换底层模型或调整上下游步骤，整条链路往往需要推倒重来。由 Stanford NLP 团队提出的 <strong>DSPy</strong>（Declarative Self-improving Python）<sup class="course-footnote-ref" id="course-footnote-ref-05-4"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-4">4</a></sup> 试图彻底改变这一范式：它主张“编程而非提示（Programming, not Prompting）”，将语言模型流水线抽象为参数化的文本变换计算图，并引入类似编译器的自动优化机制来最大化给定评估指标。Michael Ryan 在课堂上坦诚披露自己曾深度参与 DSPy 优化器研发，因此对 DSPy 怀有偏爱，但也正因如此，他从设计哲学到工程细节给出了极具洞察力的剖析。</p>
+<section class="course-source-section level-4" id="lecture-05-heading-006-核心抽象-signature-与-adapter-机制"><h4>核心抽象、Signature 与 Adapter 机制</h4>
+<p>DSPy 的全部设计围绕三个层次分明、职责解耦的核心抽象展开：<strong>签名（Signatures）</strong>、<strong>模块（Modules）</strong>与<strong>优化器（Optimizers）</strong>。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p22-2c834123.webp" alt="DSPy 三大核心抽象的职责分工：Signature 声明式地规定语言模型输入输出契约（做什么），Module 封装推理策略与复合程序逻辑（怎么做），Optimizer 则依据数据与指标自动优化提示词或模型权重。" width="1800" height="1013" loading="lazy"><figcaption>DSPy 三大核心抽象的职责分工：Signature 声明式地规定语言模型输入输出契约（做什么），Module 封装推理策略与复合程序逻辑（怎么做），Optimizer 则依据数据与指标自动优化提示词或模型权重。</figcaption></figure>
+<ul class="course-itemize"><li><p><strong>Signature（做什么，What）</strong>：严格声明单次语言模型调用的输入与输出语义契约及数据类型，而不关心具体用何种措辞、何种格式标记去提示模型。</p></li><li><p><strong>Module（怎么做，How）</strong>：类似于 PyTorch 的 <code>nn.Module</code>，将 Signature 与特定的推理策略（如直接预测 <code>dspy.Predict</code>、思维链 <code>dspy.ChainOfThought</code>、多采样择优 <code>dspy.BestOfN</code> 或工具循环 <code>dspy.ReAct</code>）以及普通 Python 控制流组合成可调用、可嵌套的函数对象。</p></li><li><p><strong>Optimizer（如何变强）</strong>：在给定训练集与评估指标函数的前提下，将上述 DSPy 程序视为待编译的计算图，自动搜索并优化其中各个模块的指令文本（Instructions）、少样本示范（Few-shot Demonstrations）乃至底层模型权重（Weights），从而把“数据、系统、评估”三支柱直接编译进框架工作流中。</p></li></ul>
+<p>在最简场景下，DSPy 允许用一行字符串签名快速构造调用。例如通过 <code>dspy.Predict</code> 传入字符串签名 <code>"message -&gt; response"</code> 即可定义一个单轮对话模块；而在情感分类任务中，若仅向 <code>dspy.Predict</code> 传入弱类型签名 <code>"message -&gt; sentiment"</code>，模型对三条测试消息的输出依次为 <code>positive</code>、<code>Negative</code> 与 <code>negative</code>——大小写不统一且标签空间未受约束，这对下游确定性代码解析是致命隐患。</p>
+<p>为了消除自由文本输出的不确定性，DSPy 支持在签名中引入 Python 类型注解，包括字符串字面量枚举（如 <code>Literal['positive','negative','neutral']</code>）、浮点数置信度，以及在复杂场景下继承 <code>dspy.Signature</code> 定义强类型类签名。代码清单 1 展示了官方代码库 <code>lecture5.ipynb</code> 中用于从邮件抽取日程详情的 <code>ExtractEvent</code> 签名与挑选图标的 <code>PickEmoji</code> 签名。</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">DSPy 强类型类签名定义：使用 <code>dspy.Signature</code> 约束邮件日程抽取与 Emoji 选择的输入输出契约（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python">import datetime as dt
+import dspy
+
+class ExtractEvent(dspy.Signature):
+    """Extract event details from an email."""
+    email: str = dspy.InputField()
+    event_name: str | None = dspy.OutputField()
+    date: dt.date | None = dspy.OutputField()
+    start: dt.time | None = dspy.OutputField(desc="24-hour clock")
+    duration_minutes: int | None = dspy.OutputField(
+        desc="duration of the event in minutes, if known"
+    )
+
+class PickEmoji(dspy.Signature):
+    """Pick one emoji that best represents a calendar event."""
+    event_name: str = dspy.InputField()
+    emoji: str = dspy.OutputField(desc="exactly one emoji character")
+
+extract = dspy.Predict(ExtractEvent)
+pred = extract(
+    email="We have a meeting scheduled for this Friday, "
+          "October 9th at 10 AM PST."
+)
+# Prediction(event_name='meeting', date=datetime.date(2026, 10, 9),
+#            start=datetime.time(10, 0), duration_minutes=None)</code></pre></figure></div>
+<p>在课堂演示上述代码时，现场学生连续抛出了四个直击框架底层的尖锐问题，Michael Ryan 逐一揭开了 DSPy 的幕后工作机制：</p>
+<ol class="course-enumerate"><li><p><strong>签名如何被强制执行？是由 LLM 还是确定性代码转换提示词？</strong> 这一职责由 DSPy 内部的<strong>适配器（Adapter）</strong>层以<strong>完全确定性（Deterministic）</strong>的方式完成。当调用 <code>dspy_llm.inspect_history(n=1)</code> 查看真实发送给大模型的底层消息时，可以看到默认的 <code>ChatAdapter</code> 会自动遍历签名的全部字段、类型注解（甚至生成对应的 JSON Schema，如 <code>"type": "string"</code> 与 <code>"format": "date"</code>）以及字段的 <code>desc</code> 提示，拼装出带有 <code>[[ ## email ## ]]</code>、<code>[[ ## date ## ]]</code>、<code>[[ ## completed ## ]]</code> 等定界符的结构化系统提示词与用户提示词，并在收到回复后将其解析回原生 Python 对象（如 <code>datetime.date(2026, 10, 9)</code> 与 <code>datetime.time(10, 0)</code>）。</p></li><li><p><strong>如果底层 LLM 未按格式输出怎么办？</strong> DSPy 的适配器链内置了自动回退（Fallback）机制：系统首先尝试 <code>ChatAdapter</code>；若解析或类型校验失败，则自动回退到强制结构化 JSON 输出的 <code>JSONAdapter</code>（例如在后续小模型 Gemma 3 12B 的调用历史中，即可观察到适配器将输出段自动渲染为带字段 Schema 注释的 JSON 对象模板）；用户也可注册自定义适配器，仅当所有回退均失败时才会抛出异常。</p></li><li><p><strong>模型仅凭变量名就知道该抽什么吗？如果邮件里出现两个日期怎么办？</strong> Michael Ryan 坦言，在未提供额外描述时，模型确实严格受限于签名——它只知道字段名（如 <code>date</code>）、字段类型与可选的 <code>desc</code>，无法自作主张返回签名之外的信息。若存在业务歧义（例如多日期取首个），开发者可以在字段 <code>desc</code> 或类文档字符串（docstring）中加以限定。这也恰恰体现了工作流与自主智能体的区别：前者通过严格接口换取可控性。</p></li><li><p><strong>为何把系统指令写在类 <code>docstring</code> 里，而不是作为普通字段变量？</strong> 课堂上就此展开了一段精彩的软件工程辨析。学生敏锐指出，将 <code>docstring</code> 转化为可执行的系统提示词会模糊“注释文档”与“可执行代码”的界限；而另一位同学与 Michael Ryan 从 Python <code>dataclass</code>/元类校验机制的角度分析道：由于 <code>dspy.Signature</code> 的每个类属性都代表可任意扩展的输入或输出字段，若将系统提示词也定义为类属性（例如 <code>system_prompt: str = ...</code>），就必须额外扫描并防范用户误写类型或声明多个提示词属性，而利用 Python 类天然唯一、恒为字符串的 <code>docstring</code> 既在结构上杜绝了此类误用，也让代码阅读者一眼就能看清该签名的核心任务。</p></li></ol>
+<aside class="course-source-callout knowledge"><h4>签名指令的书写原则：写清核心，细节留给优化器</h4><p>针对“类 docstring 应该写得极简还是事无巨细”这一工程疑问，Michael Ryan 给出了清晰的实践准则：开发者只需在 docstring 中写清任务最核心、不可违背的语义边界（例如“Extract event details from an email.”），而不必在初始阶段耗费大量精力手工雕琢冗长的格式细则——因为后续 DSPy 的 <code>Optimizer</code> 会以这份初始 docstring 为起点，基于真实错误反馈自动迭代出远比人工更细致、且贴合目标模型脾性的提示指令。当然，若不启用优化器，开发者完全可以直接在 docstring 中手写完整系统提示词。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-007-module-组合与推理策略-从-chainofthought-到复合流水线"><h4>Module 组合与推理策略：从 <code>ChainOfThought</code> 到复合流水线</h4>
+<p>将同一个 <code>ExtractEvent</code> 签名从 <code>dspy.Predict</code> 切换为 <code>dspy.ChainOfThought</code><sup class="course-footnote-ref" id="course-footnote-ref-05-5"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-5">5</a></sup> 只需修改一个类名。在底层，<code>dspy.ChainOfThought</code> 并无神秘魔法，它只是确定性地在原签名所有输出字段之前自动前置注入了一个 <code>reasoning</code> 输出字段。Michael Ryan 特别提醒，<strong>字段顺序至关重要</strong>：因为语言模型是自回归逐 Token 生成的，让模型先输出 <code>reasoning</code>（复述邮件中的日期、星期、时间与缺省时长分析），再依次生成 <code>event_name</code>、<code>date</code>、<code>start</code> 与 <code>duration_minutes</code>，才能真正将中间推理过程转化为最终结构化字段的准确率增益。</p>
+<p>更进一步，DSPy 允许工程师仿照 PyTorch 继承 <code>dspy.Module</code>，在 <code>__init__</code> 中声明所有子模块，在 <code>forward</code> 方法中将多次 LLM 调用、标准 Python 条件控制流以及外部工具 API 无缝编排为一个复合 AI 系统。代码清单 2 展示了完整的邮件日程写入模块 <code>UpdateCalendarFromEmail</code>。</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">DSPy 复合工作流模块：在 <code>forward</code> 中串联两次 <code>ChainOfThought</code> 调用、Python 条件过滤与 <code>tinycal</code> 工具写入（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python">class UpdateCalendarFromEmail(dspy.Module):
+    def __init__(self):
+        self.extract = dspy.ChainOfThought(ExtractEvent)   # LLM call 1
+        self.pick_emoji = dspy.ChainOfThought(PickEmoji)   # LLM call 2
+
+    def forward(self, email: str):
+        details = self.extract(email=email)
+
+        # Plain Python control flow: skip emails without an event
+        if (details.event_name is None or
+                details.date is None or
+                details.start is None):
+            return dspy.Prediction(
+                event=None, status="no event found in email"
+            )
+
+        emoji = self.pick_emoji(event_name=details.event_name).emoji
+        event = tinycal.add_event(
+            title=details.event_name,
+            date=details.date,
+            start=details.start,
+            duration_minutes=details.duration_minutes,
+            emoji=emoji,
+        )
+        return dspy.Prediction(event=event, status="added to calendar")</code></pre></figure></div>
+<p>运行该复合模块时，对于包含“本周五 10 月 9 日上午 10 点开会”的邮件，系统先抽取出结构化日程，再生成日历 Emoji 并调用 <code>tinycal.add_event</code>（缺省时长由 SDK 自动补足为 1 小时）写入日历；而对于致谢幻灯片的无关邮件，程序逻辑直接短路返回 <code>status="no event found in email"</code>，既避免了无意义的第二次模型调用，也防止了误操作污染日历。这种“确定性 Python 骨架 + 声明式 LLM 叶子节点”的形态，正是复合 AI 系统的典型写照。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-008-optimizer-自动提示词优化与-gepa-实战"><h4>Optimizer 自动提示词优化与 GEPA 实战</h4>
+<p>既然我们已经能用闭源模型（<code>openai/gpt-5.4-nano</code>）完成日程抽取，一个极具工程价值的现实问题随之而来：<strong>能否改用参数更小、成本更低、甚至可本地部署的开放权重模型（<code>google/gemma-3-12b-it</code>），并通过自动优化使其达到同等准确率？</strong>这正是 DSPy 优化器大显身手的场景。</p>
+<p>从形式化视角看，设 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="P_{\Phi}"><mrow><msub><mi>P</mi><mrow><mi>Φ</mi></mrow></msub></mrow></math></span> 为一个由若干签名指令、少样本示范或模型权重参数 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\Phi"><mrow><mi>Φ</mi></mrow></math></span> 构成的 DSPy 程序，<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{D}_{\text{train}} = \{(x_i, y_i)\}_{i=1}^{N}"><mrow><msub><mi>𝒟</mi><mrow><mtext>train</mtext></mrow></msub><mo>=</mo><mo stretchy="false">{</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">)</mo><msubsup><mo stretchy="false">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup></mrow></math></span> 为带标注的数据集，<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="m(y, \hat{y})"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>y</mi><mo>,</mo><mover accent="true"><mrow><mi>y</mi></mrow><mo>^</mo></mover><mo stretchy="false">)</mo></mrow></math></span> 为评估指标函数，则 DSPy 编译器（Optimizer）求解的优化目标可写作：</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\Phi^* = \arg\max_{\Phi \in \Omega} \; \frac{1}{N} \sum_{i=1}^{N} m\bigl(y_i, \, P_{\Phi}(x_i)\bigr)"><mrow><msup><mi>Φ</mi><mo>*</mo></msup><mo>=</mo><mo>arg</mo><msub><mo>max</mo><mrow><mi>Φ</mi><mo>∈</mo><mi>Ω</mi></mrow></msub><mspace width="0.278em" /><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><mi>m</mi><mo stretchy="true" fence="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.167em" /><msub><mi>P</mi><mrow><mi>Φ</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="true" fence="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></math></figure>
+<p>其中：</p>
+<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="P_{\Phi}(x_i)"><mrow><msub><mi>P</mi><mrow><mi>Φ</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math></span> 表示参数配置为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\Phi"><mrow><mi>Φ</mi></mrow></math></span> 的复合程序在输入 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="x_i"><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow></math></span> 上执行前向推理所得到的预测结果 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\hat{y}_i"><mrow><msub><mover accent="true"><mrow><mi>y</mi></mrow><mo>^</mo></mover><mi>i</mi></msub></mrow></math></span>；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\Omega"><mrow><mi>Ω</mi></mrow></math></span> 表示优化器允许探索的离散提示词空间（指令文本、示范组合）或连续权重空间；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="m(y_i, \hat{y}_i) \in \mathbb{R}"><mrow><mi>m</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mover accent="true"><mrow><mi>y</mi></mrow><mo>^</mo></mover><mi>i</mi></msub><mo stretchy="false">)</mo><mo>∈</mo><mi>ℝ</mi></mrow></math></span> 为标量评估分数，在反思型优化器（如 GEPA）中还可扩展为二元组 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="(s_i, f_i)"><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math></span>，额外附带面向反思模型的自然语言诊断反馈 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="f_i"><mrow><msub><mi>f</mi><mi>i</mi></msub></mrow></math></span>；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\Phi^*"><mrow><msup><mi>Φ</mi><mo>*</mo></msup></mrow></math></span> 为在训练集/验证集上最大化期望指标的最优程序配置，最终需在完全隔离的测试集 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{D}_{\text{test}}"><mrow><msub><mi>𝒟</mi><mrow><mtext>test</mtext></mrow></msub></mrow></math></span> 上检验泛化性能。</p></li></ul>
+<p>在 <code>lecture5.ipynb</code> 的实战演示中，Michael Ryan 将 50 封合成邮件封装为 <code>dspy.Example(...).with_inputs("email")</code> 对象，以固定随机种子打乱后划分为 30 条训练集与 20 条测试集。接着，他编写了严格精确匹配且附带文本诊断反馈的指标函数 <code>event_metric</code>（忽略自由文本型的 <code>event_name</code>，要求 <code>date</code>、<code>start</code> 与 <code>duration_minutes</code> 全部精确一致才得 1 分，否则列出具体错因），并调用反思进化优化器 <strong>GEPA</strong>（Genetic-Pareto Reflective Prompt Evolution）<sup class="course-footnote-ref" id="course-footnote-ref-05-6"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-6">6</a></sup> 对小模型 <code>Gemma 3 12B</code> 进行编译优化（代码清单 3）。</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">DSPy 评估与 GEPA 自动提示词优化流水线：用大模型反思小模型错例，在 100 次指标预算内将 Gemma 3 12B 准确率从 55% 提升至 100%（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python">def event_metric(gold, pred, trace=None,
+                 pred_name=None, pred_trace=None):
+    checks = {
+        "date": str(pred.date) == gold.date,
+        "start": str(pred.start)[:5] == gold.start,
+        "duration_minutes":
+            pred.duration_minutes == gold.duration_minutes,
+    }
+    score = float(all(checks.values()))
+    wrong = [
+        f"{k}: expected {getattr(gold, k)!r}, "
+        f"got {getattr(pred, k)!r}"
+        for k, ok in checks.items() if not ok
+    ]
+    feedback = ("All fields correct." if not wrong
+                else "Wrong -&gt; " + "; ".join(wrong))
+    return dspy.Prediction(score=score, feedback=feedback)
+
+evaluate = dspy.Evaluate(
+    devset=testset, metric=event_metric,
+    num_threads=8, display_progress=True
+)
+small_lm = dspy.LM(
+    "openrouter/google/gemma-3-12b-it",
+    api_key=OPENROUTER_API_KEY, max_tokens=1024, temperature=0.0
+)
+extract_small = dspy.Predict(ExtractEvent)
+extract_small.set_lm(small_lm)
+
+before = evaluate(extract_small)   # 11 / 20 (55.0%)
+gepa = dspy.GEPA(
+    metric=event_metric, max_metric_calls=100,
+    reflection_lm=dspy_llm, num_threads=8
+)
+extract_optimized = gepa.compile(extract_small, trainset=trainset)
+after = evaluate(extract_optimized)  # 20 / 20 (100.0%)</code></pre></figure></div>
+<p>实验结果极具说服力（如表 1 所示）：未优化的基线大模型 <code>GPT-5.4 Nano</code> 在 20 条测试邮件上直接取得 100.0%（20/20）的精确匹配率，而参数小得多的 <code>Gemma 3 12B</code> 在仅有简单 docstring 提示时仅取得 55.0%（11/20），在训练集上的基线得分也仅为 76.7%（23/30）。引入 <code>dspy.GEPA</code> 后，系统以 <code>GPT-5.4 Nano</code> 作为反思教师模型（<code>reflection_lm</code>），在仅 100 次指标调用预算（相当于对训练集做约 3.33 轮完整评估）内对小模型的失败子样本进行帕累托前沿搜索与反思式重写：第 3 轮迭代便将训练集分数推升至 96.7%（29/30），第 7 轮迭代即在训练集达到 100.0%（30/30）。更重要的是，GEPA 并没有改变任何网络权重，也没有堆砌示范样本，它<strong>仅仅自动重写了签名的 <code>instructions</code> 文本</strong>——在其中清晰归纳了人类日期格式（如 <code>M/D/YYYY</code> 与 <code>DD Month YYYY</code>）向 ISO 标准 <code>YYYY-MM-DD</code> 的转换规范、12 小时制与时区偏移的处理规则、以及“two-hour session”/“15-minute check-in”等时长短语向整数分钟的映射准则。最终，优化后的 <code>Gemma 3 12B</code> 在从未见过的 20 条测试集上跃升至 <strong>100.0%（20/20）</strong>，彻底追平大模型。</p>
+<figure class="course-table-figure"><figcaption>DSPy 邮件日程抽取实验定量对比（50 封合成邮件，30 训练 / 20 测试，评估指标为日期、开始时间与时长三字段联合精确匹配）</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>配置方案</strong></th><th><strong>底层推理模型</strong></th><th><strong>测试集准确率</strong></th><th><strong>指令与优化方式</strong></th></tr><tr><td>大模型基线（<code>extract_big</code>）</td><td>GPT-5.4 Nano</td><td>100.0% (20/20)</td><td>原始单句 docstring，未做优化</td></tr><tr><td>小模型优化前（<code>extract_small</code>）</td><td>Gemma 3 12B</td><td>55.0% (11/20)</td><td>原始单句 docstring，易在日期/时间格式出错</td></tr><tr><td>小模型 GEPA 编译后（<code>extract_optimized</code>）</td><td>Gemma 3 12B</td><td>100.0% (20/20)</td><td>经 GPT-5.4 Nano 反思进化重写 <code>instructions</code>（100 次指标预算，无权重微调）</td></tr></tbody></table></div></figure>
+<p>在 GEPA 演示结束后，课堂气氛极为热烈，学生围绕优化器的工程成本、泛化边界与鲁棒性提出了四个极具实践深度的问题，Michael Ryan 结合自己研发 MIPROv2<sup class="course-footnote-ref" id="course-footnote-ref-05-7"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-7">7</a></sup> 与 GEPA 的一线经验作出了坦诚回应：</p>
+<aside class="course-source-callout warning"><h4>自动提示词优化的四大工程陷阱（课堂深度 Q&amp;A 提炼）</h4><ul class="course-itemize"><li><p><strong>一次性编译成本 vs 长期推理收益</strong>：运行一次提示词优化器通常需要数百次模型展开，消耗量级可达约百万 Token（并耗时数分钟）。这是一项显著的前期计算开销，但其工程回报在于“编译一次、反复部署”——上线后可用廉价小模型长期替代昂贵大模型。预算大小可通过 <code>max_metric_calls</code> 等参数显式封顶。</p></li><li><p><strong>防过拟合与严格数据划分</strong>：部分 DSPy 优化器会在提示词中注入少样本示范（In-Context Learning），即便如本例 GEPA 仅重写指令文本，也可能把训练集的偶发规律硬编码进提示词（日志中 GEPA 也主动发出警告：未提供独立 <code>valset</code> 时会复用 <code>trainset</code>）。Michael Ryan 强调，传统机器学习的 <strong>Train / Dev / Test 三分法</strong>在提示词编译时代完全适用，切忌在测试集上挑提示词。</p></li><li><p><strong>非确定性与磁盘缓存</strong>：之所以课堂现场重新运行 <code>gepa.compile</code> 仅用 0.6 秒且得到完全一致的指令，是因为 DSPy 将每次满足相同输入与超参数的模型响应缓存到了本地磁盘；若清除缓存从头编译，由于大语言模型采样与反思轨迹的随机性，优化过程本身并不具备确定性。</p></li><li><p><strong>“星际迷航”怪异提示词与指标黑客（Metric Hacking）</strong>：有学生询问优化器是否会产出类似越狱的乱码。Michael Ryan 分享了一则真实趣闻：两年前有人用他参与编写的优化器优化数学推理，竟演化出“你是星际舰队（Starfleet）舰长”的《星际迷航》角色指令，且确实提升了准确率。现代强模型下此类现象已大幅减少，但核心启示在于：<strong>形式出人意料却在测试集上泛化良好的提示词并不可怕，真正危险的是存在漏洞的可黑客化指标（Hackable Metric）</strong>——优化器会忠实地钻空子产出背离业务意图的坏提示词。</p></li></ul></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-009-dspy-内置智能体模块-dspy-react-与递归语言模型-dspy-rlm"><h4>DSPy 内置智能体模块：<code>dspy.ReAct</code> 与递归语言模型 <code>dspy.RLM</code></h4>
+<p>前述 <code>UpdateCalendarFromEmail</code> 依然属于控制流写死在 Python 代码中的工作流。当面对开放式请求——例如“在 2026 年 10 月 7 日下午所有课程结束后安排 30 分钟与 John 喝咖啡，并给同一周的每节课程都加上书本 Emoji”——开发者很难预先穷举工具调用顺序。为此，DSPy 直接在模块层内置了面向自主智能体的高级封装：</p>
+<ol class="course-enumerate"><li><p><strong>工具调用智能体 <code>dspy.ReAct</code></strong>：实现了由 Diyi Yang 在第一讲介绍过的 ReAct（Reasoning + Acting）范式<sup class="course-footnote-ref" id="course-footnote-ref-05-8"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-8">8</a></sup>，通过交替生成“思考（Thought）<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 行动（Action）<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 观察（Observation）”轨迹自主完成多步规划。在 DSPy 中，只需一行代码 <code>agent = dspy.ReAct("request -&gt; summary", tools=tinycal.TOOLS)</code>，将日历 SDK 的全部可调用函数列表传入，智能体便能自动先调用 <code>list_events</code> 查询当周两节 CS329Z 课程，随后调用 <code>update_event</code> 为两节课分别补上书本图标，再调用 <code>add_event</code> 在 15:00–15:30 安排与 John 的咖啡会谈，最终按签名契约输出简洁摘要。</p></li><li><p><strong>超长上下文递归语言模型 <code>dspy.RLM</code></strong>：针对超出常规注意力窗口的超长上下文处理，DSPy 内置了递归语言模型（Recursive Language Model, RLM）模块<sup class="course-footnote-ref" id="course-footnote-ref-05-9"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-9">9</a></sup>。在课堂演示中，Michael Ryan 将全部 50 封邮件拼接成巨型字符串 <code>inbox</code>，使用 <code>rlm = dspy.RLM("inbox, question -&gt; event_names: list[str], dates: list[str]", max_iters=8)</code> 提问“哪些活动在 Gates 楼举行及对应日期”，系统精准检索出 2026 年 12 月 7 日的 Wei Zhang 论文答辩。</p></li></ol>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p50-257a2fce.webp" alt="递归语言模型（RLM）执行架构：根模型（depth=0）并不直接将海量长文本塞入注意力窗口，而是将提示词挂载为外部 Python REPL 环境中的变量，通过编写切片、正则检索代码及递归调用子语言模型（depth=1）实现超长上下文推理。" width="1800" height="1013" loading="lazy"><figcaption>递归语言模型（RLM）执行架构：根模型（depth=0）并不直接将海量长文本塞入注意力窗口，而是将提示词挂载为外部 Python REPL 环境中的变量，通过编写切片、正则检索代码及递归调用子语言模型（depth=1）实现超长上下文推理。</figcaption></figure>
+<p>在回答学生关于“RLM 是否把全部 50 封邮件都塞进了模型上下文”的提问时，Michael Ryan 清晰地阐明了 RLM 与常规长上下文调用的本质差异：在 <code>dspy.RLM</code> 中，<strong>根语言模型本身并不会一次性直接读取全部邮件正文</strong>；相反，框架会启动一个沙盒化的代码执行环境（REPL），将海量文本绑定为一个名为 <code>inbox</code> 的外部环境变元。模型先编写 Python 探测代码（如切片预览、关键字 <code>grep</code> 过滤“Gates”），仅对筛选出的局部片段或分块递归发起子级 <code>llm_query</code> 调用，从而在原则上能够处理数百万封邮件乃至突破常规上下文窗口两个数量级的超长文档，同时避免“上下文腐烂（Context Rot）”带来的注意力退化。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-010-本章小结"><h4>本章小结</h4>
+<p>DSPy 通过<strong>签名（Signature）、适配器（Adapter）、模块（Module）与优化器（Optimizer）</strong>四层协同，将原本脆弱的手工提示词工程重构为类型安全、可组合、可自动编译的软件模块。借助 <code>dspy.GEPA</code> 的实战结果可以看到，当评估指标与训练/测试数据构建得当时，自动反思式提示词进化能够在不改动模型权重的前提下，让 12B 级开源小模型在结构化信息抽取任务上从 55.0% 跃升至 100.0% 并追平前沿模型。不过，DSPy 默认采用常规 Python 过程式代码表达控制流；当工作流演化为多分支、可中断恢复或需跨节点分布式编排的复杂状态机时，另一种截然不同的抽象范式——状态图框架 LangGraph——便显现出独特优势。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-05-heading-011-基于状态图的工作流编排-langgraph-架构与对比"><h3>基于状态图的工作流编排：LangGraph 架构与对比</h3>
+<p>如果说 DSPy 的核心隐喻是“像写 PyTorch 模块一样编写可编译的 LLM 函数”，那么 LangChain 生态下的 <strong>LangGraph</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-10"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-10">10</a></sup> 则选择了一条经典的计算机系统抽象路径——将工作流与智能体显式建模为<strong>操作共享状态的有向状态图（Stateful Directed Graph）</strong>。Michael Ryan 将 LangGraph 定位在 DSPy 与重型持久化编排框架（如 Temporal）之间：它既具备清晰的结构化模型调用接口，又天生面向图拓扑可视化、节点级容错与分布式工作流调度。</p>
+<section class="course-source-section level-4" id="lecture-05-heading-012-langgraph-核心抽象-共享状态-节点与条件边"><h4>LangGraph 核心抽象：共享状态、节点与条件边</h4>
+<p>一个标准的 LangGraph 工作流由四个正交原语构成：</p>
+<ol class="course-enumerate"><li><p><strong>共享状态（State）</strong>：贯穿整张计算图的全局工作空间（通常定义为 Python <code>TypedDict</code> 或 Pydantic Schema），可视作图上所有节点共同读写的一组结构化状态变量。</p></li><li><p><strong>起止哨兵节点（<code>START</code> / <code>END</code>）</strong>：每张可执行状态图都必须明确定义入口节点 <code>START</code> 与终止节点 <code>END</code>，以规范数据流入与执行收敛。</p></li><li><p><strong>计算节点（Nodes）</strong>：本质上是接收当前 <code>State</code> 作为输入、仅返回待更新字段增量字典（Partial State Update）的普通函数。节点内部代码完全自由——既可调用大语言模型，也可访问数据库、执行本地工具，甚至为不同节点绑定不同的异构模型。</p></li><li><p><strong>控制流边（Edges &amp; Conditional Edges）</strong>：实线普通边规定确定性的先后转移，而虚线<strong>条件边（Conditional Edges）</strong>则通过一个路由函数读取最新 <code>State</code>，动态决定下一跳进入哪个下游节点或直接跳转至 <code>END</code>。</p></li></ol>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p57-27125fd5.webp" alt="LangGraph 状态图工作流抽象模型：顶部蓝色区块表示全局共享的 State 工作区，红色计算节点对其进行读写更新，实线边与虚线条件边共同定义从 Start 到 End 的显式控制流拓扑。" width="1800" height="1013" loading="lazy"><figcaption>LangGraph 状态图工作流抽象模型：顶部蓝色区块表示全局共享的 <code>State</code> 工作区，红色计算节点对其进行读写更新，实线边与虚线条件边共同定义从 <code>Start</code> 到 <code>End</code> 的显式控制流拓扑。</figcaption></figure>
+<p>当课堂上有学生追问“把原本几行 Python <code>if/else</code> 就能写完的逻辑包装成图结构究竟有何独特价值”时，Michael Ryan 总结了三大核心工程收益：其一，<strong>显式编排与局部容错</strong>，框架可以精确到单节点粒度配置重试策略、检查点快照（Checkpointing）与人工审批中断；其二，<strong>结构化可观测性</strong>，每一步节点输入输出与状态转移路径天然对齐，配合 LangSmith 等工具极易追踪与可视化；其三，<strong>分布式并行扩展能力</strong>，当面临大规模数据处理流水线时，不同图节点可被调度至不同计算机器上并发执行。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-013-实战重构-用-langgraph-实现邮件日程抽取与条件路由"><h4>实战重构：用 LangGraph 实现邮件日程抽取与条件路由</h4>
+<p>为了便于横向比较不同框架的工程手感，Michael Ryan 使用 LangGraph 完整重写了与 DSPy 完全等价的邮件日程写入系统。第一步（代码清单 4）解决结构化输出与共享状态定义：LangGraph 复用 LangChain 的模型包装器，通过 <code>Pydantic BaseModel</code> 定义 <code>EventDetails</code> 并调用 <code>langchain_llm.with_structured_output(EventDetails)</code> 锁定输出格式，随后定义承载全流程字段的共享状态字典 <code>CalendarState</code>。</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">LangGraph 结构化输出契约与共享状态定义：通过 Pydantic 绑定 <code>EventDetails</code> 并声明 <code>CalendarState</code>（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python">import datetime as dt
+from typing import Literal, TypedDict
+from pydantic import BaseModel, Field
+from langgraph.graph import StateGraph, START, END
+
+class EventDetails(BaseModel):
+    """Extract event details from an email."""
+    event_name: str | None = Field(
+        description="short title, e.g. 'Dentist' or 'Meeting'"
+    )
+    date: dt.date | None
+    start: dt.time | None = Field(description="24-hour clock")
+    duration_minutes: int | None = Field(
+        description="duration of the event in minutes, if known"
+    )
+
+extract_llm = langchain_llm.with_structured_output(EventDetails)
+
+class CalendarState(TypedDict):
+    email: str
+    details: EventDetails | None
+    emoji: str
+    status: str</code></pre></figure></div>
+<p>第二步（代码清单 5）编写三个职责单一的状态更新节点与纯 Python 条件路由函数 <code>route</code>，并将其组装编译为有向状态图 <code>calendar_graph</code>。</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">LangGraph 节点函数、条件路由与状态图编译：实现抽取、选图标、写入日历及条件短路分支（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python">def extract_node(state: CalendarState):
+    return {"details": extract_llm.invoke(state["email"])}
+
+def pick_emoji_node(state: CalendarState):
+    name = state["details"].event_name
+    prompt = (f"Reply with exactly one emoji character, nothing else, "
+              f"for a calendar event called '{name}'.")
+    return {"emoji": langchain_llm.invoke(prompt).text.strip()}
+
+def add_to_calendar_node(state: CalendarState):
+    d = state["details"]
+    tinycal.add_event(
+        d.event_name, d.date, d.start,
+        duration_minutes=d.duration_minutes, emoji=state["emoji"]
+    )
+    return {"status": "added to calendar"}
+
+def route(state: CalendarState) -&gt; Literal["pick_emoji", "__end__"]:
+    d = state["details"]
+    return "pick_emoji" if (d.event_name and d.date and d.start) else END
+
+builder = StateGraph(CalendarState)
+builder.add_node("extract", extract_node)
+builder.add_node("pick_emoji", pick_emoji_node)
+builder.add_node("add_to_calendar", add_to_calendar_node)
+builder.add_edge(START, "extract")
+builder.add_conditional_edges("extract", route)
+builder.add_edge("pick_emoji", "add_to_calendar")
+builder.add_edge("add_to_calendar", END)
+calendar_graph = builder.compile()</code></pre></figure></div>
+<p>编译完成后的 <code>calendar_graph</code> 不仅可以直接调用 <code>get_graph()</code> 的 <code>draw_mermaid_png()</code> 方法自动渲染出包含实线边与虚线条件分支的状态机拓扑图，而且在调用时严格遵循增量状态合并语义：例如 <code>extract_node</code> 只返回 <code>{"details": ...}</code>，LangGraph 运行时引擎自动将其合并进全局 <code>CalendarState</code> 而不覆写原始 <code>email</code> 字段。面对牙医预约确认邮件（“Dentist Appointment Confirmed, Wednesday October 7th at 11am.”），状态图沿 <code>START <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> extract <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> pick_emoji <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> add_to_calendar <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> END</code> 完整流转并将预约写入 <code>tinycal</code>；而面对“OpenRouter 额度到账”的通知邮件，尽管 <code>event_name</code> 被解析为 <code>'Open Router Credits Arrival'</code>，但因 <code>date</code> 与 <code>start</code> 均为 <code>None</code>，<code>route</code> 函数直接将控制流短路导向 <code>END</code>，确保日历不被脏数据污染。</p>
+<p>这里还有一个值得细品的工程细节：正如我们在第 1 节提到的，LangChain Core 默认仅提供内存级缓存，因此在 <code>lecture5-frameworks</code> 仓库的 <code>llm_cache.py</code> 中，Michael Ryan 专门实现了继承自 <code>BaseCache</code> 的线程安全磁盘缓存类 <code>SQLiteLLMCache</code>（使用 <code>threading.Lock</code> 保护 SQLite 读写并以 <code>pickle</code> 序列化返回值），从而让 LangGraph 在重跑实验时也具备类似 DSPy 磁盘缓存的零计费与确定性复现能力。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-014-从确定性状态图到自主智能体循环-create_agent"><h4>从确定性状态图到自主智能体循环：<code>create_agent</code></h4>
+<p>如果将状态图的控制流加上一条从工具执行节点回指大语言模型节点的循环边，并将全局共享 <code>State</code> 定义为不断追加的<strong>消息历史列表（Message History）</strong>，一张确定性工作流图便自然蜕变为自主智能体架构。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p58-02d6baa7.webp" alt="LangGraph 智能体循环图模型：全局共享 State 承载完整消息历史，从 Start 进入 LLM 节点后，依据模型是否发起工具调用经条件边循环往返于 Tools 节点，直至任务完成路由至 End。" width="1800" height="1013" loading="lazy"><figcaption>LangGraph 智能体循环图模型：全局共享 <code>State</code> 承载完整消息历史，从 <code>Start</code> 进入 <code>LLM</code> 节点后，依据模型是否发起工具调用经条件边循环往返于 <code>Tools</code> 节点，直至任务完成路由至 <code>End</code>。</figcaption></figure>
+<p>代码清单 6 将 DSPy（<code>dspy.ReAct</code> 与 <code>dspy.RLM</code>）和 LangGraph/LangChain（<code>create_agent</code>）构建自主智能体的真实代码并置呈现。两者均在两行代码之内即可直接接收同一个标准 Python 工具列表 <code>tinycal.TOOLS</code>，封装底层 ReAct 风格的工具调用循环。当用户向 <code>langchain_cal_agent</code> 发送自然语言指令“请把 10 月 7 日与 John 的咖啡会推迟 30 分钟”时，底层模型先发出 <code>list_events</code>（参数起止日期均为 <code>2026-10-07</code>）工具调用获取日程 ID，观察返回结果后再自主调用 <code>update_event</code> 将时间从 15:00–15:30 调整至 15:30–16:00，并在最终消息中汇报结果。</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">DSPy 与 LangGraph 构建自主智能体及超长上下文递归推理的极简接口对比（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python"># --- DSPy: ReAct Agent &amp; Recursive Language Model (RLM) ---
+dspy_agent = dspy.ReAct("request -&gt; summary", tools=tinycal.TOOLS)
+res = dspy_agent(
+    request="Schedule a 30-minute coffee with John on Oct 7, 2026 "
+            "in the afternoon after my lectures, and put a book "
+            "emoji on every one of my lectures for that same week."
+)
+
+rlm = dspy.RLM(
+    "inbox, question -&gt; event_names: list[str], dates: list[str]",
+    max_iters=8
+)
+ans = rlm(
+    inbox=inbox,
+    question="Which events are held in the Gates building, "
+             "and on what dates?"
+)
+
+# --- LangGraph / LangChain: Built-in Agent Graph ---
+from langchain.agents import create_agent
+
+langchain_cal_agent = create_agent(langchain_llm, tools=tinycal.TOOLS)
+out = langchain_cal_agent.invoke({
+    "messages": [
+        ("user", "Please move my coffee with John on Oct 7th "
+                 "to be 30 minutes later")
+    ]
+})</code></pre></figure></div>
+<p>在 LangGraph 演示后的问答环节中，学生进一步探索了该框架的定制边界，Michael Ryan 逐一回应：</p>
+<ul class="course-itemize"><li><p><strong>异构模型分配</strong>：能否为图中不同节点指定不同规模的语言模型？答案是完全可以。由于每个节点都是自由编写的 Python 函数，开发者可以在高频简单节点（如挑选 Emoji）调用轻量低价模型，而在核心规划节点调用旗舰推理模型。</p></li><li><p><strong>超越基础 LLM–Tools 双节点循环</strong>：内置 <code>create_agent</code> 生成的是标准的模型–工具循环图，但开发者既可以手动使用 <code>StateGraph</code> 插入规划、审批、反思或子图节点，也可以借助 LangChain 生态中更高级的 <code>Deep Agents</code> 等封装构建多阶段复杂智能体架构。</p></li><li><p><strong>图构造归属</strong>：终端用户无需接触或感知状态图定义，状态图是由智能体工程师在开发期显式设计并编译的内部执行拓扑。</p></li></ul>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-015-dspy-与-langgraph-的系统性对比与互补组合"><h4>DSPy 与 LangGraph 的系统性对比与互补组合</h4>
+<p>面对“若要构建超大规模数据处理流水线并保证严格结构化输出，究竟该选 DSPy 还是 LangGraph”这一经典选型问题，Michael Ryan 给出了极具启发性的回答：两者在结构化输出能力上旗鼓相当（DSPy 依靠强类型 Signature 与 Adapter 回退，LangGraph 依靠 Pydantic <code>with_structured_output</code>），真正拉开差距的在于<strong>编程范式重心</strong>。表 2 从七个工程维度系统梳理了二者的差异。</p>
+<figure class="course-table-figure"><figcaption>DSPy 与 LangGraph 核心抽象及工程特性多维对比</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>对比维度</strong></th><th><strong>DSPy（声明式程序与编译框架）</strong></th><th><strong>LangGraph（有向状态图编排框架）</strong></th></tr><tr><td>核心编程抽象</td><td><code>Signature</code>（输入输出契约）+ <code>Module</code>（推理组合）+ <code>Optimizer</code></td><td>共享 <code>State</code> + 读写函数 <code>Node</code> + 条件控制流 <code>Edge</code></td></tr><tr><td>控制流表达方式</td><td>标准 Python 过程式代码（<code>forward</code> 内自由书写 <code>if/for</code>）</td><td>显式有限状态机拓扑（<code>StateGraph</code>、条件路由与循环边）</td></tr><tr><td>结构化输出机制</td><td>类型注解 + 确定性 <code>ChatAdapter</code> / <code>JSONAdapter</code> 自动回退</td><td>依托 LangChain <code>with_structured_output</code> 绑定 Pydantic Schema</td></tr><tr><td>自动提示词优化</td><td><strong>核心强项</strong>：内置 <code>GEPA</code>、<code>MIPROv2</code> 等编译优化器（支持提示词与权重）</td><td>非核心定位，需依赖外部调优或人工编写提示词模板</td></tr><tr><td>内置智能体原语</td><td><code>dspy.ReAct</code>、<code>dspy.RLM</code>、<code>dspy.BestOfN</code> 等模块化封装</td><td><code>create_agent</code> 及可扩展的自定义状态图 / Deep Agents</td></tr><tr><td>分布式与容错编排</td><td>侧重单机多线程评估（<code>num_threads</code>）与程序内逻辑</td><td><strong>核心强项</strong>：天然适合节点级重试、状态快照与分布式大规模图执行</td></tr><tr><td>默认缓存与生态</td><td>内置持久化本地磁盘缓存（<code>~/.dspy_cache</code>）；无缝接入 MLflow</td><td>Core 默认仅内存缓存（需自建 SQLite 等缓存）；深度集成 LangSmith</td></tr></tbody></table></div></figure>
+<aside class="course-source-callout knowledge"><h4>工程组合范式：切忌非此即彼，善用“LangGraph 外壳 + DSPy 内核”</h4><p>Michael Ryan 反复强调，DSPy 与 LangGraph 并非互斥替代品，而是高度互补的组合积木。在生产级大规模系统中，完全可以采用<strong>分层协同架构</strong>：外层使用 LangGraph（或后文介绍的 Temporal）管理跨机器并发调度、条件路由、长程状态持久化与可观测追踪；而在关键的 LLM 计算节点内部，直接嵌入经过 <code>dspy.GEPA</code> 或 <code>MIPROv2</code> 编译优化的 DSPy 模块（正如本讲第 5 节的 Temporal 代码直接复用 <code>extract_cot</code> 与 <code>emoji_cot</code> 一样）。这样既获得了图编排的工程鲁棒性，又享受了声明式签名与自动提示词优化带来的质量与成本红利。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-016-本章小结"><h4>本章小结</h4>
+<p>本章通过共享状态、节点与条件边剖析了 LangGraph 的状态图编排模型，并用同一套邮件日程任务直观展示了它与 DSPy 在代码组织上的异同。DSPy 长于声明式接口解耦与数据驱动的自动提示词编译，而 LangGraph 长于显式状态机拓扑、可视化追踪与大规模图级编排；二者既可按团队偏好择一使用，也可嵌套组合发挥各自长板。接下来，我们将沿自主性光谱继续向右迈进，深入剖析控制流完全由语言模型主导的开源智能体脚手架（Agent Harnesses）。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-05-heading-017-开源智能体脚手架-agent-harnesses-设计权衡与元优化"><h3>开源智能体脚手架（Agent Harnesses）设计权衡与元优化</h3>
+<p>沿自主性光谱继续向右移动，我们就进入了控制流完全由语言模型主导的<strong>自主智能体（Agent）</strong>领域。在当代智能体工程实践中，业界普遍将围绕基础大语言模型构建的一整套运行支撑壳层称为<strong>智能体脚手架（Agent Harness）</strong>。本节系统解析 Agent Harness 的架构边界、四类极具代表性的开源脚手架设计取舍、实证研究揭示的“脚手架税（HarnessTax）”现象，以及让模型自动编写并优化自身脚手架的前沿范式 Meta-Harness。</p>
+<section class="course-source-section level-4" id="lecture-05-heading-018-agent-harness-架构边界与四类开源代表"><h4>Agent Harness 架构边界与四类开源代表</h4>
+<p>回溯课程第一讲由 Diyi Yang 给出的经典智能体系统框图，一个完整的交互回路包含两大相对独立的部分：右侧是独立于智能体存在的<strong>外部环境（Environment）</strong>——如桌面操作系统、浏览器、移动应用、游戏沙盒或数据库；左侧则是通过“观察（observe）<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 行动（act）”闭环与环境持续交互的智能体主体，涵盖了规划与推理（Planning &amp; Reasoning）、记忆管理（Memory）、底层语言模型内核（LLM Core）、工具接口集合（Tools）以及动作派发与用户交互层（Agent Actions）。Michael Ryan 给出了简洁的定义：<strong>除去外部环境与基座语言模型权重本身，围绕模型搭建的一切外围软件基础设施共同构成了 Agent Harness。</strong></p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p80-7da0cd07.webp" alt="智能体脚手架（Agent Harness）的系统边界示意图：红色实线框内整合了规划推理、记忆系统、语言模型核心、工具集合与动作输出机制，通过观察与行动接口与右侧外部环境形成闭环。" width="1800" height="1013" loading="lazy"><figcaption>智能体脚手架（Agent Harness）的系统边界示意图：红色实线框内整合了规划推理、记忆系统、语言模型核心、工具集合与动作输出机制，通过观察与行动接口与右侧外部环境形成闭环。</figcaption></figure>
+<p>不同 Agent Harness 之所以在相同基座模型上表现出天壤之别，根源在于工程师在四个核心维度上做出了截然不同的架构权衡：</p>
+<ul class="course-itemize"><li><p><strong>工具集设计（Tools）</strong>：是仅暴露一个通用的 Bash 终端以追求极简与图灵完备，还是精心封装文件编辑、代码检索、浏览器操作等专用结构化工具以降低模型出错率？</p></li><li><p><strong>上下文与记忆管理（Memory &amp; Context Management）</strong>：对话与工具观测历史是采用线性追加列表、可重建的事件日志，还是支持回溯分叉的树状结构？长程跨天任务又该如何做夜间记忆压缩？</p></li><li><p><strong>执行环境与状态性（Execution Environment）</strong>：每条命令是启动无状态独立子进程（便于评估隔离与复现），还是维持持久化终端会话（保留 <code>cd</code> 目录、环境变量与虚拟环境）？</p></li><li><p><strong>用户控制权与交互节奏（User Control &amp; Autonomy）</strong>：面向人机协同编程的助手（如 Claude Code）高度重视权限确认、计划模式与可读交互体验，而面向离线基准测试或后台守护进程的脚手架则更偏重无人值守的自主容错与心跳唤醒机制。</p></li></ul>
+<p>一个优秀的脚手架必须在<strong>任务成功率、推理成本、响应延迟与用户可控性</strong>四者之间找到契合具体应用场景的平衡点，世界上并不存在放之四海而皆准的“唯一最优架构”。</p>
+<p>为了让学生直观体会上述设计空间的多样性，Michael Ryan 横向剖析了四个架构理念迥异的知名开源智能体脚手架：<strong>Mini SWE-Agent</strong>、<strong>OpenHands</strong>、<strong>Pi Agent</strong> 与 <strong>OpenClaw</strong>。</p>
+<ol class="course-enumerate"><li><p><strong>Mini SWE-Agent（极简主义无状态基线）</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-11"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-11">11</a></sup>：出自 SWE-agent 原班团队，将智能体循环精简至极致——<strong>除 Bash 外不提供任何专用工具</strong>；上下文采用最朴素的<strong>完全线性历史</strong>，每一步动作与输出直接追加至消息列表末尾；每次执行命令均通过独立的 <code>subprocess.run</code> 发起无状态调用，而非维持持久化 Shell 会话。这种刻意放弃终端状态的设计大幅简化了在 Docker 容器集群中大规模并发评测的工程复杂度，证明了前沿模型仅凭极简脚手架就能发挥强劲实力。</p></li><li><p><strong>OpenHands（事件溯源与持久化会话架构）</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-12"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-12">12</a></sup>：走向了与 Mini SWE-Agent 截然相反的工程化路线。它将智能体执行的每一步都持久化为磁盘上的独立<strong>事件 JSON 文件</strong>，每轮调用语言模型前动态从事件流中重建上下文消息（便于灵活裁剪、回放与压缩）；执行层维持一个基于 <code>tmux</code> 的<strong>持久化终端会话</strong>，确保工作目录 <code>cd</code>、环境变量及 Python 虚拟环境在多条命令之间自然延续；同时内置了<strong>死循环检测器（Stuck Detector）</strong>，一旦侦测到相同的动作与观测结果连续重复 4 次便自动中止运行以止损。</p></li><li><p><strong>Pi Agent（极简四工具与树状分支历史）</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-13"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-13">13</a></sup>：同样奉行克制哲学，但比纯 Bash 稍进一步——仅内置 <code>read</code>、<code>write</code>、<code>edit</code> 与 <code>bash</code> 四个基础原语工具，且系统提示词严格控制在 <strong>1,000 Token 以内</strong>，主动省去计划模式（Plan Mode）、子智能体工具以及内置权限弹窗系统（直接以启动时的操作系统权限运行）。其最富创意的设计在于将对话历史组织为<strong>树状结构（Tree）而非线性列表</strong>，允许用户随时回退到早期节点并开启新的探索分支。</p></li><li><p><strong>OpenClaw（常驻守护进程与自我记忆整理）</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-14"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-14">14</a></sup>：代表了面向个人常驻桌面助手的主动式智能体范式，已广泛破圈至 AI 工程师群体之外。它以单一长驻 <strong>Gateway 进程</strong>统一接管所有聊天渠道，并通过<strong>每 30 分钟一次的定时心跳（Heartbeat）</strong>主动唤醒自身检查待办——若无事可做则回复 <code>NO_REPLY</code> 保持静默。其身份、行为规范与记忆完全通过本地工作区中的 Markdown 文件（<code>AGENTS.md</code>、<code>SOUL.md</code>、<code>IDENTITY.md</code>、<code>USER.md</code> 与 <code>MEMORY.md</code>）注入系统提示词；更进一步，每天凌晨 3 点会自动触发后台批处理任务，通读当日原始笔记并将值得长期保留的经验提炼迁入 <code>MEMORY.md</code>。</p></li></ol>
+<figure class="course-table-figure"><figcaption>四类主流开源 Agent Harness 的核心架构设计维度横向对比</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>开源脚手架</strong></th><th><strong>工具与提示词策略</strong></th><th><strong>上下文与历史结构</strong></th><th><strong>执行环境与控制</strong></th><th><strong>标志性工程机制</strong></th></tr><tr><td>Mini SWE-Agent</td><td>仅提供单一 Bash 工具</td><td>完全线性追加消息列表</td><td>独立无状态 <code>subprocess.run</code></td><td>极简代码实现，极大降低容器评测隔离成本</td></tr><tr><td>OpenHands</td><td>多类软件工程专用工具与行动抽象</td><td>磁盘单步 JSON 事件流，每步动态重建上下文</td><td><code>tmux</code> 持久化有状态终端会话</td><td>连续 4 次重复相同动作与结果自动熔断防卡死</td></tr><tr><td>Pi Agent</td><td>仅 4 工具（<code>read</code>、<code>write</code>、<code>edit</code>、<code>bash</code>），系统提示 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="&lt;1\text{k}"><mrow><mo>&lt;</mo><mn>1</mn><mtext>k</mtext></mrow></math></span> Token</td><td>树状分支历史（Tree），支持回退分叉</td><td>无内置权限拦截，继承宿主进程权限</td><td>刻意去除计划模式与子智能体，追求低开销与高透明</td></tr><tr><td>OpenClaw</td><td>本地系统与多渠道聊天工具</td><td>工作区 Markdown 身份与记忆文件注入</td><td>单一常驻 Gateway 长生命周期进程</td><td>30 分钟心跳主动唤醒（<code>NO_REPLY</code> 静默）+ 凌晨 3 点记忆归档</td></tr></tbody></table></div></figure>
+<p>在课堂讨论环节，有学生提出了一个十分现实的费用问题：<strong>现有的开源脚手架能否直接挂接个人订阅额度（如 Claude 订阅），而不是按次支付昂贵的 API Token 费用？</strong> Michael Ryan 指出，虽然社区确实有人折腾出基于订阅鉴权的代理方案，但这类做法往往触碰模型供应商的服务条款（Terms of Service），工程上必须审慎核查合规风险；若希望合法使用订阅额度，最稳妥的选择是直接使用供应商官方客户端（例如 Claude Code 原生支持订阅账户），而开源脚手架在合规场景下通常仍需依托标准 API 计费。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-019-脚手架税-harnesstax-实证与成本权衡"><h4>“脚手架税”（HarnessTax）实证与成本权衡</h4>
+<p>上述种种脚手架设计取舍，究竟只是工程审美差异，还是会实实在在决定系统的成败与账单？Michael Ryan 引用了 Arena.ai 于 2026 年发布的实证研究《HarnessTax》<sup class="course-footnote-ref" id="course-footnote-ref-05-15"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-15">15</a></sup> 在高难度命令行代理基准 <strong>Terminal-Bench 2</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-16"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-16">16</a></sup> 上的控制变量评测结果：将四款同源但能力梯队不同的基座模型（Claude Fable 5、Claude Opus 4.8、Claude Sonnet 4.6、Claude Haiku 4.5）分别装入 <strong>Pi</strong>、<strong>Codex</strong> 与 <strong>Claude Code</strong> 三套主流脚手架中，同步衡量单次展开成本（Cost per rollout）与任务成功率（Success rate）。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p86-5910cd5b.webp" alt="Arena.ai HarnessTax 实证对比图：在 Terminal-Bench 2 基准上，固定相同基座模型仅更换 Pi、Codex 与 Claude Code 三种脚手架，即可造成单次推理成本与任务成功率的显著分化。" width="1800" height="1013" loading="lazy"><figcaption>Arena.ai HarnessTax 实证对比图：在 Terminal-Bench 2 基准上，固定相同基座模型仅更换 Pi、Codex 与 Claude Code 三种脚手架，即可造成单次推理成本与任务成功率的显著分化。</figcaption></figure>
+<p>表 4 完整汇总了图中全部 12 组实验数据。透过数字可以提炼出三条极具冲击力的系统工程规律：</p>
+<figure class="course-table-figure"><figcaption>Terminal-Bench 2 上同一基座模型跨脚手架的性能与成本定量对比（源自 Arena.ai HarnessTax 2026）</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>基座模型</strong></th><th><strong>Pi 成本 / 成功率</strong></th><th><strong>Codex 成本 / 成功率</strong></th><th><strong>Claude Code 成本 / 成功率</strong></th><th><strong>同模型最大成功率差</strong></th><th><strong>帕累托特征观察</strong></th></tr><tr><td>Claude Fable 5</td><td>$1.08 / 71.1%</td><td>$0.98 / 72.2%</td><td>$1.55 / <strong>75.6%</strong></td><td>4.5%</td><td>Claude Code 以高 58% 的成本换取最高成功率</td></tr><tr><td>Claude Opus 4.8</td><td><strong>$0.76</strong> / <strong>72.2%</strong></td><td>$0.85 / <strong>72.2%</strong></td><td>$0.90 / 68.9%</td><td>3.3%</td><td>Pi 全面帕累托支配 Claude Code（更省且更准）</td></tr><tr><td>Claude Sonnet 4.6</td><td>$0.61 / <strong>65.6%</strong></td><td><strong>$0.55</strong> / 63.3%</td><td>$0.67 / 62.2%</td><td>3.4%</td><td>极简 Pi 与 Codex 在中阶模型上性价比均胜出</td></tr><tr><td>Claude Haiku 4.5</td><td>$0.25 / <strong>47.8%</strong></td><td><strong>$0.21</strong> / 31.1%</td><td>$0.25 / 41.1%</td><td><strong>16.7%</strong></td><td>轻量模型对脚手架极度敏感，Pi 领先 Codex 16.7pp</td></tr></tbody></table></div></figure>
+<ol class="course-enumerate"><li><p><strong>轻量模型的“脚手架税”尤为惊人</strong>：在 Claude Haiku 4.5 上，保持权重完全不变，仅将脚手架从 Codex 切换为 Pi，成功率便从 31.1% 飙升至 47.8%——足足相差 <strong>16.7 个百分点</strong>；甚至超过了不少模型代际升级带来的自然增益。</p></li><li><p><strong>不存在对所有模型通吃的绝对最优脚手架</strong>：旗舰模型 Claude Fable 5 在功能更完备的 Claude Code 脚手架下释放出最高潜力（75.6%），代价是单次展开成本增至 $1.55（比 Codex 的 $0.98 高出近 58%）；然而在 Claude Opus 4.8 与 Sonnet 4.6 上，工具集极简、系统提示不足千字的 Pi 反而以更低的成本取得了更高的通过率（例如 Opus 4.8 上 Pi 以 $0.76 达到 72.2%，同时击败 $0.90、68.9% 的 Claude Code）。</p></li><li><p><strong>模型能力与脚手架复杂度必须协同选型</strong>：能力较弱或中等的模型往往会被过于庞杂的工具定义与长系统提示分散注意力，此时轻量级脚手架反而减少认知摩擦；而超强模型更能驾驭复杂工具链与规划指令。因此，脚手架本身应当像超参数与模型选型一样接受严格评估。</p></li></ol>
+<aside class="course-source-callout important"><h4>HarnessTax 的核心工程结论：评测对象是“模型 + 脚手架”联合体</h4><p>同一款权重冻结的语言模型在不同 Agent Harness 下可产生高达 16.7 个百分点的成功率落差和近 60% 的单次成本波动。这意味着我们在比较模型强弱或做技术选型时，实际评测的从来不是孤立的模型权重，而是<strong>“基座模型 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\times"><mrow><mo>×</mo></mrow></math></span> 脚手架设计”的联合系统</strong>；给中轻量级模型套用过度臃肿的脚手架，往往既多花了 Token 费用又拉低了任务通过率。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-020-前沿探索-meta-harness-自动化脚手架搜索与公平性审视"><h4>前沿探索：Meta-Harness 自动化脚手架搜索与公平性审视</h4>
+<p>既然人工设计 Agent Harness 充满微妙权衡且显著影响最终表现，一个自然的前沿设想随之浮现：<strong>能否像 DSPy 自动优化提示词一样，让大语言模型自己编写代码来设计并演化整个智能体脚手架？</strong> Michael Ryan 介绍了由 Stanford 与 MIT 研究者提出的 <strong>Meta-Harness</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-17"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-17">17</a></sup>。</p>
+<p>Meta-Harness 将脚手架研发形式化为一个基于文件系统经验库的三步闭环搜索过程：</p>
+<ol class="course-enumerate"><li><p><strong>读取历史经验并提议新脚手架代码</strong>：优化智能体通过标准文件系统接口检查此前所有候选脚手架的源代码、完整推理轨迹（Reasoning Traces）以及评估得分，诊断瓶颈后提出改进版脚手架代码（例如针对科学计算任务自动编写化学领域专用工具、重构上下文裁剪逻辑）。</p></li><li><p><strong>端到端任务评测</strong>：将候选脚手架与冻结参数的基座 LLM 组装为完整系统，在目标评估集上执行真实评测。</p></li><li><p><strong>全量日志落盘与迭代</strong>：将本轮提议代码、原始执行轨迹及得分完整归档至文件系统的新目录中，供下一轮搜索查阅复用，周而复始。</p></li></ol>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p88-861bbe24.webp" alt="Meta-Harness 自动脚手架优化实验结果：左图展示在文本分类任务上，Meta-Harness 仅经 4 次评估即追平此前最优方法并大幅超越手写脚手架（ACE）与文本优化器（TTT-Discover、OpenEvolve）；右图展示在 TerminalBench-2 上基于 Claude Haiku 4.5 自动演化出的脚手架取得 37.6% 通过率，超越全部人工编写脚手架。" width="1800" height="1013" loading="lazy"><figcaption>Meta-Harness 自动脚手架优化实验结果：左图展示在文本分类任务上，Meta-Harness 仅经 4 次评估即追平此前最优方法并大幅超越手写脚手架（ACE）与文本优化器（TTT-Discover、OpenEvolve）；右图展示在 TerminalBench-2 上基于 Claude Haiku 4.5 自动演化出的脚手架取得 37.6% 通过率，超越全部人工编写脚手架。</figcaption></figure>
+<p>如上述 Meta-Harness 官方结果图所示，在文本分类任务上，Meta-Harness 仅用 4 轮脚手架评估就追平了现有最佳文本优化器（TTT-Discover、OpenEvolve）与手工脚手架（ACE）的最终成绩，并进一步将最高准确率推升至 56% 以上；在更具挑战性的 TerminalBench-2 上，基于同一基座模型 Claude Haiku 4.5 自动演化出的脚手架取得了 <strong>37.6%</strong> 的通过率，超越了全部人工编写的对比脚手架——包括 Goose（35.5%）、Terminus-KIRA（33.7%）、Mini-SWE-Agent（29.8%）、Terminus-2（28.3%）以及 Claude Code（27.5%）。</p>
+<aside class="course-source-callout warning"><h4>Michael Ryan 的批判性审视：面向基准特化 vs 通用工程泛化</h4><p>在肯定 Meta-Harness 这一研究方向极具想象力的同时，Michael Ryan 特别提醒学生要“带着审慎的眼光（with a grain of salt）”看待右侧柱状图中 Meta-Harness 与 Claude Code 的直接对比：<strong>这种对比在设计目标上并不完全对等</strong>。Meta-Harness 在优化循环中直接以 TerminalBench 任务分布为导向特化自身脚手架代码，而 Claude Code 等通用编程助手必须兼顾无数日常软件工程场景与交互体验，不能也不应针对单一测试集过拟合。这一洞见同样直接指导着 CS 329Z 的课程实践：在 Homework 1 中，每位学生都将亲手从零实现一套 Agent Harness，在必选工具基础上自主决策上下文管理、记忆架构与错误恢复策略，切身权衡通用性与领域特化之间的张力。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-021-本章小结"><h4>本章小结</h4>
+<p>Agent Harness 决定了语言模型如何感知环境、调用工具、组织历史与收敛止损。从 Mini SWE-Agent 的无状态纯 Bash 极简主义，到 OpenHands 的事件溯源与 <code>tmux</code> 持久化会话，再到 Pi Agent 的树状历史与 OpenClaw 的定时心跳记忆归档，开源社区展现了极其丰富的设计光谱。Arena.ai 的 HarnessTax 实证数据与 Meta-Harness 自动化搜索研究共同证明：脚手架绝非可有可无的胶水代码，它对成功率与成本的影响足以媲美模型换代。然而，无论脚手架本身设计得多么精妙，一旦智能体需要连续运行数十分钟乃至数小时，任何一次网络断连、API 限流或进程崩溃都可能让漫长推演功亏一篑——这就引出了下一章的核心主题：长程持久化编排与可观测性基础设施。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-05-heading-022-长程编排-持久化执行与可观测性基础设施"><h3>长程编排、持久化执行与可观测性基础设施</h3>
+<p>当智能体从演示笔记本中的三步玩具走向真实生产环境时，工程师面临的头号敌人往往不再是“模型不够聪明”，而是分布式软件系统由来已久的顽疾：API 瞬时 503 故障、速率限制、超时挂起、宿主机重启以及长达数小时运行后的状态丢失。本节聚焦于框架生态全景图顶层的两大正交基础设施——以 <strong>Temporal</strong> 为代表的持久化编排引擎，以及以 <strong>MLflow</strong>、<strong>LangSmith</strong> 和 <strong>Langfuse</strong> 为代表的可观测性遥测平台。</p>
+<section class="course-source-section level-4" id="lecture-05-heading-023-为何长程智能体迫切需要可靠编排与遥测"><h4>为何长程智能体迫切需要可靠编排与遥测</h4>
+<p>驱动基础设施升级的根本推手，是前沿语言模型能够自主攻克的任务跨度正在呈指数级拉长。Michael Ryan 展示了独立评估机构 <strong>METR</strong> 持续追踪的时间跨度曲线（Time Horizon 1.1）<sup class="course-footnote-ref" id="course-footnote-ref-05-18"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-18">18</a></sup>：在对数纵轴上，不同代际模型以 50% 概率独立完成的软件工程任务所对应的人类耗时，已从 GPT-2 时代的约 4 秒、GPT-3.5 的 36 秒、GPT-4 的约 6 分钟、o1 的 1 小时左右，一路飙升至 2026 年初 Claude Opus 4.6 与 Claude Mythos Preview（early）所逼近的 16 小时量级（图中阴影区标明超过 16 小时的测量在当前任务套件下已趋于不可靠）。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p92-faa203b2.webp" alt="METR 时间跨度基准曲线（Time Horizon 1.1）：展示从 2019 年 GPT-2 到 2026 年前沿推理模型以 50% 概率完成软件工程任务所对应的对数尺度人类耗时增长趋势，凸显长程智能体对高可靠基础设施的迫切需求。" width="1800" height="1013" loading="lazy"><figcaption>METR 时间跨度基准曲线（Time Horizon 1.1）：展示从 2019 年 GPT-2 到 2026 年前沿推理模型以 50% 概率完成软件工程任务所对应的对数尺度人类耗时增长趋势，凸显长程智能体对高可靠基础设施的迫切需求。</figcaption></figure>
+<p>Michael Ryan 特别叮嘱学生审读纵轴标签细节：<strong>METR 曲线纵轴刻画的是人类完成该任务所需时间（Human-time），而非模型实际推理耗时（Model-time）</strong>。尽管模型执行速度通常快于人类，但动辄对应十余小时人类工程量的复杂任务，依然意味着智能体必须连续执行数十乃至上百轮模型调用、编译测试与文件操作。我们可以用一个简明独立失败模型直观量化长程运行的可靠性脆弱性：设单次外部工具或 LLM API 调用发生瞬时故障的概率为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p \in (0, 1)"><mrow><mi>p</mi><mo>∈</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>，一个无容错机制的串行智能体任务共需连续执行 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T"><mrow><mi>T</mi></mrow></math></span> 步外部调用，则整条任务链一次性端到端成功的概率为：</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="P_{\text{success}}(T, p) = (1 - p)^T"><mrow><msub><mi>P</mi><mrow><mtext>success</mtext></mrow></msub><mo stretchy="false">(</mo><mi>T</mi><mo>,</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mi>T</mi></msup></mrow></math></figure>
+<p>其中：</p>
+<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p"><mrow><mi>p</mi></mrow></math></span> 表示单步外部调用因网络抖动、API 503 过载、限流或进程异常而失败的概率；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T"><mrow><mi>T</mi></mrow></math></span> 表示长程智能体完成单个复杂目标所需的总外部调用步数；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="P_{\text{success}}(T, p)"><mrow><msub><mi>P</mi><mrow><mtext>success</mtext></mrow></msub><mo stretchy="false">(</mo><mi>T</mi><mo>,</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math></span> 表示在缺乏单步重试与状态持久化时，整个工作流不中断完成的概率。</p></li></ul>
+<p>即使单步可靠性高达 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="99\%"><mrow><mn>99</mn><mi>%</mi></mrow></math></span>（即 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p = 0.01"><mrow><mi>p</mi><mo>=</mo><mn>0.01</mn></mrow></math></span>），在 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T = 100"><mrow><mi>T</mi><mo>=</mo><mn>100</mn></mrow></math></span> 步的长程任务中，无容错系统的端到端成功率也会骤降至 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="(0.99)^{100} \approx 36.6\%"><mrow><mo stretchy="false">(</mo><mn>0.99</mn><msup><mo stretchy="false">)</mo><mrow><mn>100</mn></mrow></msup><mo>≈</mo><mn>36.6</mn><mi>%</mi></mrow></math></span>；若步数达到 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T = 300"><mrow><mi>T</mi><mo>=</mo><mn>300</mn></mrow></math></span>，成功率更是暴跌至不足 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="5\%"><mrow><mn>5</mn><mi>%</mi></mrow></math></span>。由此可见，把传统软件工程历经数十年锤炼出的<strong>持久化执行（Durable Execution）、自动退避重试、结构化日志与链路遥测</strong>迁移到智能体工程，绝非锦上添花，而是系统能否跑完长程任务的生死线。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-024-temporal-持久化执行架构与容错实战"><h4>Temporal 持久化执行架构与容错实战</h4>
+<p><strong>Temporal</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-19"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-19">19</a></sup> 是一款源自大规模微服务与分布式系统领域的开源持久化执行引擎，如今已被众多一线智能体工程师广泛采用。它通过一套清晰的解耦架构，将易出错的外部调用与确定性的编排逻辑彻底隔离。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p98-57eba948.webp" alt="Temporal 持久化执行架构模型：左侧为用户客户端代码与执行进程（Activity Workers 与 Workflow Workers），右侧为 Temporal Server，通过 Activity/Workflow 任务队列调度执行，并将全部执行历史与状态持久化落盘。" width="1800" height="1013" loading="lazy"><figcaption>Temporal 持久化执行架构模型：左侧为用户客户端代码与执行进程（Activity Workers 与 Workflow Workers），右侧为 Temporal Server，通过 Activity/Workflow 任务队列调度执行，并将全部执行历史与状态持久化落盘。</figcaption></figure>
+<p>对照图中的架构分层，Temporal 的核心运行机制建立在五大组件协同之上：</p>
+<ol class="course-enumerate"><li><p><strong>Activity（活动）</strong>：封装一切<strong>可能失败或具有非确定性副作用</strong>的功能单元——例如调用 LLM API、访问外部日历接口、读写数据库或执行远程 HTTP 请求。每个 Activity 均可独立配置超时时间（<code>start_to_close_timeout</code>）与指数退避重试策略（<code>RetryPolicy</code>）。</p></li><li><p><strong>Workflow（工作流）</strong>：用普通异步编程语言编写的编排主干，负责将各个 Activity 按条件与循环逻辑串联起来。Temporal 要求 <strong>Workflow 代码本身必须是严格确定性的</strong>（不能直接发起 LLM 调用、随机数生成或裸 I/O），原因在于当工作节点崩溃重启时，Temporal 会通过读取持久化事件历史来<strong>确定性重放（Deterministic Replay）</strong> Workflow 函数，精准恢复到断点处的局部变量与执行行号。</p></li><li><p><strong>Task Queue（任务队列）</strong>：位于 Temporal Server 内部，分为 <code>Activity Queue</code> 与 <code>Workflow Queue</code>，用于解耦任务派发与实际算力执行，支持削峰填谷与水平扩缩容。</p></li><li><p><strong>Workers（工作进程）</strong>：运行在用户基础设施上的无状态进程，主动从指定 Task Queue 拉取待执行的 Workflow 任务或 Activity 任务并在本地线程池/协程中执行，完成后将结果回传服务端。</p></li><li><p><strong>Execution History &amp; State Storage（持久化事件存储）</strong>：Temporal Server 将每一次 Activity 的入参、重试次数、成功返回值以及服务端定时器事件按时间顺序追加记录至持久化存储中。一旦某个 Activity 执行成功并写入历史，即便后续 Worker 进程被彻底杀死并在另一台机器上拉起，重放机制也会直接注入历史记录中的返回值，<strong>绝不会重复调用昂贵的 LLM 或产生重复的副作用写入</strong>。</p></li></ol>
+<section class="course-source-section level-6" id="lecture-05-heading-025-temporal-实战剖析-复用-dspy-故障重试与跨进程定时休眠"><h6>Temporal 实战剖析：复用 DSPy、故障重试与跨进程定时休眠</h6>
+<p>课堂因时间所限，Michael Ryan 在现场直接启动本地 Temporal Dev Server（Web UI 监听 <code>http://localhost:8233</code>）并展示了重试时间线可视化界面，同时鼓励学生课后细读 <code>lecture5-frameworks</code> 仓库中的完整代码。我们在此直接结合 <code>lecture5.ipynb</code> 的第三部分源码，完整还原 Temporal 如何把同一套邮件日程系统升级为生产级持久化工作流。</p>
+<p>代码清单 7 与代码清单 8 展示了 Temporal 与 DSPy 的无缝组合。首先，三个可能因网络或模型接口波动而失败的步骤——调用 DSPy <code>extract_cot</code> 抽取邮件日程、调用 <code>emoji_cot</code> 选择图标、调用 <code>tinycal.add_event</code> 写入日历——均被 <code>@activity.defn</code> 装饰为独立 Activity：</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">Temporal 活动（Activity）封装：直接复用 DSPy 思维链模块与 <code>tinycal</code> 写入逻辑作为可容错执行单元（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python">from datetime import timedelta
+from temporalio import activity, workflow
+from temporalio.common import RetryPolicy
+
+emoji_cot = dspy.ChainOfThought(PickEmoji)
+
+@activity.defn
+def extract_event(email: str) -&gt; dict | None:
+    d = extract_cot(email=email)
+    if d.event_name is None or d.date is None or d.start is None:
+        return None
+    return {
+        "title": d.event_name, "date": str(d.date),
+        "start": str(d.start)[:5],
+        "duration_minutes": d.duration_minutes,
+    }
+
+@activity.defn
+def select_emoji(title: str) -&gt; str:
+    return emoji_cot(event_name=title).emoji
+
+@activity.defn
+def add_to_calendar(details: dict, emoji: str) -&gt; str:
+    tinycal.add_event(**details, emoji=emoji)
+    return "added to calendar"</code></pre></figure></div>
+<p>随后，确定性编排主干 <code>CalendarWorkflow</code>（代码清单 8）不包含任何裸 I/O，只通过 <code>await workflow.execute_activity(...)</code> 统一附带 1 分钟超时和最多 5 次的 <code>RetryPolicy</code> 调度各步骤；监听 <code>"calendar"</code> 队列的 <code>Worker</code> 拉起执行后，每一步轨迹都会自动实时呈现在 Temporal Web UI 中。</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">Temporal 确定性工作流编排：<code>CalendarWorkflow</code> 按统一超时与 <code>RetryPolicy</code> 串联各 Activity（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python">RETRY = RetryPolicy(
+    initial_interval=timedelta(seconds=1), maximum_attempts=5
+)
+
+@workflow.defn(sandboxed=False)
+class CalendarWorkflow:
+    @workflow.run
+    async def run(self, email: str) -&gt; str:
+        details = await workflow.execute_activity(
+            extract_event, email,
+            start_to_close_timeout=timedelta(minutes=1),
+            retry_policy=RETRY,
+        )
+        if details is None:
+            return "no event found in email"
+        emoji = await workflow.execute_activity(
+            select_emoji, details["title"],
+            start_to_close_timeout=timedelta(minutes=1),
+            retry_policy=RETRY,
+        )
+        return await workflow.execute_activity(
+            add_to_calendar, args=[details, emoji],
+            start_to_close_timeout=timedelta(minutes=1),
+            retry_policy=RETRY,
+        )</code></pre></figure></div>
+<p>为了直观验证 Temporal 区别于普通异步脚本的两大核心超能力——<strong>透明故障自愈</strong>与<strong>服务端持久化定时休眠</strong>，<code>lecture5.ipynb</code> 精心设计了两组极具说服力的破坏性实验（代码清单 9）：</p>
+<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">Temporal 容错恢复与跨进程崩溃续跑实战：故障注入 <code>flaky_select_emoji</code> 的自动重试，以及 <code>ReminderWorkflow</code> 在 Worker 被杀死重启后的幂等恢复（源自 <code>lecture5.ipynb</code>）</div><pre><code class="language-python"># Experiment 1: Simulate a flaky service failing twice with HTTP 503
+@activity.defn(name="select_emoji")
+def flaky_select_emoji(title: str) -&gt; str:
+    print("select_emoji attempt", activity.info().attempt)
+    if activity.info().attempt &lt; 3:
+        raise RuntimeError("503 Service Unavailable")
+    return emoji_cot(event_name=title).emoji
+
+# Worker on "retries" queue automatically retries 3 times -&gt; succeeds!
+# Timeline UI logs exact timestamps of extract -&gt; 3x select_emoji -&gt; add
+
+# Experiment 2: Durable server-side sleep surviving worker crash
+@workflow.defn(sandboxed=False)
+class ReminderWorkflow:
+    @workflow.run
+    async def run(self, email: str, seconds: int) -&gt; str:
+        await workflow.execute_child_workflow(
+            CalendarWorkflow.run, email, id="reminder-1-calendar"
+        )
+        await workflow.sleep(seconds)   # durable server-side timer
+        return f"Reminder! ({email})"
+
+# Start workflow (sleeps 20s), wait 10s, then KILL the worker process:
+handle = await client.start_workflow(
+    ReminderWorkflow.run,
+    args=["Lab meeting on Thursday, Oct 8, 2026 at 11am for 60m.", 20],
+    id="reminder-1", task_queue="reminders",
+)
+await asyncio.sleep(10)
+reminder_worker_task.cancel()   # status remains RUNNING with 0 workers
+
+# Spin up a brand-new Worker: timer finishes without re-calling LLM
+# and tinycal contains exactly ONE "Lab meeting" (no duplicate write).</code></pre></figure></div>
+<p>这两组实验揭示了持久化执行在长程智能体中的巨大威力：</p>
+<ul class="course-itemize"><li><p><strong>实验一（脆弱依赖自动重试）</strong>：当 <code>flaky_select_emoji</code> 在前两次尝试抛出 <code>503 Service Unavailable</code> 时，已成功完成的 <code>extract_event</code> 不会被重复执行；Temporal 依据 <code>RetryPolicy</code> 仅对失败的 <code>select_emoji</code> 执行退避重试，第 3 次成功后再继续调用 <code>add_to_calendar</code>。在 Temporal Web UI 的时间线（Timeline）视图中，工程师可以精确查看到 <code>3 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\cdot"><mrow><mo>·</mo></mrow></math></span> select_emoji</code> 跨越约 2 秒的重试条带及全部事件时间戳。</p></li><li><p><strong>实验二（跨越进程生死的持久化休眠与幂等恢复）</strong>：对于需要等待人类审批数小时、或休眠数周甚至数月后发送提醒的智能体流程，普通程序中的 <code>asyncio.sleep</code> 一旦进程重启便彻底丢失状态。而在 <code>ReminderWorkflow</code> 中，<code>await workflow.sleep(seconds)</code> 是由 Temporal Server 持久托管的定时器：当演示代码在休眠第 10 秒强行 <code>cancel()</code> 杀死全部 Worker 进程后，查询工作流句柄状态依然稳健地显示为 <code>RUNNING</code>；重新拉起全新 Worker 后，工作流沿着历史事件记录无缝跳过已完成的子工作流 <code>CalendarWorkflow</code>（既未重新消耗任何 LLM Token，也未向 <code>tinycal</code> 重复插入第二个“Lab meeting”），待定时器到期后干净利落地返回提醒文本。</p></li></ul>
+<div class="course-minipage"><aside class="course-source-callout important"><h4>为什么把持久化执行称作“工程化”的试金石？</h4><p>Michael Ryan 在本节小结中一针见血地指出：编写出一个能跑通快乐路径（Happy Path）的智能体循环并不困难，但真正将“搭建智能体（Building Agents）”与“工程化智能体（Engineering Agents）”区分开来的，恰恰是<strong>评估体系、链路监控与持久化执行</strong>这些源于成熟软件工程的基础设施能力。对于动辄耗资数美元、运行数十分钟的长程智能体，一次崩溃重跑不仅浪费高昂 Token 费用，更可能导致向外部系统（日历、邮件、支付或代码仓库）发出灾难性的重复副作用。</p></aside></div>
+</section>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-026-智能体可观测性生态对比-mlflow-langsmith-与-langfuse"><h4>智能体可观测性生态对比：MLflow、LangSmith 与 Langfuse</h4>
+<p>除了 Temporal 自带的工作流级时间线视图，面向 LLM 提示词内容、Token 成本、分位延迟以及在线评估打分，业界还形成了专门的<strong>可观测性（Observability）与遥测平台</strong>生态。Michael Ryan 重点展示了三大代表平台——<strong>MLflow</strong>、<strong>LangSmith</strong> 与 <strong>Langfuse</strong>，帮助工程师“掀开引擎盖”直视复杂链路内部究竟发生了什么。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p121-af1198e3.webp" alt="Langfuse 生产级智能体可观测性监控面板示例：集中呈现不同模型的 P50/P75/P90 分位延迟曲线、按模型统计的调用量与美元成本明细、累计追踪（Traces）数量及自动化评估指标得分趋势。" width="1800" height="1013" loading="lazy"><figcaption>Langfuse 生产级智能体可观测性监控面板示例：集中呈现不同模型的 P50/P75/P90 分位延迟曲线、按模型统计的调用量与美元成本明细、累计追踪（Traces）数量及自动化评估指标得分趋势。</figcaption></figure>
+<p>这三大平台虽然均致力于记录完整调用追踪（Trace）与辅助调试，但在生态定位与典型使用场景上各有侧重（表 5）：</p>
+<figure class="course-table-figure"><figcaption>三大主流智能体可观测性与遥测平台特性对比</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>平台名称</strong></th><th><strong>生态渊源与集成强项</strong></th><th><strong>核心追踪与可视化能力</strong></th><th><strong>典型适用场景</strong></th></tr><tr><td>MLflow Tracing</td><td>Databricks 开源机器学习全生命周期平台；对 DSPy 提供原生追踪集成</td><td>树状 Span 层次展示每次 <code>LM.__call__</code> 的完整输入提示词、消息结构、属性、输出及执行时间线</td><td>已使用 MLflow 管理实验/模型注册表，或深度采用 DSPy 优化工作流的科研与工程团队</td></tr><tr><td>LangSmith</td><td>LangChain 官方商业化可观测平台；与 LangGraph 状态图深度原生耦合</td><td>聚合总运行次数、Token 消耗、P50/P99 延迟，支持按反馈标签（简洁度、正确性、相关性、无害性）全文检索与过滤 Trace</td><td>以 LangChain / LangGraph 为核心栈，需要快速联合调试状态图与在线人工/自动反馈标注的团队</td></tr><tr><td>Langfuse</td><td>开源优先的独立 LLM 工程可观测平台；框架中立，支持自托管部署</td><td>长期趋势看板监控多模型分位延迟、按模型明细核算美元成本与 Token 量、Trace 分类统计及评估分数演进</td><td>需要跨框架统一监控多供应商模型成本、可靠性趋势与隐私合规自托管的生产系统</td></tr></tbody></table></div></figure>
+<p>在具体资料索引方面，Databricks 官方提供的 DSPy 集成示例展示了如何零侵入式开启 MLflow 追踪查看每次模型调用细节<sup class="course-footnote-ref" id="course-footnote-ref-05-20"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-20">20</a></sup>；LangSmith 的核心设计聚焦于将生产 Trace 过滤与多维度反馈指标联动<sup class="course-footnote-ref" id="course-footnote-ref-05-21"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-21">21</a></sup>；而 Langfuse 则以开源可自托管的长期成本、延迟与评估得分监控见长<sup class="course-footnote-ref" id="course-footnote-ref-05-22"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-22">22</a></sup>。无论是哪一种平台，其共同工程价值在于将原本黑盒的“自然语言推理链路”还原为结构化、可检索、可聚合的遥测数据，为故障根因诊断与后续数据飞轮沉淀奠定基础。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-027-本章小结"><h4>本章小结</h4>
+<p>本章回应了长程智能体迈向生产环境时最棘手的系统可靠性与调试透明度挑战。随着 METR 时间跨度曲线揭示的自主任务长度不断攀升，无容错的串行调用链将面临灾难性的失败概率衰减。通过将脆弱且非确定性的 LLM 与工具调用隔离为 Temporal Activity、以严格确定性的 Workflow 托管控制流并依托服务端事件历史实现重放恢复，智能体得以跨越网络 503 故障乃至工作进程崩溃重启而实现幂等续跑；配合 MLflow、LangSmith 或 Langfuse 提供的全链路可观测性面板，工程师方能做到事前设限、事中监控、事后溯源。在掌握了框架、脚手架与基础设施之后，最后一章主体内容将系统沉淀 Michael Ryan 总结的智能体工程最佳实践与抽象局限性警示。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-05-heading-028-智能体工程最佳实践-元监督与框架局限性"><h3>智能体工程最佳实践、元监督与框架局限性</h3>
+<p>在密集展示了 DSPy、LangGraph、开源 Agent Harness、Temporal 以及多款遥测工具之后，Michael Ryan 刻意留出完整篇幅，从更高层次的工程方法论视角总结了三条核心最佳实践，并通过前沿研究案例 <strong>Shepherd</strong> 与社区经典警示“Show Me the Prompt”，剖析了过度依赖框架抽象所潜藏的风险。</p>
+<section class="course-source-section level-4" id="lecture-05-heading-029-保持简洁-沿着自主性光谱审慎升级复杂度"><h4>保持简洁：沿着自主性光谱审慎升级复杂度</h4>
+<p>第一条工程黄金法则是<strong>保持简洁（Keep it Simple）</strong>——绝不要为了“追赶 Agent 时髦概念”而盲目引入高自主度智能体架构。对照自主性光谱（Model <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> Workflow / Compound AI System <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> Agent），开发者应当自左向右审慎论证每一步复杂度升级的必要性：</p>
+<ul class="course-itemize"><li><p><strong>何时选择确定性工作流（Workflow）？</strong> 当任务边界清晰、步骤相对固定时（例如本讲贯穿始终的“读取所有邮件并将日程自动写入日历”），确定性工作流在可靠性、可预测性、成本控制与调试效率上远胜自主智能体。</p></li><li><p><strong>何时真正需要自主智能体（Agent）？</strong> 只有当用户输入高度开放、无法预先穷举工具调用顺序时（例如“帮我全面打理日程、协调冲突并按要求批量更新事件”），才应将控制流交还给模型；并且一旦决定构建智能体，必须极其克制地审视工具清单——正如 Pi Agent 与 Arena.ai HarnessTax 所揭示的，冗余工具只会增加模型选择摩擦并拉高成本。</p></li><li><p><strong>何时回归最左侧的单一专精模型（Model）？</strong> Michael Ryan 提出了一个常被工程团队忽略的“逆向简化”洞见：如果某项任务（如高吞吐文档信息抽取）已经积累了充足的标注数据，且不需要多步外部环境交互，那么与其维护一套昂贵缓慢的多步提示词链，不如直接回到光谱最左端——<strong>用数据端到端微调出一个单输入、单输出的专用模型</strong>，兼得极低延迟与极高稳定性。</p></li></ul>
+<aside class="course-source-callout knowledge"><h4>自主性光谱选型速查：如何判断该用模型、工作流还是智能体？</h4><ul class="course-itemize"><li><p><strong>优先单模型（或微调模型）</strong>：任务为单输入单输出映射（分类、结构化抽取、翻译），且拥有充足领域标注数据与严格延迟预算。</p></li><li><p><strong>优先确定性工作流（DSPy / LangGraph）</strong>：任务可拆解为清晰的多阶段流水线与已知分支条件，需要高可控性、低方差与易调试性。</p></li><li><p><strong>审慎升级至自主智能体（Agent Harness）</strong>：输入目标高度开放、步骤数与工具调用顺序无法预先穷举，且已配套完备沙盒、执行预算与领域 Eval。</p></li></ul></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-030-故障可恢复性与-shepherd-运行时元监督"><h4>故障可恢复性与 Shepherd 运行时元监督</h4>
+<p>第二条核心实践是<strong>默认故障必然发生，并确保故障既可观测又可恢复（Make Failures Observable and Recoverable）</strong>。在系统层面，这意味着必须全面追踪每一次模型调用、工具调用、状态变更与异常堆栈，并为所有外部调用严格配置<strong>超时时间（Timeouts）、最大重试次数（Retry Limits）与执行预算上限（Execution Budgets）</strong>，防止失控的智能体在死循环中一夜之间刷爆 API 账单。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p125-11ef8c75.webp" alt="构建可观测且可恢复智能体的双层策略：一方面依托 Temporal、MLflow、Langfuse 实施系统级超时、重试与全链路日志监控；另一方面（下方终端截图）如 Claude Code 般将带有明确修正指引的工具报错直接反馈给智能体，驱动其自主改错重试。" width="1800" height="1013" loading="lazy"><figcaption>构建可观测且可恢复智能体的双层策略：一方面依托 Temporal、MLflow、Langfuse 实施系统级超时、重试与全链路日志监控；另一方面（下方终端截图）如 Claude Code 般将带有明确修正指引的工具报错直接反馈给智能体，驱动其自主改错重试。</figcaption></figure>
+<p>除了依赖 Temporal 等底层基础设施实施透明重试外，智能体系统还独具一层极富威力的<strong>语义级自我恢复机制</strong>：<strong>将结构化、可操作的错误信息直接抛回给智能体上下文，让模型读懂报错并自主修正重试</strong>。正如幻灯片底部截取的真实 Claude Code 终端运行日志所示，当模型试图执行一条不合规的 <code>Bash(sleep 30; grep ...)</code> 轮询命令时，脚手架并未让整个任务直接崩溃退出，而是拦截该调用并向模型返回了一条清晰的诊断信息：不仅指出该模式已被阻止，还明确告知替代规范（使用 <code>Monitor</code> 配合短轮询循环或设置 <code>run_in_background: true</code>，且禁止通过串联短 <code>sleep</code> 规避限制）。同理，在本讲官方代码库 <code>tinycal/sdk.py</code> 中，Michael Ryan 也特意将所有非法日期格式或缺失字段统一包装为携带可读提示的 <code>CalendarError</code> 抛出给模型——把报错信息本身视作写给 LLM 看的“即时微提示词”，是提升智能体鲁棒性成本最低、收益最高的工程技巧之一。</p>
+<p>沿着“可观测性与自愈恢复”这一主线继续向前推演，既然人类工程师面对包含数十乃至数百次调用的复杂智能体轨迹难以逐条人工盯盘，<strong>能否部署一个更高阶的“元智能体（Meta-Agent）”来实时充当可观测性与运行时干预层？</strong> Michael Ryan 展示了由 Stanford 与 Northeastern 研究者提出的前沿框架 <strong>Shepherd</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-23"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-23">23</a></sup> 作为科研界的前瞻示例。</p>
+<figure class="course-source-figure"><img src="./assets/courses/cs329z/lecture-05/figures/official_p126-07994f5c.webp" alt="Shepherd 可编程元智能体架构与三类实验结果：上方展示元智能体（如 Opus）借助 observe、revert 与 fork 原语实时监督任务智能体（如 Haiku），在测试失败时回滚至缺陷编辑前并分叉出修复路径；下方定量验证了运行时干预、反事实优化与元智能体引导树状强化学习三类范式的显著增益。" width="1800" height="1013" loading="lazy"><figcaption>Shepherd 可编程元智能体架构与三类实验结果：上方展示元智能体（如 Opus）借助 <code>observe</code>、<code>revert</code> 与 <code>fork</code> 原语实时监督任务智能体（如 Haiku），在测试失败时回滚至缺陷编辑前并分叉出修复路径；下方定量验证了运行时干预、反事实优化与元智能体引导树状强化学习三类范式的显著增益。</figcaption></figure>
+<p>Shepherd 将任务智能体的全部模型调用、工具调用与环境交互记录为类似 Git 版本历史的可逆结构化执行轨迹，并向高阶元智能体暴露了 <code>create</code>、<code>observe</code>、<code>intercept</code>、<code>revert</code>（回滚）与 <code>fork</code>（分叉）等一等编程原语。例如，开发者可以用轻量廉价的 Haiku 模型运行主力编码智能体 <code>implement(repo, feature)</code>，同时用推理能力更强的 Opus 模型定义监督元智能体 <code>oversee(agent_run)</code>：一旦元智能体观测到任务智能体的某次代码编辑（<code>edit (buggy)</code>）导致单元测试失败，它便主动拦截执行、将轨迹回滚（<code>revert</code>）至错误发生前的检查点，再分叉（<code>fork</code>）出注入修正建议的新分支（<code>edit (patched)</code>）直至通过测试。</p>
+<p>幻灯片下方的三组基准实验全面验证了这一可逆元监督范式的潜力：</p>
+<ul class="course-itemize"><li><p><strong>（a）多智能体运行时干预（CooperBench 结对编程）</strong>：无元智能体监督时通过率仅为 28.8%；接入 Sonnet 4.6 元智能体实时干预后跃升至 45.3%，换用 Opus 4.7 元智能体更进一步达到 <strong>54.7%</strong>（近乎翻倍）。</p></li><li><p><strong>（b）反事实轨迹优化（LiveCodeBench）</strong>：横轴刻画了各方法不同的挂钟优化耗时（Optimization wall-clock）——未优化基线在约 0 分钟时为 30.7%，GEPA 经约 70 分钟优化达到 48.7%，Meta-Harness 耗时约 220 分钟达到 40.0%，而基于 Shepherd 轨迹的反事实优化（CRO）在约 120 分钟内取得最高的 <strong>51.0%</strong> 通过率（耗时约为 Meta-Harness 的一半，同时在通过率上超越了 Meta-Harness 与 GEPA）。</p></li><li><p><strong>（c）元智能体引导树状强化学习（TerminalBench-2）</strong>：在 Qwen3.5 35B-A3B 上，通过率由 Base 基线的 26.1%、FlatGRPO 的 34.2% 提升至 Tree-GRPO + Shepherd 的 <strong>39.4%</strong>；在更大规模的 Nemotron-3-Super 120B-A12B 上，也从 Base 的 30.3% 与 FlatGRPO 的 33.8% 提升至 <strong>37.2%</strong>。</p></li></ul>
+<p>这一案例生动表明，可观测性正在从被动的“事后看日志仪表盘”演进为主动的“运行时可编程干预与优化基底”。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-031-评估驱动工程与框架抽象的固有风险"><h4>评估驱动工程与框架抽象的固有风险</h4>
+<p>第三条核心实践回扣全讲开篇的三支柱模型：<strong>尽早建立高质量评估体系，用实证数据而非拍脑袋驱动每一项架构决策（Run Evaluations）</strong>。针对课程团队项目（Project Proposal）以及真实工业产品研发，Michael Ryan 给出了四条极其具体的评估落地忠告：</p>
+<ol class="course-enumerate"><li><p><strong>评估先行，且评估是优化的前提</strong>：没有可量化指标（如本讲的 <code>event_metric</code>），既无法判断架构改动是否有效，更无法启动 GEPA 等自动优化器。评估套件应当成为每个项目的头号优先交付物，而非临近上线才草草补齐的附属品。</p></li><li><p><strong>构建贴合业务的自定义领域评估集，切忌盲目刷通用编码榜单</strong>：许多团队容易陷入追逐头部公开榜单——如 <strong>SWE-bench</strong><sup class="course-footnote-ref" id="course-footnote-ref-05-24"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-24">24</a></sup>、<strong>Terminal-Bench</strong> 或 <strong>DeepSWE</strong>——的误区。Michael Ryan 明确指出：除非你的产品定位本身就是通用编程智能体脚手架或通用智能体算法改进，否则在通用编码榜单上刷高分毫无意义；若你在构建日历助理，就应当踏踏实实打磨涵盖真实日程歧义的日历专属 Eval。</p></li><li><p><strong>多维指标权衡</strong>：准确率（Accuracy / Pass Rate）只是起点，面向终端用户的交互式系统还必须把<strong>单次推理成本（Cost）</strong>与<strong>端到端延迟（Latency）</strong>纳入联合目标函数。</p></li><li><p><strong>刻意构造边界与故障场景</strong>：切忌只在“快乐路径”上验证系统，必须覆盖多样化输入、格式歧义、工具报错、权限缺失与对抗性边界用例，否则极易在错误假设下做出糟糕的架构决策。</p></li></ol>
+<p>在课程尾声，Michael Ryan 客观审视了采用高层框架不可避免的<strong>三大固有挑战与局限性</strong>，并援引了 AI 工程专家 Hamel Husain 广为流传的批判博文《Show Me the Prompt》<sup class="course-footnote-ref" id="course-footnote-ref-05-25"><a href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-05-25">25</a></sup>——那张经典的“蝙蝠侠扇罗宾”漫画生动讽刺了某些号称 <code>pip install llm-magic</code> 却把底层提示词层层藏匿的过度封装框架。</p>
+<aside class="course-source-callout warning"><h4>引入智能体框架必须正视的三大工程局限</h4><ul class="course-itemize"><li><p><strong>抽象遮蔽底层细节（Abstraction Opacity）</strong>：高层封装把开发者与真正发往 LLM 的原始消息隔离开来。正如不懂反向传播就难以排查 PyTorch 梯度爆炸一样，如果不养成调用 <code>inspect_history()</code> 或通过代理拦截检查原始 Prompt 的习惯，开发者很容易对框架偷偷注入的格式指令、截断策略与隐式重试一无所知。</p></li><li><p><strong>复杂多跳系统的故障归因困难（Failure Attribution）</strong>：当系统串联起十几个乃至上百个模型调用与工具节点时，最终输出错误往往难以一眼判断究竟源于检索遗漏、前置字段抽错、提示词歧义还是工具返回截断。必须依靠完整 Trace 逐层审阅，甚至借助辅助分析智能体帮助定位根因。</p></li><li><p><strong>外部依赖与长期维护寿命风险（Dependency &amp; Longevity Risk）</strong>：尽管本讲聚焦的 DSPy、LangGraph 与 Temporal 均处于高度活跃的维护状态，但 AI 工具生态迭代极快。如果某个核心业务系统预期要稳定运行 5 至 10 年，在重度绑定一个新兴框架之前，工程师必须冷静评估其社区生命力、升级破坏性变更成本以及未来剥离迁移的代价。</p></li></ul></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-032-本章小结"><h4>本章小结</h4>
+<p>本章将具体工具上升为可迁移的智能体工程方法论：始终以最简架构起步并按需升级自主性；把超时、预算上限、基础设施容错与 Agent 级语义报错反馈结合起来构建可恢复系统（乃至借助 Shepherd 等元智能体实现运行时可逆干预）；坚持以贴合自身业务的领域 Eval 驱动设计迭代与自动优化；同时时刻保持对框架抽象黑盒的警惕——确保自己永远看得见底层的 Prompt、Trace 与依赖边界。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-05-heading-033-总结与延伸"><h3>总结与延伸</h3>
+<section class="course-source-section level-4" id="lecture-05-heading-034-核心工程闭环-跨讲脉络与开放问题"><h4>核心工程闭环、跨讲脉络与开放问题</h4>
+<p>回顾整讲内容，Michael Ryan 用一个四阶段闭环凝练了“工程化智能体”的完整方法论：</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\text{Build（构建）} \;\longrightarrow\; \text{Run（运行与遥测）} \;\longrightarrow\; \text{Evaluate（领域评估）} \;\longrightarrow\; \text{Improve（优化与演进）}"><mrow><mtext>Build（构建）</mtext><mspace width="0.278em" /><mi>⟶</mi><mspace width="0.278em" /><mtext>Run（运行与遥测）</mtext><mspace width="0.278em" /><mi>⟶</mi><mspace width="0.278em" /><mtext>Evaluate（领域评估）</mtext><mspace width="0.278em" /><mi>⟶</mi><mspace width="0.278em" /><mtext>Improve（优化与演进）</mtext></mrow></math></figure>
+<p>其中，<strong>Build</strong> 阶段沿自主性光谱审慎选型（优先评估单模型微调或 DSPy/LangGraph 工作流，仅在开放决策场景引入 Agent Harness）；<strong>Run</strong> 阶段依托 Temporal 持久化执行与 MLflow/LangSmith/Langfuse 遥测保障长程容错与可追踪性；<strong>Evaluate</strong> 阶段围绕自定义领域评估集联合度量质量、成本与延迟；<strong>Improve</strong> 阶段则将人工 Trace 诊断与 GEPA、MIPROv2、Meta-Harness、Shepherd 等自动化优化范式相结合。在 CS 329Z 全学期脉络中，本讲将前四讲的底层 LLM、RAG 与函数调用知识收束进工业级代码栈，同时直接衔接下一讲的智能体设计模式、Homework 1 的从零构建 Agent Harness 实战以及后续的自动优化算法、数据工程与 LLM-as-Judge 评估体系。</p>
+<p>站在 2026 年智能体工程演进的节点，本讲亦折射出四项值得持续探索的开放问题：</p>
+<ol class="course-enumerate"><li><p><strong>高层可编译抽象与底层透明性的平衡</strong>：如何设计既支持端到端自动编译优化、又允许开发者零成本透视并微调原始 Prompt 与状态转移的“玻璃盒（Glass-box）”框架？</p></li><li><p><strong>自动脚手架优化的跨分布泛化</strong>：如何在避免对目标基准过拟合的前提下，演化出跨任务、跨模型稳健泛化的通用 Agent Harness？</p></li><li><p><strong>持久化执行与语义级可逆性的深度融合</strong>：将 Temporal 式的分布式容错重放与 Shepherd 式的 Git 化可逆执行轨迹（回滚与分叉）深度融合，有望成为下一代长程智能体基础设施的核心方向。</p></li><li><p><strong>基座跃迁下的“薄框架”演化边界</strong>：随着模型长程推理能力持续跃升，哪些脚手架机制会沦为冗余束缚，哪些编排、护栏与可观测抽象将沉淀为长期基石，仍需持续实证检验。</p></li></ol>
+</section>
+<section class="course-source-section level-4" id="lecture-05-heading-035-拓展阅读"><h4>拓展阅读</h4>
+<p>以下文献清晰区分了本讲课程直接涵盖的核心阅读资料与延伸背景参考文献，供读者按图索骥深入钻研：</p>
+<section class="course-source-section level-6" id="lecture-05-heading-036-一-本讲核心课程阅读与官方代码资源"><h6>一、本讲核心课程阅读与官方代码资源</h6>
+<ul class="course-itemize"><li><p><strong>官方实时编程代码库</strong>：Stanford CS 329Z Lecture 5 配套仓库（含 DSPy、LangGraph、Temporal 全流程 <code>lecture5.ipynb</code>、<code>tinycal</code> SDK 与 50 封合成邮件生成脚本），<a href="https://github.com/cs329z/lecture5-frameworks" target="_blank" rel="noopener noreferrer"><code>github.com/cs329z/lecture5-frameworks</code></a>。</p></li><li><p><strong>DSPy 原始论文</strong>：Omar Khattab et al., 2023, <em>DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines</em>, ICLR 2024, <a href="https://arxiv.org/abs/2310.03714" target="_blank" rel="noopener noreferrer">arXiv:2310.03714</a>。</p></li><li><p><strong>LangGraph 官方文档与仓库</strong>：LangChain, <em>LangGraph Overview &amp; Source Code</em>, <a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener noreferrer"><code>github.com/langchain-ai/langgraph</code></a>。</p></li><li><p><strong>HarnessTax 实证评测报告</strong>：Arena.ai, 2026, <em>HarnessTax: How Much Does the Harness Matter for Coding Agents?</em>, <a href="https://arena.ai/blog/coding-agents-harness-tax" target="_blank" rel="noopener noreferrer"><code>arena.ai/blog/coding-agents-harness-tax</code></a>。</p></li><li><p><strong>课堂引用前沿研究与基准</strong>：Meta-Harness（Lee et al., 2026, <a href="https://arxiv.org/abs/2603.28052" target="_blank" rel="noopener noreferrer">arXiv:2603.28052</a>）、Shepherd（Yu et al., 2026, <a href="https://arxiv.org/abs/2605.10913" target="_blank" rel="noopener noreferrer">arXiv:2605.10913</a>）、METR Time Horizons（<a href="https://metr.org/time-horizons/" target="_blank" rel="noopener noreferrer"><code>metr.org/time-horizons/</code></a>）与 Hamel Husain 提示词透明度评论（<a href="https://hamel.dev/blog/posts/prompt/" target="_blank" rel="noopener noreferrer"><code>hamel.dev/blog/posts/prompt/</code></a>）。</p></li></ul>
+</section>
+<section class="course-source-section level-6" id="lecture-05-heading-037-二-非本讲重点展开之延伸背景阅读"><h6>二、非本讲重点展开之延伸背景阅读</h6>
+<ul class="course-itemize"><li><p><strong>复合 AI 系统与工作流理论</strong>：Matei Zaharia et al., 2024, <em>The Shift from Models to Compound AI Systems</em>, BAIR Blog, <a href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" target="_blank" rel="noopener noreferrer"><code>bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/</code></a>。</p></li><li><p><strong>提示词自动优化算法详解</strong>：反思进化优化器 GEPA（Agrawal et al., 2025, <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">arXiv:2507.19457</a>）与多阶段指令/示范联合优化算法 MIPROv2（Opsahl-Ong, Ryan et al., 2024, EMNLP 2024, <a href="https://arxiv.org/abs/2406.11695" target="_blank" rel="noopener noreferrer">arXiv:2406.11695</a>）。</p></li><li><p><strong>递归长上下文与推理行动基础</strong>：Recursive Language Models（Zhang, Kraska, and Khattab, 2025, <a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener noreferrer">arXiv:2512.24601</a>）、ReAct（Yao et al., 2022, <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener noreferrer">arXiv:2210.03629</a>）与思维链提示（Wei et al., 2022, <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener noreferrer">arXiv:2201.11903</a>）。</p></li><li><p><strong>开源脚手架与评测基准论文</strong>：SWE-agent（Yang et al., 2024, <a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener noreferrer">arXiv:2405.15793</a>）、OpenHands（Wang et al., 2024, <a href="https://arxiv.org/abs/2407.16741" target="_blank" rel="noopener noreferrer">arXiv:2407.16741</a>）、SWE-bench（Jimenez et al., 2023, <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">arXiv:2310.06770</a>）与 Terminal-Bench（Stanford &amp; Laude Institute, 2026, <a href="https://arxiv.org/abs/2601.11868" target="_blank" rel="noopener noreferrer">arXiv:2601.11868</a>）。</p></li><li><p><strong>持久化执行与可观测性工程文档</strong>：Temporal 官方文档（<a href="https://docs.temporal.io/" target="_blank" rel="noopener noreferrer"><code>docs.temporal.io</code></a>）、MLflow DSPy Tracing（<a href="https://notebooks.databricks.com/devrel/mlflow/2024-11-27-dspy.html" target="_blank" rel="noopener noreferrer"><code>notebooks.databricks.com</code></a>）、LangSmith（<a href="https://www.langchain.com/blog/announcing-langsmith" target="_blank" rel="noopener noreferrer"><code>langchain.com</code></a>）与 Langfuse（<a href="https://langfuse.com/" target="_blank" rel="noopener noreferrer"><code>langfuse.com</code></a>）。</p></li></ul>
+</section>
+</section>
+</section>
+<section class="course-footnotes" id="course-footnotes"><h3>脚注与参考资料</h3><ol>
+<li id="course-footnote-05-1">Adam Paszke et al., 2019. <em>PyTorch: An Imperative Style, High-Performance Deep Learning Library</em>. NeurIPS 2019. <a href="https://arxiv.org/abs/1912.01703" target="_blank" rel="noopener noreferrer">arXiv:1912.01703</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-1" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-2">Matei Zaharia et al., 2024. <em>The Shift from Models to Compound AI Systems</em>. BAIR Blog. <a href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" target="_blank" rel="noopener noreferrer"><code>bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/</code></a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-2" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-3">Stanford CS329Z, 2026. <em>lecture5-frameworks: Follow along with the code for Lecture 5</em>. GitHub Repository. <a href="https://github.com/cs329z/lecture5-frameworks" target="_blank" rel="noopener noreferrer"><code>github.com/cs329z/lecture5-frameworks</code></a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-3" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-4">Omar Khattab et al., 2023. <em>DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines</em>. ICLR 2024. <a href="https://arxiv.org/abs/2310.03714" target="_blank" rel="noopener noreferrer">arXiv:2310.03714</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-4" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-5">Jason Wei et al., 2022. <em>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</em>. NeurIPS 2022. <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener noreferrer">arXiv:2201.11903</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-5" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-6">Lakshya A. Agrawal, Shangyin Tan, Dilara Soylu, ..., Michael J. Ryan, ..., Omar Khattab, 2025. <em>GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</em>. <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">arXiv:2507.19457</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-6" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-7">Krista Opsahl-Ong, Michael J. Ryan, Josh Purtell, David Broman, Christopher Potts, Matei Zaharia, and Omar Khattab, 2024. <em>Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs</em>. EMNLP 2024. <a href="https://arxiv.org/abs/2406.11695" target="_blank" rel="noopener noreferrer">arXiv:2406.11695</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-7" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-8">Shunyu Yao et al., 2022. <em>ReAct: Synergizing Reasoning and Acting in Language Models</em>. ICLR 2023. <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener noreferrer">arXiv:2210.03629</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-8" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-9">Alex L. Zhang, Tim Kraska, and Omar Khattab, 2025. <em>Recursive Language Models</em>. <a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener noreferrer">arXiv:2512.24601</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-9" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-10">LangChain, 2026. <em>LangGraph: Build Resilient Language Agents as Graphs</em>. GitHub Repository &amp; Official Documentation. <a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener noreferrer">github.com/langchain-ai/langgraph</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-10" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-11">John Yang et al., 2024. <em>SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</em>. NeurIPS 2024. <a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener noreferrer">arXiv:2405.15793</a>; 极简实现仓库 <a href="https://github.com/SWE-agent/mini-swe-agent" target="_blank" rel="noopener noreferrer">github.com/SWE-agent/mini-swe-agent</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-11" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-12">Xingyao Wang et al., 2024. <em>OpenHands: An Open Platform for AI Software Developers as Generalist Agents</em>. ICLR 2025. <a href="https://arxiv.org/abs/2407.16741" target="_blank" rel="noopener noreferrer">arXiv:2407.16741</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-12" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-13">Mario Zechner, 2026. <em>pi-mono: Pi Coding Agent</em>. GitHub Repository. <a href="https://github.com/badlogic/pi-mono" target="_blank" rel="noopener noreferrer">github.com/badlogic/pi-mono</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-13" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-14">OpenClaw Contributors, 2026. <em>OpenClaw: Open-Source Persistent AI Agent Framework</em>. GitHub Repository. <a href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener noreferrer"><code>github.com/openclaw/openclaw</code></a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-14" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-15">Arena.ai, 2026. <em>HarnessTax: How Much Does the Harness Matter for Coding Agents?</em>. <a href="https://arena.ai/blog/coding-agents-harness-tax" target="_blank" rel="noopener noreferrer">arena.ai/blog/coding-agents-harness-tax</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-15" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-16">Stanford University &amp; Laude Institute, 2026. <em>Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces</em>. <a href="https://arxiv.org/abs/2601.11868" target="_blank" rel="noopener noreferrer">arXiv:2601.11868</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-16" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-17">Yoonho Lee, Roshen Nair, Qizheng Zhang, Kangwook Lee, Omar Khattab, and Chelsea Finn, 2026. <em>Meta-Harness: End-to-End Optimization of Model Harnesses</em>. <a href="https://arxiv.org/abs/2603.28052" target="_blank" rel="noopener noreferrer">arXiv:2603.28052</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-17" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-18">METR, 2026. <em>Measuring AI Ability to Complete Long Tasks (Time Horizons)</em>. <a href="https://metr.org/time-horizons/" target="_blank" rel="noopener noreferrer">metr.org/time-horizons/</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-18" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-19">Temporal Technologies, 2026. <em>Temporal Durable Execution Platform Documentation</em>. <a href="https://docs.temporal.io/" target="_blank" rel="noopener noreferrer">docs.temporal.io</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-19" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-20">Databricks, 2024. <em>Tracing DSPy with MLflow</em>. Databricks DevRel Notebook. <a href="https://notebooks.databricks.com/devrel/mlflow/2024-11-27-dspy.html" target="_blank" rel="noopener noreferrer">notebooks.databricks.com/devrel/mlflow/2024-11-27-dspy.html</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-20" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-21">LangChain, 2023. <em>Announcing LangSmith, a unified platform for debugging, testing, evaluating, and monitoring your LLM applications</em>. LangChain Blog. <a href="https://www.langchain.com/blog/announcing-langsmith" target="_blank" rel="noopener noreferrer">langchain.com/blog/announcing-langsmith</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-21" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-22">Langfuse, 2026. <em>Langfuse: Open Source LLM Engineering Platform</em>. <a href="https://langfuse.com/" target="_blank" rel="noopener noreferrer">langfuse.com</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-22" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-23">Simon Yu, Derek Chong, Ananjan Nandi, Dilara Soylu, Jiuding Sun, Christopher D. Manning, and Weiyan Shi, 2026. <em>Shepherd: Enabling Programmable Meta-Agents via Reversible Agentic Execution Traces</em>. <a href="https://arxiv.org/abs/2605.10913" target="_blank" rel="noopener noreferrer">arXiv:2605.10913</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-23" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-24">Carlos E. Jimenez et al., 2023. <em>SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</em>. ICLR 2024. <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">arXiv:2310.06770</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-24" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-05-25">Hamel Husain, 2024. <em>Quickly understand inscrutable LLM frameworks by intercepting API calls ("Show Me The Prompt")</em>. <a href="https://hamel.dev/blog/posts/prompt/" target="_blank" rel="noopener noreferrer">hamel.dev/blog/posts/prompt/</a>.<a class="course-footnote-back" href="#courses?course=cs329z&amp;lecture=lecture-05&amp;section=course-footnote-ref-05-25" aria-label="返回正文">↩</a></li>
+</ol></section>

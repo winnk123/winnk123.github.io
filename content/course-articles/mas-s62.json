@@ -1,0 +1,46 @@
+{
+  "courseId": "mas-s62",
+  "language": "zh-CN",
+  "lectures": [
+    {
+      "lectureId": "lecture-01",
+      "lead": "本讲作为 MIT MAS.S62 开篇导论，从静态预训练基座模型的固有局限出发，回溯过去六年从语言模型到自主智能体的跃迁脉络，梳理哥德尔机与开放式演化的思想源流，并确立贯通全课的“上下文—脚手架—模型—环境”四层自我演化全景框架。",
+      "takeaway": "AI 正在从“一次性静态训练部署”迈向“部署后持续从经验中改进”的新阶段；将上下文、外框、权重与环境纳入统一的闭环演化视角，是理解下一代自主系统的关键坐标系。"
+    },
+    {
+      "lectureId": "lecture-02",
+      "lead": "不改动任何一行模型权重，仅靠演化输入上下文能让智能体变强多少？本讲由 Paul Liang 与 Qizheng Zhang 联合展开，系统贯通提示词脆弱性、APE/TextGrad/DSPy/GEPA 自动上下文优化、长上下文稀疏与外推，以及 ReasoningBank 与 ACE 增量式策略本演化。",
+      "takeaway": "上下文演化是一条极低成本的自适应快车道：通过将执行反馈提炼为结构化增量记忆与防坍缩策略本，智能体无需梯度更新即可在持续运行中积累可复用经验。"
+    },
+    {
+      "lectureId": "lecture-03",
+      "lead": "当大语言模型本身充当黑盒优化器与科研假设生成器，演化搜索的能力边界会被推向何方？本讲从文本梯度深化至 OPRO 通用优化器、FunSearch 岛屿演化程序搜索、AlphaEvolve 算法与硬件发现，以及 Autoresearch 与 AI Scientist 自动化科研闭环。",
+      "takeaway": "将 LLM 的语义先验与确定性评估器、MAP-Elites 多样性档案库结合，能让“语言模型 + 演化搜索”在数学定理、矩阵乘法、内核调优与算法发现上突破人类手工设计极限。"
+    },
+    {
+      "lectureId": "lecture-04",
+      "lead": "围绕“Agent = Model + Harness”这一核心等式，Paul Liang 与 Alex Zhang 系统解剖智能体外部脚手架的五大组件，深入对比 MemGPT/Mem0/MEM1/CLM 记忆谱系、CodeAct/PolySkill/Voyager 技能演化、递归语言模型（RLM）与 Darwin Gödel Machine / Meta-Harness 脚手架自演化。",
+      "takeaway": "同一个基座模型换一套脚手架就能产生倍级性能落差；把记忆调度、工具原语与递归上下文管理从人工硬编码升级为可搜索、可验证的演化对象，正释放巨大系统红利。"
+    },
+    {
+      "lectureId": "lecture-05",
+      "lead": "Ao Qu 与 Paul Liang 从一线生产级 Harness 工程实战切入，深度剖析极简执行循环、SWE-agent ACI 与 SkillsBench 技能实证、MCP/Hooks/纵深防御安全边界，进而延伸至多智能体任务拓扑定量扩展律与 CORAL 异步多智能体协同演化系统。",
+      "takeaway": "卓越的脚手架工程讲究“克制与可验证”：用渐进披露的精炼技能与前缀缓存守住效率，用隔离沙箱与权限钩子抵御致命三联风险，并在真正可解耦的任务上释放多智能体协同演化。"
+    },
+    {
+      "lectureId": "lecture-06",
+      "lead": "当外框与上下文演化触顶，必须直抵模型权重本身的持续更新。Paul Liang 与 Idan Shenfeld 系统推导 PPO/GRPO/RLVR 策略优化数学基础、测试时训练与测试时强化学习（TTT/TTRL/TTT-Discover），以及 RL 抗遗忘之谜（RL's Razor）与 OPSD/SDPO 同策略自蒸馏。",
+      "takeaway": "在线策略强化学习与密集文字反馈自蒸馏（SDPO）兼顾了强泛化与低遗忘：结合测试时权重自适应，模型能够在面对前所未见的棘手难题时当场完成针对性能力跃迁。"
+    },
+    {
+      "lectureId": "lecture-07",
+      "lead": "本讲由 Paul Liang、Ao Qu 与 Alex Wilf 联合呈现，前半程落脚于 verl 分布式 RL 与自蒸馏训练的工程调优实践，后半程系统贯通从 AlphaZero 到 Absolute Zero、R-Zero、Language Self-Play、Self-Challenging Agents 与 Goedel-Code-Prover 的零数据自博弈演化谱系。",
+      "takeaway": "利用“生成难于验证（G-V Gap）”的非对称特性，让模型在可执行代码、形式化定理与工具沙箱中自己出题、自己攻克并互相博弈，正打通摆脱人类标注天花板的自我进化主航道。"
+    },
+    {
+      "lectureId": "lecture-08",
+      "lead": "如果连交互环境与评测任务都由智能体自主合成与演化，自我进化闭环将如何真正闭合？Simon Yu 系统拆解 AutoEnvScaling 将环境构造转化为终端任务并执行双角色协同 RL、SPADE 自适应难度对齐自博弈，以及 XLand、Paper2Agent 与 SOTOPIA 跨领域环境生成。",
+      "takeaway": "数据瓶颈的终极解法是“环境生成与课程演化”：通过严格的无作弊验证器过滤与贴合求解器能力前沿的自适应难度调节，合成可执行环境能够驱动递归式自我改进。"
+    }
+  ]
+}

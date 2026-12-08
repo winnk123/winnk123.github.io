@@ -464,7 +464,7 @@
         "软件架构",
         "质量与运维"
       ],
-      "summary": "南京大学蒋炎岩老师 2026 秋《生成式软件工程》完整课程笔记（第 1–14 讲）。围绕 AI 时代的意图—规约—实现鸿沟，系统展开上下文工程、版本管理、需求与架构、Agent Native 开发、软件演化、质量保障、分析工具与发布运维。",
+      "summary": "南京大学蒋炎岩老师 2026 秋《生成式软件工程》完整课程笔记（第 1–16 讲）。围绕 AI 时代的意图—规约—实现鸿沟，系统展开上下文工程、版本管理、需求与架构、Agent Native 开发、软件演化、质量保障、分析工具、发布运维、开源生态与软件工程的未来。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -528,6 +528,14 @@
             12,
             13,
             14
+          ]
+        },
+        {
+          "title": "开源生态与未来演进",
+          "summary": "剖析开源软件生态治理、供应链安全与“实现即缓存”的未来软工范式。",
+          "lectures": [
+            15,
+            16
           ]
         }
       ],
@@ -917,6 +925,56 @@
               "label": "课程视频",
               "kind": "video",
               "url": "https://www.bilibili.com/video/BV1pu1FzKEgk/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-15",
+          "number": 15,
+          "title": "开源软件与生态",
+          "summary": "回溯自由软件与开源倒金字塔演进，剖析 Debian/Python/npm/Rust 分发治理、AI 刷 PR 与 XZ Utils 供应链投毒，以及开源商业闭环与范式迁移。",
+          "instructor": "蒋炎岩",
+          "date": "2026-12-01",
+          "resources": [
+            {
+              "label": "官方讲义",
+              "kind": "reading",
+              "url": "https://jyywiki.cn/GSE/2026/lect15.md"
+            },
+            {
+              "label": "官方网页幻灯片",
+              "kind": "slides",
+              "url": "https://jyywiki.cn/GSE/2026/slides15.html"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.bilibili.com/video/BV1RA1YzEE9f/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-16",
+          "number": 16,
+          "title": "软件工程的未来",
+          "summary": "以 HotSpot 分层编译阐释“实现即缓存”与即时软件演进（Jitskit），反思 Delta Debugging 与软工研究张力，并以五类参与者能力矩阵展望未来。",
+          "instructor": "蒋炎岩",
+          "date": "2026-12-08",
+          "resources": [
+            {
+              "label": "官方讲义",
+              "kind": "reading",
+              "url": "https://jyywiki.cn/GSE/2026/lect16.md"
+            },
+            {
+              "label": "官方网页幻灯片",
+              "kind": "slides",
+              "url": "https://jyywiki.cn/GSE/2026/slides16.html"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.bilibili.com/video/BV1MokZzBEmx/"
             }
           ]
         }

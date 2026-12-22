@@ -464,13 +464,13 @@
         "软件架构",
         "质量与运维"
       ],
-      "summary": "南京大学蒋炎岩老师 2026 秋《生成式软件工程》完整课程笔记（第 1–16 讲）。围绕 AI 时代的意图—规约—实现鸿沟，系统展开上下文工程、版本管理、需求与架构、Agent Native 开发、软件演化、质量保障、分析工具、发布运维、开源生态与软件工程的未来。",
+      "summary": "南京大学蒋炎岩老师 2026 秋《生成式软件工程》完整课程笔记（全学期 1–18 讲 + Lab 1–4，已完结）。围绕 AI 时代的意图—规约—实现鸿沟，系统展开上下文工程、版本管理、需求与架构、Agent Native 开发、软件演化、质量保障、分析工具、发布运维、开源生态、人因工程与课程总结。",
       "resources": [
         {
           "label": "官方课程主页",
           "kind": "website",
           "url": "https://jyywiki.cn/GSE/2026/",
-          "description": "课程大纲、逐讲讲义、网页幻灯片与 Lab 1–3 实验说明"
+          "description": "课程大纲、全学期 18 讲讲义、网页幻灯片与 Lab 1–4 实验说明"
         },
         {
           "label": "课程视频合集",
@@ -531,11 +531,13 @@
           ]
         },
         {
-          "title": "开源生态与未来演进",
-          "summary": "剖析开源软件生态治理、供应链安全与“实现即缓存”的未来软工范式。",
+          "title": "开源生态、人因与收官",
+          "summary": "剖析开源软件生态治理、“实现即缓存”未来演进、人因软件工程与全学期系统收官。",
           "lectures": [
             15,
-            16
+            16,
+            17,
+            18
           ]
         }
       ],
@@ -975,6 +977,66 @@
               "label": "课程视频",
               "kind": "video",
               "url": "https://www.bilibili.com/video/BV1MokZzBEmx/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-17",
+          "number": 17,
+          "title": "人因软件工程",
+          "summary": "从人因与社会技术视角剖析追溯性审查不对称、ETA 多方语义错位、组织协同激励与人机审签边界，并引出 Lab 4 递归自改进。",
+          "instructor": "蒋炎岩",
+          "date": "2026-12-15",
+          "resources": [
+            {
+              "label": "官方讲义",
+              "kind": "reading",
+              "url": "https://jyywiki.cn/GSE/2026/lect17.md"
+            },
+            {
+              "label": "官方网页幻灯片",
+              "kind": "slides",
+              "url": "https://jyywiki.cn/GSE/2026/slides17.html"
+            },
+            {
+              "label": "Lab 4：递归自改进",
+              "kind": "assignment",
+              "url": "https://jyywiki.cn/GSE/2026/lab4.md"
+            },
+            {
+              "label": "课程视频",
+              "kind": "video",
+              "url": "https://www.bilibili.com/video/BV1zTUNzXEDr/"
+            }
+          ]
+        },
+        {
+          "id": "lecture-18",
+          "number": 18,
+          "title": "课程总结",
+          "summary": "全学期 18 讲收官回顾：贯通 Entity-Relation 软工、Chaos Loop、InferGen 即时自演化、“三抢一”新危机与拿破仑三世铝盘隐喻。",
+          "instructor": "蒋炎岩",
+          "date": "2026-12-22",
+          "resources": [
+            {
+              "label": "官方讲义",
+              "kind": "reading",
+              "url": "https://jyywiki.cn/GSE/2026/lect18.md"
+            },
+            {
+              "label": "官方网页幻灯片",
+              "kind": "slides",
+              "url": "https://jyywiki.cn/GSE/2026/slides18.html"
+            },
+            {
+              "label": "课程视频（人类版）",
+              "kind": "video",
+              "url": "https://www.bilibili.com/video/BV11cUrzYE6S/"
+            },
+            {
+              "label": "伴随彩蛋（AI 版总结）",
+              "kind": "video",
+              "url": "https://www.bilibili.com/video/BV1CnULz9Euk/"
             }
           ]
         }

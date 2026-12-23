@@ -178,8 +178,8 @@ def resolve_course_spec(course_id: str, source_root: Path | None = None, layout:
         "default_source": resolved_source,
         "default_output": ROOT / "dist" / "course-articles" / course_id,
     }
-MAX_IMAGE_EDGE = 1800
-WEBP_QUALITY = 94
+MAX_IMAGE_EDGE = 1920
+WEBP_QUALITY = 95
 MAX_ANIMATION_BYTES = 2 * 1024 * 1024
 
 HEADING_COMMANDS = {"section": 3, "subsection": 4, "subsubsection": 5, "paragraph": 6}
@@ -692,7 +692,7 @@ class ArticleRenderer:
         if source_key in self.figure_cache:
             return self.figure_cache[source_key]
 
-        digest = hashlib.sha1(source_file.relative_to(self.figure_dir.resolve()).as_posix().encode()).hexdigest()[:8]
+        digest = hashlib.sha1(source_file.read_bytes()).hexdigest()[:8]
         output_name = f"{slug(source_file.stem)}-{digest}.webp"
         destination = self.asset_dir / output_name
         destination.parent.mkdir(parents=True, exist_ok=True)

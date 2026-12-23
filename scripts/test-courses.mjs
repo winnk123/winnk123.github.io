@@ -44,7 +44,8 @@ const context=vm.createContext({
   document:{getElementById:id=>elements.get(id),title:''},
   fetch:async file=>{
     fetches++;
-    const response={ok:true,text:async()=>file.includes('another-course')?'<p>Another course article</p>':read('dist/'+file.replace(/^\.\//,''))};
+    const cleanFile=file.split('?')[0];
+    const response={ok:true,text:async()=>cleanFile.includes('another-course')?'<p>Another course article</p>':read('dist/'+cleanFile.replace(/^\.\//,''))};
     return deferred?new Promise(resolve=>pending.push(()=>resolve(response))):response;
   },
 });

@@ -97,12 +97,13 @@
     loadedLecture=null;
     byId('course-article-body').innerHTML=`<p class="course-article-lead">${escapeHtml(article.lead)}</p><div class="course-native-loading" role="status">正在载入完整课程正文…</div>`;
     try{
-      let html=articleCache.get(article.file);
+      const articleUrl=article.htmlSha256?`${article.file}?v=${article.htmlSha256.slice(0,10)}`:article.file;
+      let html=articleCache.get(articleUrl);
       if(html===undefined){
-        const response=await fetch(article.file);
+        const response=await fetch(articleUrl);
         if(!response.ok)throw new Error(`HTTP ${response.status}`);
         html=await response.text();
-        articleCache.set(article.file,html);
+        articleCache.set(articleUrl,html);
       }
       if(request!==articleRequest||byId('page-courses').hidden||byId('course-reading-view').hidden)return;
       byId('course-article-body').innerHTML=`<p class="course-article-lead">${escapeHtml(article.lead)}</p><div class="course-native-article">${html}</div><aside class="course-takeaway"><span class="eyebrow muted">本讲要点</span><p>${escapeHtml(article.takeaway)}</p></aside>`;

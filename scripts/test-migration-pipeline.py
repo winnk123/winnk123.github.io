@@ -173,6 +173,55 @@ def step(state):
             self.assertEqual(article.counts["course-source-callout"], 1)
             self.assertEqual(article.counts["course-footnote-ref"], 1)
 
+    @unittest.skipUnless(
+        all(shutil.which(cmd) for cmd in ("pdftoppm", "convert", "identify")),
+        "ImageMagick and Poppler are required for end-to-end animation migration test",
+    )
+    def test_end_to_end_migrate_lectureanim_mp4_and_poster(self):
+        with tempfile.TemporaryDirectory(prefix="atlas-test-anim-") as tmp:
+            root = Path(tmp)
+            source_root = root / "CS25_V6"
+            unit_dir = source_root / "units" / "01_attention_demo"
+            (unit_dir / "notes" / "figures").mkdir(parents=True)
+            (unit_dir / "notes" / "animations").mkdir(parents=True)
+            (unit_dir / "audit" / "build").mkdir(parents=True)
+            make_tiny_png(unit_dir / "notes" / "figures" / "qkv_poster.png")
+            (unit_dir / "notes" / "animations" / "qkv.mp4").write_bytes(
+                b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + b"\x00" * 256
+            )
+            (source_root / "course.yaml").write_text(
+                "schema_version: 1\ncourse:\n  id: cs25-v6\n  title: CS25\nunits:\n- id: '01'\n  directory: units/01_attention_demo\n  title: Demo\n",
+                encoding="utf-8",
+            )
+            (unit_dir / "notes" / "content.tex").write_text(
+                r"""\section{自注意力动态演示}
+并行计算查询、键与值矩阵交互。
+
+\lectureanim[0.88\textwidth]{qkv_poster.png}{qkv.mp4}{缩放点积注意力矩阵并行投影与路由动态演示}
+""",
+                encoding="utf-8",
+            )
+            output_root = root / "dist" / "course-articles" / "cs25-v6"
+            lecture = {"id": "lecture-01", "number": 1, "title": "Demo"}
+            record = self.migrate.build_lecture(lecture, output_root, source_root, course_id="cs25-v6")
+            self.assertEqual(record["animations"], 1)
+            self.assertEqual(record["sourceAnimationRefs"], 1)
+            self.assertEqual(record["inlineImages"], 0)
+            self.assertEqual(record["unknownMacros"], {})
+
+            html_text = (output_root / "lecture-01.html").read_text(encoding="utf-8")
+            self.assertIn('class="course-animation-figure"', html_text)
+            self.assertIn("<video ", html_text)
+            self.assertIn("./assets/courses/cs25-v6/lecture-01/animations/", html_text)
+
+            article = self.checker.Article()
+            article.feed(html_text)
+            article.close()
+            self.assertFalse(article.stack)
+            self.assertEqual(len(article.videos), 1)
+            self.assertEqual(len(article.posters), 1)
+            self.assertEqual(len(article.images), 0)
+
 
 class ScaffoldMetadataTests(unittest.TestCase):
     @classmethod

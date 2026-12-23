@@ -47,6 +47,7 @@ LAYOUT_SPECS = {
         "layout": "legacy-cs336",
         "dir_glob": "cs336_lecture_{number:02d}_*",
         "figure_subpath": Path("figures"),
+        "animation_subpath": Path("animations"),
         "aux_subpath": Path("notes.aux"),
         "body_candidates": (Path("notes-content.tex"), Path("notes.tex")),
         "legacy_footnote_route": True,
@@ -55,6 +56,7 @@ LAYOUT_SPECS = {
         "layout": "lecture-scribe",
         "dir_glob": "units/{number:02d}_*",
         "figure_subpath": Path("notes/figures"),
+        "animation_subpath": Path("notes/animations"),
         "aux_subpath": Path("audit/build/notes.aux"),
         "body_candidates": (Path("notes/content.tex"), Path("notes/notes.tex")),
         "legacy_footnote_route": False,
@@ -178,6 +180,7 @@ def resolve_course_spec(course_id: str, source_root: Path | None = None, layout:
     }
 MAX_IMAGE_EDGE = 1800
 WEBP_QUALITY = 94
+MAX_ANIMATION_BYTES = 2 * 1024 * 1024
 
 HEADING_COMMANDS = {"section": 3, "subsection": 4, "subsubsection": 5, "paragraph": 6}
 MATH_ENVIRONMENTS = {"equation", "equation*", "align", "align*", "gather", "gather*", "multline", "multline*", "displaymath"}
@@ -448,6 +451,7 @@ def make_context():
             MacroSpec("subsubsection", MacroStandardArgsParser(argspec="*[{")),
             MacroSpec("paragraph", MacroStandardArgsParser(argspec="*[{")),
             MacroSpec("lecturefig", MacroStandardArgsParser(argspec="[{{")),
+            MacroSpec("lectureanim", MacroStandardArgsParser(argspec="[{{{")),
             MacroSpec("includegraphics", MacroStandardArgsParser(argspec="[{")),
             MacroSpec("href", MacroStandardArgsParser(argspec="{{")),
             MacroSpec("url", MacroStandardArgsParser(argspec="{")),
@@ -544,19 +548,22 @@ class ArticleRenderer:
         self.lecture_number = lecture_number
         self.source_dir = source_dir
         self.figure_dir = source_dir / self.course_spec["figure_subpath"]
+        self.animation_dir = source_dir / self.course_spec.get("animation_subpath", Path("notes/animations"))
         self.aux_path = source_dir / self.course_spec["aux_subpath"]
         self.output_root = output_root
         self.source = source
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.asset_dir = output_root.parent.parent / "assets" / "courses" / course_id / f"lecture-{lecture_number:02d}" / "figures"
         self.asset_dir.mkdir(parents=True, exist_ok=True)
+        self.animation_asset_dir = output_root.parent.parent / "assets" / "courses" / course_id / f"lecture-{lecture_number:02d}" / "animations"
         self.context = make_context()
         self.footnotes: list[str] = []
         self.figure_cache: dict[str, str] = {}
+        self.animation_cache: dict[str, str] = {}
         self.image_sizes: dict[str, tuple[int, int]] = {}
         self.toc: list[dict] = []
         self.unknown_macros: Counter[str] = Counter()
-        self.stats = Counter({name: 0 for name in ("headings", "paragraphs", "equations", "figures", "inlineImages", "pdfFiguresConverted", "codeBlocks", "callouts", "tables", "lists", "subfigures")})
+        self.stats = Counter({name: 0 for name in ("headings", "paragraphs", "equations", "figures", "inlineImages", "animations", "pdfFiguresConverted", "codeBlocks", "callouts", "tables", "lists", "subfigures")})
         self.heading_counts: Counter[str] = Counter()
         self.aux_labels = self._load_aux_labels()
 
@@ -670,7 +677,7 @@ class ArticleRenderer:
         self.stats["inlineImages"] += 1
         return f'<img class="course-source-image" src="{escape(relative, quote=True)}" alt="课程示意图" width="{width}" height="{height}" loading="lazy">'
 
-    def convert_figure(self, value: str) -> str:
+    def convert_figure(self, value: str, *, count_as_figure: bool = True) -> str:
         name = value.strip().strip('"').strip("'")
         name = re.sub(r"\\(?:detokenize|protect)\s*", "", name)
         name = name.removeprefix("./")
@@ -710,8 +717,48 @@ class ArticleRenderer:
         size = subprocess.check_output(["identify", "-format", "%w %h", str(destination)], text=True).split()
         self.image_sizes[relative] = (int(size[0]), int(size[1]))
         self.figure_cache[source_key] = relative
-        self.stats["figures"] += 1
+        if count_as_figure:
+            self.stats["figures"] += 1
         return relative
+
+    def convert_animation(self, value: str) -> tuple[str, str]:
+        name = value.strip().strip('"').strip("'")
+        name = re.sub(r"\\(?:detokenize|protect)\s*", "", name)
+        name = name.removeprefix("./")
+        if name.startswith("notes/animations/"):
+            name = name[len("notes/animations/"):]
+        elif name.startswith("animations/"):
+            name = name[len("animations/"):]
+        source_file = (self.animation_dir / name).resolve()
+        if not source_file.is_file():
+            raise FileNotFoundError(f"Lecture {self.lecture_number:02d}: referenced animation not found: {source_file}")
+        ext = source_file.suffix.lower()
+        if ext not in {".mp4", ".webm"}:
+            raise ValueError(f"Lecture {self.lecture_number:02d}: unsupported animation format {ext!r}: {source_file}")
+        head = source_file.read_bytes()[:16]
+        is_mp4 = len(head) >= 12 and head[4:8] == b"ftyp"
+        is_webm = len(head) >= 4 and head[:4] == b"\x1a\x45\xdf\xa3"
+        if not (is_mp4 or is_webm):
+            raise ValueError(f"Lecture {self.lecture_number:02d}: invalid MP4/WebM header: {source_file}")
+        size_bytes = source_file.stat().st_size
+        if size_bytes > MAX_ANIMATION_BYTES:
+            raise ValueError(
+                f"Lecture {self.lecture_number:02d}: animation exceeds {MAX_ANIMATION_BYTES / (1024 * 1024):.1f} MB limit "
+                f"({size_bytes / (1024 * 1024):.2f} MB): {source_file}"
+            )
+        mime = "video/webm" if ext == ".webm" else "video/mp4"
+        source_key = str(source_file)
+        if source_key in self.animation_cache:
+            return self.animation_cache[source_key], mime
+
+        digest = hashlib.sha1(source_file.read_bytes()).hexdigest()[:8]
+        output_name = f"{slug(source_file.stem)}-{digest}{ext}"
+        destination = self.animation_asset_dir / output_name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source_file, destination)
+        relative = f"./assets/courses/{self.course_id}/lecture-{self.lecture_number:02d}/animations/{output_name}"
+        self.animation_cache[source_key] = relative
+        return relative, mime
 
     def render_inline_text(self, text: str) -> str:
         previous = self.source
@@ -991,6 +1038,29 @@ class ArticleRenderer:
             caption_text = unescape(re.sub(r"<[^>]+>", "", caption))
             width, height = self.image_sizes[src]
             return f'<figure class="course-source-figure"><img src="{escape(src, quote=True)}" alt="{escape(caption_text, quote=True)}" width="{width}" height="{height}" loading="lazy"><figcaption>{caption}</figcaption></figure>', True
+        if name == "lectureanim":
+            if len(args) < 3:
+                raise ValueError(f"Malformed \\lectureanim in lecture {self.lecture_number:02d}")
+            poster_arg, video_arg, caption_arg = args[-3], args[-2], args[-1]
+            poster_name = group_text(poster_arg)
+            video_name = group_text(video_arg)
+            caption = self.render_inline(caption_arg.nodelist) if isinstance(caption_arg, LatexGroupNode) else html_text(group_text(caption_arg))
+            poster_src = self.convert_figure(poster_name, count_as_figure=False)
+            video_src, mime = self.convert_animation(video_name)
+            self.stats["animations"] += 1
+            caption_text = unescape(re.sub(r"<[^>]+>", "", caption))
+            width, height = self.image_sizes[poster_src]
+            return (
+                '<figure class="course-animation-figure">'
+                '<div class="course-animation-stage">'
+                f'<video class="course-animation-video" controls loop muted playsinline preload="metadata" poster="{escape(poster_src, quote=True)}" width="{width}" height="{height}" aria-label="{escape(caption_text, quote=True)}">'
+                f'<source src="{escape(video_src, quote=True)}" type="{escape(mime, quote=True)}">'
+                '</video>'
+                '<span class="course-animation-badge" aria-hidden="true">动态演示</span>'
+                '</div>'
+                f'<figcaption>{caption}</figcaption>'
+                '</figure>'
+            ), True
         if name == "includegraphics":
             return self.image_markup(node), True
         if name == "footnote":
@@ -1260,6 +1330,7 @@ def build_lecture(
         "unknownMacros": dict(renderer.unknown_macros),
         "sourceHeadings": len(re.findall(r"\\(?:section|subsection|subsubsection|paragraph)\*?\{", renderer.source)),
         "sourceFigureRefs": len(re.findall(r"\\(?:lecturefig|includegraphics)(?:\[[^]]*\])?\{|\\begin\{tikzpicture\}", renderer.source)),
+        "sourceAnimationRefs": len(re.findall(r"\\lectureanim(?:\[[^]]*\])?\{", renderer.source)),
         "sourceCodeBlocks": len(re.findall(r"\\begin\{lstlisting\}", renderer.source)),
     }
     print(

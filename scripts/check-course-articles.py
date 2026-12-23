@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
+MAX_ANIMATION_BYTES = 2 * 1024 * 1024
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
 BLOCK = {'p', 'section', 'figure', 'aside', 'blockquote', 'ul', 'ol', 'dl', 'table', 'div', 'pre', 'h2', 'h3', 'h4', 'h5', 'h6'}
 
@@ -23,6 +24,8 @@ class Article(HTMLParser):
         self.stack = []
         self.ids = set()
         self.images = []
+        self.videos = []
+        self.posters = []
         self.links = []
         self.parts = []
         self.codes = []
@@ -41,6 +44,14 @@ class Article(HTMLParser):
         if tag == 'img':
             assert attrs.get('alt'), 'image missing alternative text'
             self.images.append(attrs['src'])
+        if tag == 'video':
+            assert attrs.get('poster'), 'video missing poster image'
+            self.posters.append(attrs['poster'])
+            if attrs.get('src'):
+                self.videos.append(attrs['src'])
+        if tag == 'source' and 'video' in self.stack:
+            assert attrs.get('src'), 'video source missing src'
+            self.videos.append(attrs['src'])
         if tag == 'a':
             # Reject ambiguous attributes even on Python versions that preserve &section.
             assert not re.search(r'&(?![A-Za-z][A-Za-z0-9]*;|#(?:[0-9]+|[xX][0-9A-Fa-f]+);)', self.get_starttag_text()), 'unescaped ampersand in link attributes (use &amp;)'
@@ -93,6 +104,9 @@ def source_evidence(module, nodes, source, *, include_code_captions=True):
                     continue
                 if name == 'lecturefig':
                     counts['images'] += 1
+                    args = args[-1:]
+                elif name == 'lectureanim':
+                    counts['videos'] += 1
                     args = args[-1:]
                 elif name == 'includegraphics':
                     counts['images'] += 1
@@ -177,6 +191,8 @@ def main():
         parsed.close()
         assert not parsed.stack, f'{identity}: unclosed elements {parsed.stack}'
         assert len(parsed.images) == entry['sourceFigureRefs'] == entry['inlineImages'], f'{identity}: figure count mismatch'
+        assert len(parsed.videos) == entry.get('sourceAnimationRefs', 0) == entry.get('animations', 0), f'{identity}: animation count mismatch'
+        assert len(parsed.posters) == len(parsed.videos), f'{identity}: animation poster count mismatch'
         assert len(parsed.codes) == entry['sourceCodeBlocks'], f'{identity}: code count mismatch'
         assert all(item['id'] in parsed.ids for item in entry['toc']), f'{identity}: missing TOC anchors'
         assert all(item['title'].strip() for item in entry['toc']), f'{identity}: empty TOC heading'
@@ -184,11 +200,18 @@ def main():
         assert not re.search(r'<tr>\s*(?:<t[hd]>\s*</t[hd]>\s*)+</tr>', text), f'{identity}: empty table row'
         assert parsed.counts['math'] == entry['equations'], f'{identity}: duplicated or missing equations'
         assert parsed.counts['course-source-callout'] == entry['callouts'], f'{identity}: callout count mismatch'
-        for source in parsed.images:
+        for source in parsed.images + parsed.posters:
             image = (DIST / source.removeprefix('./')).resolve()
             assert image.is_relative_to(DIST.resolve()), f'{identity}: asset path escapes dist'
             header = image.read_bytes()[:12]
             assert header[:4] == b'RIFF' and header[8:12] == b'WEBP', f'{identity}: invalid WebP {source}'
+        for source in parsed.videos:
+            video = (DIST / source.removeprefix('./')).resolve()
+            assert video.is_relative_to(DIST.resolve()), f'{identity}: video path escapes dist'
+            assert video.is_file(), f'{identity}: missing video {source}'
+            assert video.stat().st_size <= MAX_ANIMATION_BYTES, f'{identity}: video exceeds 2 MB limit {source}'
+            vhead = video.read_bytes()[:16]
+            assert (len(vhead) >= 12 and vhead[4:8] == b'ftyp') or (len(vhead) >= 4 and vhead[:4] == b'\x1a\x45\xdf\xa3'), f'{identity}: invalid MP4/WebM {source}'
         for href in parsed.links:
             if href.startswith('#'):
                 query = parse_qs(urlsplit(href[1:]).query)
@@ -219,11 +242,14 @@ def main():
             assert parsed.counts['course-source-table'] == expected['tables'], f'{identity}: lost tables'
             assert len(entry['toc']) == expected['headings'], f'{identity}: lost headings'
             assert len(parsed.images) == expected['images'], f'{identity}: lost images'
+            assert len(parsed.videos) == expected['videos'], f'{identity}: lost animations'
             totals['sourceTextFragments'] += len(fragments)
             audited_source_articles += 1
         totals['articles'] += 1
         totals['headings'] += len(entry['toc'])
         totals['images'] += len(parsed.images)
+        if parsed.videos:
+            totals['videos'] += len(parsed.videos)
         totals['formulas'] += parsed.counts['math']
         totals['codeBlocks'] += len(parsed.codes)
         totals['callouts'] += parsed.counts['course-source-callout']

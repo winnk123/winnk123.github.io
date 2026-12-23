@@ -1074,6 +1074,7 @@ class ArticleRenderer:
         if name == "lectureanim":
             if len(args) < 3:
                 raise ValueError(f"Malformed \\lectureanim in lecture {self.lecture_number:02d}")
+            width_arg = args[0] if len(args) >= 4 else None
             poster_arg, video_arg, caption_arg = args[-3], args[-2], args[-1]
             poster_name = group_text(poster_arg)
             video_name = group_text(video_arg)
@@ -1083,8 +1084,16 @@ class ArticleRenderer:
             self.stats["animations"] += 1
             caption_text = unescape(re.sub(r"<[^>]+>", "", caption))
             width, height = self.image_sizes[poster_src]
+            anim_classes = ["course-animation-figure"]
+            if width_arg is not None:
+                width_spec = self.source[width_arg.pos:width_arg.pos + width_arg.len].strip()
+                m_w = re.search(r"(0?\.\d+|1(?:\.0+)?)\s*\\(?:textwidth|linewidth|columnwidth)", width_spec)
+                if m_w:
+                    pct = max(45, min(100, int(round(float(m_w.group(1)) * 20) * 5)))
+                    if pct <= 75:
+                        anim_classes.append(f"fig-w-{pct}")
             return (
-                '<figure class="course-animation-figure">'
+                f'<figure class="{" ".join(anim_classes)}">'
                 '<div class="course-animation-stage">'
                 f'<video class="course-animation-video" controls loop muted playsinline preload="metadata" poster="{escape(poster_src, quote=True)}" width="{width}" height="{height}" aria-label="{escape(caption_text, quote=True)}">'
                 f'<source src="{escape(video_src, quote=True)}" type="{escape(mime, quote=True)}">'

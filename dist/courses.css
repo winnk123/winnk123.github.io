@@ -100,6 +100,13 @@
 .course-source-figure.fig-w-85 img{max-width:min(100%,85%)}
 .course-source-figure.fig-w-90 img{max-width:min(100%,90%)}
 .course-animation-stage{position:relative;overflow:hidden;border-radius:6px;background:#000;line-height:0}
+.course-animation-figure.fig-w-45 .course-animation-stage{max-width:min(100%,45%);margin:0 auto}
+.course-animation-figure.fig-w-50 .course-animation-stage{max-width:min(100%,50%);margin:0 auto}
+.course-animation-figure.fig-w-55 .course-animation-stage{max-width:min(100%,55%);margin:0 auto}
+.course-animation-figure.fig-w-60 .course-animation-stage{max-width:min(100%,60%);margin:0 auto}
+.course-animation-figure.fig-w-65 .course-animation-stage{max-width:min(100%,65%);margin:0 auto}
+.course-animation-figure.fig-w-70 .course-animation-stage{max-width:min(100%,70%);margin:0 auto}
+.course-animation-figure.fig-w-75 .course-animation-stage{max-width:min(100%,75%);margin:0 auto}
 .course-animation-video{display:block;width:100%;height:auto;max-height:620px;background:#000}
 .course-animation-badge{position:absolute;top:10px;right:12px;padding:3px 9px;border-radius:999px;background:rgba(15,24,18,.78);border:1px solid rgba(255,255,255,.18);color:#e8f2e8;font-size:11px;line-height:1.4;letter-spacing:.4px;pointer-events:none}
 .course-source-figure figcaption,.course-figure-group figcaption,.course-subfigure figcaption,.course-animation-figure figcaption{margin-top:10px;color:#627065;font-size:12.5px;line-height:1.75}

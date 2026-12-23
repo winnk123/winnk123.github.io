@@ -559,6 +559,7 @@ class ArticleRenderer:
         self.context = make_context()
         self.footnotes: list[str] = []
         self.figure_cache: dict[str, str] = {}
+        self.animated_figures: set[str] = set()
         self.animation_cache: dict[str, str] = {}
         self.image_sizes: dict[str, tuple[int, int]] = {}
         self.toc: list[dict] = []
@@ -692,30 +693,53 @@ class ArticleRenderer:
         if source_key in self.figure_cache:
             return self.figure_cache[source_key]
 
-        digest = hashlib.sha1(source_file.read_bytes()).hexdigest()[:8]
+        # Preserve animated WebP figures for Web when the source is an animated WebP
+        # or when a sibling animated <stem>.webp accompanies a static PDF fallback (e.g. PNG).
+        def _is_animated_webp(path: Path) -> bool:
+            if not path.is_file() or path.suffix.lower() != ".webp":
+                return False
+            head = path.read_bytes()[:128]
+            return head[:4] == b"RIFF" and head[8:12] == b"WEBP" and b"ANIM" in head
+
+        animated_source: Path | None = None
+        if _is_animated_webp(source_file):
+            animated_source = source_file
+        else:
+            sibling_webp = source_file.with_suffix(".webp")
+            if _is_animated_webp(sibling_webp):
+                animated_source = sibling_webp
+
+        payload_source = animated_source or source_file
+        digest = hashlib.sha1(payload_source.read_bytes()).hexdigest()[:8]
         output_name = f"{slug(source_file.stem)}-{digest}.webp"
         destination = self.asset_dir / output_name
         destination.parent.mkdir(parents=True, exist_ok=True)
 
-        with tempfile.TemporaryDirectory(prefix="atlas-course-figure-") as temp_dir:
-            temp_dir = Path(temp_dir)
-            image_input = source_file
-            if source_file.suffix.lower() == ".pdf":
-                prefix = temp_dir / "page"
+        if animated_source is not None:
+            shutil.copy2(animated_source, destination)
+        else:
+            with tempfile.TemporaryDirectory(prefix="atlas-course-figure-") as temp_dir:
+                temp_dir = Path(temp_dir)
+                image_input = source_file
+                if source_file.suffix.lower() == ".pdf":
+                    prefix = temp_dir / "page"
+                    subprocess.run(
+                        ["pdftoppm", "-f", "1", "-l", "1", "-singlefile", "-png", "-scale-to", str(MAX_IMAGE_EDGE), str(source_file), str(prefix)],
+                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                    )
+                    image_input = prefix.with_suffix(".png")
+                    self.stats["pdfFiguresConverted"] += 1
                 subprocess.run(
-                    ["pdftoppm", "-f", "1", "-l", "1", "-singlefile", "-png", "-scale-to", str(MAX_IMAGE_EDGE), str(source_file), str(prefix)],
+                    ["convert", str(image_input), "-auto-orient", "-strip", "-resize", f"{MAX_IMAGE_EDGE}x{MAX_IMAGE_EDGE}>", "-quality", str(WEBP_QUALITY), str(destination)],
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                 )
-                image_input = prefix.with_suffix(".png")
-                self.stats["pdfFiguresConverted"] += 1
-            subprocess.run(
-                ["convert", str(image_input), "-auto-orient", "-strip", "-resize", f"{MAX_IMAGE_EDGE}x{MAX_IMAGE_EDGE}>", "-quality", str(WEBP_QUALITY), str(destination)],
-                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-            )
 
         relative = f"./assets/courses/{self.course_id}/lecture-{self.lecture_number:02d}/figures/{output_name}"
-        size = subprocess.check_output(["identify", "-format", "%w %h", str(destination)], text=True).split()
+        size_lines = subprocess.check_output(["identify", "-format", "%w %h\n", str(destination)], text=True).strip().splitlines()
+        size = size_lines[0].split()
         self.image_sizes[relative] = (int(size[0]), int(size[1]))
+        if animated_source is not None:
+            self.animated_figures.add(relative)
         self.figure_cache[source_key] = relative
         if count_as_figure:
             self.stats["figures"] += 1
@@ -1042,6 +1066,8 @@ class ArticleRenderer:
                 m_w = re.search(r"(0?\.\d+|1(?:\.0+)?)\s*\\(?:textwidth|linewidth|columnwidth)", width_spec)
                 if m_w:
                     pct = max(45, min(100, int(round(float(m_w.group(1)) * 20) * 5)))
+                    if src in self.animated_figures and height > 0 and (width / height) < 1.25 and pct > 50:
+                        pct = 50
                     if pct < 95:
                         fig_classes.append(f"fig-w-{pct}")
             return f'<figure class="{" ".join(fig_classes)}"><img src="{escape(src, quote=True)}" alt="{escape(caption_text, quote=True)}" width="{width}" height="{height}" loading="lazy"><figcaption>{caption}</figcaption></figure>', True

@@ -4,7 +4,7 @@
   "lectures": [
     {
       "lectureId": "lecture-01",
-      "lead": "本讲作为 Stanford CS25 Transformers United V6 开篇导论，系统重温缩放点积注意力、多头机制、位置编码与残差归一化的设计根基，并串联 2025–2026 年围绕语言习得、RAG 缩放律、层级课程预训练与世界模型幻觉的前沿研究。",
+      "lead": "本讲作为 Stanford CS25 Transformers United V6 开篇导论，系统重温缩放点积注意力、多头机制、位置编码与残差 LayerNorm 的设计根基，并串联 2025–2026 年围绕语言习得、RAG scaling law、层级课程预训练与世界模型幻觉的前沿研究。",
       "takeaway": "理解 Transformer 的关键不止在于背诵 QKV 矩阵公式，更在于看清并行计算、长程依赖建模与硬件亲和性如何共同塑造现代基础模型的设计空间。"
     },
     {

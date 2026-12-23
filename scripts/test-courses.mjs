@@ -143,8 +143,8 @@ assert.ok(element('course-article-body').innerHTML.includes('course=gse&amp;lect
 render('course=cs25-v6');
 assert.equal(element('course-home-view').hidden,false);
 assert.ok(element('course-home-origin').innerHTML.includes('Stanford University')&&element('course-home-origin').innerHTML.includes('Spring 2026'));
-assert.equal((element('course-schedule').innerHTML.match(/class="course-schedule-card"/g)||[]).length,7);
-assert.ok(!element('course-schedule').innerHTML.includes('lecture=lecture-03')&&!element('course-schedule').innerHTML.includes('lecture=lecture-07'),'Draft CS25 units 03 and 07 must not be published');
+assert.equal((element('course-schedule').innerHTML.match(/class="course-schedule-card"/g)||[]).length,9);
+assert.ok(element('course-schedule').innerHTML.includes('lecture=lecture-03')&&element('course-schedule').innerHTML.includes('lecture=lecture-07'),'Completed CS25 units 03 and 07 must be published');
 element('course-home-query').value='JEPA';element('course-home-query').listeners.input();
 assert.ok(element('course-schedule').innerHTML.includes('lecture=lecture-02'));
 element('course-home-query').value='';element('course-stage-filter').value='1';element('course-stage-filter').listeners.change();

@@ -1027,17 +1027,24 @@ class ArticleRenderer:
         if name in HEADING_COMMANDS:
             return self.render_heading(node), True
         if name == "lecturefig":
+            width_arg = args[0] if len(args) >= 3 else None
             file_arg = args[-2] if len(args) >= 2 else None
             caption_arg = args[-1] if len(args) >= 1 else None
-            if len(args) >= 3:
-                file_arg, caption_arg = args[-2], args[-1]
             file_name = group_text(file_arg)
             caption = self.render_inline(caption_arg.nodelist) if isinstance(caption_arg, LatexGroupNode) else html_text(group_text(caption_arg))
             src = self.convert_figure(file_name)
             self.stats["inlineImages"] += 1
             caption_text = unescape(re.sub(r"<[^>]+>", "", caption))
             width, height = self.image_sizes[src]
-            return f'<figure class="course-source-figure"><img src="{escape(src, quote=True)}" alt="{escape(caption_text, quote=True)}" width="{width}" height="{height}" loading="lazy"><figcaption>{caption}</figcaption></figure>', True
+            fig_classes = ["course-source-figure"]
+            if width_arg is not None:
+                width_spec = self.source[width_arg.pos:width_arg.pos + width_arg.len].strip()
+                m_w = re.search(r"(0?\.\d+|1(?:\.0+)?)\s*\\(?:textwidth|linewidth|columnwidth)", width_spec)
+                if m_w:
+                    pct = max(45, min(100, int(round(float(m_w.group(1)) * 20) * 5)))
+                    if pct < 95:
+                        fig_classes.append(f"fig-w-{pct}")
+            return f'<figure class="{" ".join(fig_classes)}"><img src="{escape(src, quote=True)}" alt="{escape(caption_text, quote=True)}" width="{width}" height="{height}" loading="lazy"><figcaption>{caption}</figcaption></figure>', True
         if name == "lectureanim":
             if len(args) < 3:
                 raise ValueError(f"Malformed \\lectureanim in lecture {self.lecture_number:02d}")

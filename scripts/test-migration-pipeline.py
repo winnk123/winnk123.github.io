@@ -162,6 +162,7 @@ def step(state):
             html_text = (output_root / "lecture-01.html").read_text(encoding="utf-8")
             self.assertIn("course=cs329z&amp;lecture=lecture-01&amp;section=course-footnote-01-1", html_text)
             self.assertIn("./assets/courses/cs329z/lecture-01/figures/", html_text)
+            self.assertIn('class="course-source-figure fig-w-80"', html_text)
 
             article = self.checker.Article()
             article.feed(html_text)

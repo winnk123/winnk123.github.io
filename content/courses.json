@@ -488,7 +488,7 @@
       "stages": [
         {
           "title": "生成式编程与上下文",
-          "summary": "建立 LLM 与 Agent 心智模型，掌握提示词与上下文工程。",
+          "summary": "建立 LLM 与 Agent 心智模型，掌握 prompt 与上下文工程。",
           "lectures": [
             1,
             2
@@ -579,7 +579,7 @@
           "id": "lecture-02",
           "number": 2,
           "title": "提示词与上下文工程",
-          "summary": "从单句提示词升级为系统化上下文工程，探讨安全边界、规格与停机条件、思维链限制、Skill 蒸馏与长程探索策略。",
+          "summary": "从单句 prompt 升级为系统化上下文工程，探讨安全边界、规格与停机条件、Chain-of-Thought 限制、Skill 蒸馏与长程探索策略。",
           "instructor": "蒋炎岩",
           "date": "2026-09-01",
           "resources": [

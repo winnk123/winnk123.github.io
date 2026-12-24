@@ -2710,10 +2710,10 @@
       "category": "AI Agent",
       "tags": [
         "自我演化",
-        "脚手架与优化",
+        "Harness 与优化",
         "自博弈与环境"
       ],
-      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》全学期 9 讲完整笔记（已完结）。汇集 13 份官方课件与 46 篇一手核心 arXiv 论文（其中 Week 11 官网课件链接留空，严格基于该周 7 篇官方核心论文精读构建），沿“上下文演化 → 脚手架演化 → 模型权重演化 → 交互环境与世界模型演化”四层闭环系统梳理自我改进 AI 谱系。",
+      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》全学期 9 讲完整笔记（已完结）。汇集 13 份官方课件与 46 篇一手核心 arXiv 论文（其中 Week 11 官网课件链接留空，严格基于该周 7 篇官方核心论文精读构建），沿“上下文演化 → Harness 演化 → 模型权重演化 → 交互环境与世界模型演化”四层闭环系统梳理自我改进 AI 谱系。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -2731,7 +2731,7 @@
       "stages": [
         {
           "title": "全景导论与上下文演化",
-          "summary": "确立四层自我演化坐标系，贯通提示与记忆演化（DSPy/GEPA/ACE）及 LLM 程序搜索（FunSearch/AlphaEvolve）。",
+          "summary": "确立四层自我演化坐标系，贯通 prompt 与记忆演化（DSPy/GEPA/ACE）及 LLM 程序搜索（FunSearch/AlphaEvolve）。",
           "lectures": [
             1,
             2,
@@ -2739,7 +2739,7 @@
           ]
         },
         {
-          "title": "脚手架与多 Agent 协同演化",
+          "title": "Harness 与多 Agent 协同演化",
           "summary": "深入记忆/工具/技能、递归语言模型（RLM）、Darwin Gödel Machine、Harness 工程实战与 CORAL 多 Agent 演化。",
           "lectures": [
             4,
@@ -2895,7 +2895,7 @@
               "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/harness_guest.pdf"
             },
             {
-              "label": "Darwin Godel Machine",
+              "label": "Darwin Gödel Machine",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2505.22954"
             },
@@ -3150,8 +3150,8 @@
           "id": "lecture-09",
           "number": 9,
           "title": "Environment Evolution II: World Models & Evolving Evaluation and Rewards",
-          "summary": "基于 Week 11 全部 7 篇官方核心论文，系统贯通 World Models、POET、Genie 交互生成世界、Agent World Model 无限合成环境与动态评测/奖励演化。",
-          "instructor": "Paul Pu Liang",
+          "summary": "基于 Week 11 全部 7 篇官方核心论文，系统贯通 World Models、POET、Genie 与 Dreamer 4 交互世界模型、Agent World Model 无限合成环境，以及 Rubrics as Rewards 与 DR Tulu 演化评测奖励体系。",
+          "instructor": "Paul Liang",
           "date": "2026-11-18",
           "materialsNote": "MIT Fall 2026 日程中 Weeks 11/12/14 课件链接留空，本讲严格依据 Week 11 指定的 7 篇官方核心 arXiv 论文精读构建。",
           "resources": [
@@ -3176,17 +3176,17 @@
               "url": "https://arxiv.org/abs/2402.15391"
             },
             {
-              "label": "arXiv:2509.24527",
+              "label": "Dreamer 4: Training Agents Inside of Scalable World Models",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2509.24527"
             },
             {
-              "label": "arXiv:2507.17746",
+              "label": "Rubrics as Rewards",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2507.17746"
             },
             {
-              "label": "arXiv:2511.19399",
+              "label": "DR Tulu: Reinforcement Learning with Evolving Rubrics for Deep Research",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2511.19399"
             }

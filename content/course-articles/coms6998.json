@@ -14,8 +14,8 @@
     },
     {
       "lectureId": "lecture-03",
-      "lead": "本讲纵贯大规模 LLM 与智能体服务系统的四层创新：拆解 vLLM/PagedAttention 的虚拟分页 KV Cache 管理与 SGLang/RadixAttention 的前缀树复用，深入数据中心级相分离与热电协同能效设计，并剖析多步智能体工作流的调度瓶颈与物理执行计划编译。",
-      "takeaway": "现代服务系统正从“单次无状态请求调度”演进为“面向有状态多步智能体程序的全栈编译器与跨集群热电协同底座”。"
+      "lead": "本讲纵贯大规模 LLM 与Agent服务系统的四层创新：拆解 vLLM/PagedAttention 的虚拟分页 KV Cache 管理与 SGLang/RadixAttention 的前缀树复用，深入数据中心级相分离与热电协同能效设计，并剖析多步Agent工作流的调度瓶颈与物理执行计划编译。",
+      "takeaway": "现代服务系统正从“单次无状态请求调度”演进为“面向有状态多步Agent程序的全栈编译器与跨集群热电协同底座”。"
     },
     {
       "lectureId": "lecture-04",
@@ -24,12 +24,12 @@
     },
     {
       "lectureId": "lecture-05",
-      "lead": "本讲聚焦物理世界中的具身智能与推理服务系统：梳理从直接预测走向生成式、能量模型与组合式推理的构造式泛化范式，剖析世界模型规划与多智能体具身系统的实时约束，并借助 VLA-Perf 与 Roofline 模型对视觉-语言-动作（VLA）模型开展系统级瓶颈审计。",
+      "lead": "本讲聚焦物理世界中的具身智能与推理服务系统：梳理从直接预测走向生成式、能量模型与组合式推理的构造式泛化范式，剖析世界模型规划与多 Agent 具身系统的实时约束，并借助 VLA-Perf 与 Roofline 模型对视觉-语言-动作（VLA）模型开展系统级瓶颈审计。",
       "takeaway": "物理 AI 将毫秒级控制闭环、高维多模态感知与长程推理强耦合在一起，必须在模型组合表达与端侧实时延迟预算之间建立严谨的性能建模。"
     },
     {
       "lectureId": "lecture-06",
-      "lead": "本讲基于公开研讨课件与一手论文，聚焦物理 AI 中的软硬件协同设计与专用架构（注：Week 6 校内 CourseWorks 受限客座课件未收录）：系统拆解面向多智能体具身协同的 ReCA、打通连续轨迹控制的 DaDu-Corki，以及利用时序比特稀疏与推测推理加速扩散 VLA 的 Deltoris。",
+      "lead": "本讲基于公开研讨课件与一手论文，聚焦物理 AI 中的软硬件协同设计与专用架构（注：Week 6 校内 CourseWorks 受限客座课件未收录）：系统拆解面向多 Agent 具身协同的 ReCA、打通连续轨迹控制的 DaDu-Corki，以及利用时序比特稀疏与推测推理加速扩散 VLA 的 Deltoris。",
       "takeaway": "针对具身与扩散动作负载特有的跨帧冗余、轨迹连续性与比特级稀疏开展算法-微架构协同设计，能以远低于通用 GPU 的功耗解锁实时物理智能。"
     },
     {
@@ -39,8 +39,23 @@
     },
     {
       "lectureId": "lecture-08",
-      "lead": "本讲正式转向“AI 赋能计算系统”下半场，聚焦编译器与 GPU 核函数自动生成：深入拆解深度强化学习结合 MCTS 发现更优汇编排序算法的 AlphaDev、进化式编程智能体优化底层基础设施的 AlphaEvolve，以及评估大模型编写高性能 GPU 核函数能力的 KernelBench 基准与瓶颈诊断。",
+      "lead": "本讲正式转向“AI 赋能计算系统”下半场，聚焦编译器与 GPU 核函数自动生成：深入拆解深度强化学习结合 MCTS 发现更优汇编排序算法的 AlphaDev、进化式编程Agent优化底层基础设施的 AlphaEvolve，以及评估大模型编写高性能 GPU 核函数能力的 KernelBench 基准与瓶颈诊断。",
       "takeaway": "AI 赋能底层软件系统的关键在于构造低成本、确定性的性能验证器与进化搜索闭环，让大模型超越“语法正确”迈向逼近手工专家级算子的硬件利用率。"
+    },
+    {
+      "lectureId": "lecture-09",
+      "lead": "特邀 UC Berkeley Sagar Karandikar 教授主讲，聚焦“AI 赋能计算机体系结构”的第一道基石——测量与探索。本讲拆解体系结构基准 QuArch 与 ArchEval 对 Agent 硬件推理能力的诊断、CHIA 软硬件协同探索平台、Concorde 组合式 CPU 性能建模，以及 ArchGym、LLM-DSE、AgentDSE 与 ArchAgent 的自主设计空间搜索闭环。",
+      "takeaway": "让 AI 充当计算机体系结构师的关键不是让大模型凭空背诵微架构参数，而是将周期精确仿真器、分析性能模型与自动化基准封装成可验证的闭环工具环境。"
+    },
+    {
+      "lectureId": "lecture-10",
+      "lead": "特邀 Harvard Vijay Janapa Reddi 教授与 Shvetank Prakash 深入阐释“体系结构 2.0（Architecture 2.0）”愿景：从芯片设计空间爆炸与围城困境出发，剖析《Computer Architecture's AlphaZero Moment》提出的自动化创意工厂与严苛验证试炼场，并细读 Agentic Architect 在缓存替换、L1D/L2 预取与分支预测微架构演进中的实证突破。",
+      "takeaway": "体系结构 2.0 正将微架构创新从依赖资深架构师多年手工试错，转化为由 LLM 语义先验与确定性硬件仿真试炼场共同驱动的可扩展自主发现范式。"
+    },
+    {
+      "lectureId": "lecture-11",
+      "lead": "作为全课技术收官与总览，本讲下潜至芯片设计最底层的 RTL 代码生成、形式化验证与物理布局布线：系统拆解 ChipNeMo 领域适配大模型、VerilogEval 与 CVDP 硬件评测、AssertLLM 与 VeriMaAS 多 Agent 验证流、ChatEDA 自主脚本编排、Redwood 两周端到端 AI 设计前沿加速器，并贯通全学期“AI as Workload ⇄ AI as Designer”双向闭环。",
+      "takeaway": "从高层架构探索到 RTL 与物理版图实现，AI 赋能芯片设计正加速跨越原型演示期；把领域语料适配、形式化/仿真验证器与多 Agent 迭代编排融合进 EDA 主流程，将重塑下一代算力基础设施的供给速度。"
     }
   ]
 }

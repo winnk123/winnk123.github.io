@@ -1352,7 +1352,7 @@
         "推理与自博弈",
         "架构与安全"
       ],
-      "summary": "Georgia Institute of Technology 2026 春季 Wei Xu 教授研究生前沿研讨课《CS 8803-LLM》全学期 23 讲完整笔记。基于官方 37 份研讨课件与 40+ 篇一手 arXiv 论文精读，系统贯通预训练数据与嵌入表征、稀疏 MoE 与高效注意力、推理强化学习与自博弈、线性与扩散新架构、安全与机理可解释性、不确定性校准及精度缩放定律。",
+      "summary": "Georgia Institute of Technology 2026 春季 Wei Xu 教授研究生前沿研讨课《CS 8803-LLM》全学期 23 讲完整笔记。基于官方 37 份研讨课件与 40+ 篇一手 arXiv 论文精读，系统贯通预训练数据与嵌入表征、稀疏 MoE 与高效注意力、推理强化学习与自博弈、线性与扩散新架构、安全与机理可解释性、不确定性校准及精度 scaling law。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -1374,8 +1374,8 @@
           ]
         },
         {
-          "title": "概率推理、对齐与智能体基础设施",
-          "summary": "贯通贝叶斯信念推断、DPO 与探索型智能体、工作流记忆、OpenHands SDK 与高效长上下文注意力。",
+          "title": "概率推理、对齐与 Agent 基础设施",
+          "summary": "贯通贝叶斯信念推断、DPO 与探索型 Agent、工作流记忆、OpenHands SDK 与高效长上下文注意力。",
           "lectures": [
             6,
             7,
@@ -1406,7 +1406,7 @@
           ]
         },
         {
-          "title": "安全、机理可解释、校准与缩放定律",
+          "title": "安全、机理可解释、校准与 scaling law",
           "summary": "覆盖涌现失对齐与安全注意力头、TopK SAE 与 Crosscoder、主动消歧与置信度路由及 Chinchilla 与精度缩放律。",
           "lectures": [
             20,
@@ -1429,7 +1429,7 @@
           "id": "lecture-01",
           "number": 1,
           "title": "Course Overview: 2025–2026 LLM Landscape and Research Methodology",
-          "summary": "全景鸟瞰 2025–2026 大语言模型技术版图，系统梳理预训练、推理、智能体与安全脉络，并结合 Jason Eisner 指南建立前沿论文精读方法论。",
+          "summary": "全景鸟瞰 2025–2026 大语言模型技术版图，系统梳理预训练、推理、Agent 与安全脉络，并结合 Jason Eisner 指南建立前沿论文精读方法论。",
           "instructor": "Wei Xu",
           "date": "2026-01-12",
           "resources": [
@@ -1589,7 +1589,7 @@
           "id": "lecture-07",
           "number": 7,
           "title": "Reasoning and Alignment: DPO and Generally Curious Agents",
-          "summary": "完整推导直接偏好优化（DPO）的闭式重参数化与隐式奖励机制，并结合 PAPRIKA 探讨交互式探索与信息增益驱动的好奇智能体。",
+          "summary": "完整推导直接偏好优化（DPO）的闭式重参数化与隐式奖励机制，并结合 PAPRIKA 探讨交互式探索与信息增益驱动的好奇 Agent。",
           "instructor": "Wei Xu",
           "date": "2026-02-18",
           "resources": [
@@ -1649,7 +1649,7 @@
           "id": "lecture-09",
           "number": 9,
           "title": "Long-Context: Efficient Streaming Language Models with Attention Sinks",
-          "summary": "深度剖析 Attention Sinks 成因与 StreamingLLM 滚动 KV 缓存机制，打通 400 万词元流式推理及 Softpick 等无汇聚注意力演进。",
+          "summary": "深度剖析 Attention Sinks 成因与 StreamingLLM 滚动 KV cache 机制，打通 400 万token流式推理及 Softpick 等无汇聚注意力演进。",
           "instructor": "Wei Xu",
           "date": "2026-02-25",
           "resources": [
@@ -1669,7 +1669,7 @@
           "id": "lecture-10",
           "number": 10,
           "title": "Attention: DeepSeek-V3.2 and TransMLA",
-          "summary": "精读 DeepSeek-V3.2 的闪电索引器稀疏注意力（DSA）与可扩展智能体 RL，以及 TransMLA 将现有 GQA 模型高效迁移为 MLA 的数学方法。",
+          "summary": "精读 DeepSeek-V3.2 的闪电索引器稀疏注意力（DSA）与可扩展 Agent RL，以及 TransMLA 将现有 GQA 模型高效迁移为 MLA 的数学方法。",
           "instructor": "Wei Xu",
           "date": "2026-03-02",
           "resources": [
@@ -1729,7 +1729,7 @@
           "id": "lecture-12",
           "number": 12,
           "title": "Reasoning Systems: Optimas for Compound AI Systems",
-          "summary": "精读 Optimas 复合 AI 系统全局对齐局部奖励函数框架，统一优化包含异构提示词、权重与超参数的复杂多组件智能体流水线。",
+          "summary": "精读 Optimas 复合 AI 系统全局对齐局部奖励函数框架，统一优化包含异构 prompt、权重与超参数的复杂多组件Agent流水线。",
           "instructor": "Wei Xu",
           "date": "2026-03-09",
           "resources": [
@@ -1749,7 +1749,7 @@
           "id": "lecture-13",
           "number": 13,
           "title": "Reasoning for Code: Code World Model (CWM)",
-          "summary": "深入剖析 Meta FAIR 32B 代码世界模型（CWM）：从可追踪 Python 执行轨迹与多阶段异步 RL 走向具备神经调试能力的软件智能体。",
+          "summary": "深入剖析 Meta FAIR 32B 代码世界模型（CWM）：从可追踪 Python 执行轨迹与多阶段异步 RL 走向具备神经调试能力的软件 Agent。",
           "instructor": "Wei Xu",
           "date": "2026-03-11",
           "resources": [
@@ -1989,7 +1989,7 @@
           "id": "lecture-22",
           "number": 22,
           "title": "Calibration: Active Task Disambiguation and Confidence Token Routing",
-          "summary": "统一建模任务意图不确定性与模型认知不确定性：精读期望信息增益主动任务消歧（ATD）与置信度词元路由（Self-REF）。",
+          "summary": "统一建模任务意图不确定性与模型认知不确定性：精读期望信息增益主动任务消歧（ATD）与置信度token路由（Self-REF）。",
           "instructor": "Wei Xu",
           "date": "2026-04-20",
           "resources": [
@@ -2019,7 +2019,7 @@
           "id": "lecture-23",
           "number": 23,
           "title": "Scaling Laws: Precision Scaling Laws and Chinchilla Compute-Optimal Training",
-          "summary": "作为课程收官之讲，贯通 Chinchilla 计算最优训练缩放律（N, D）与精度缩放定律（N, D, P），推导过训练量化退化临界点与 7–8 bit 计算最优精度。",
+          "summary": "作为课程收官之讲，贯通 Chinchilla 计算最优训练缩放律（N, D）与精度 scaling law（N, D, P），推导过训练量化退化临界点与 7–8 bit 计算最优精度。",
           "instructor": "Wei Xu",
           "date": "2026-04-22",
           "resources": [
@@ -2054,13 +2054,13 @@
       "subtitle": "Engineering AI Agents",
       "provider": "Stanford University",
       "term": "Fall 2026",
-      "category": "AI 智能体",
+      "category": "AI Agent",
       "tags": [
-        "智能体工程",
+        "Agent 工程",
         "评测与数据",
         "安全与前沿"
       ],
-      "summary": "Stanford University 2026 秋季《CS 329Z: Engineering AI Agents》全学期 19 讲完整笔记。由 Diyi Yang、Michael Ryan、John Yang 联袂 Andrew Ng、Terminal-Bench 与 SWE-bench 核心作者讲授，完整贯通模型与检索基石、工具与框架编排、记忆与多智能体架构、提示与权重优化、数据与评测基建、安全护栏以及编程与主动式智能体前沿。",
+      "summary": "Stanford University 2026 秋季《CS 329Z: Engineering AI Agents》全学期 19 讲完整笔记。由 Diyi Yang、Michael Ryan、John Yang 联袂 Andrew Ng、Terminal-Bench 与 SWE-bench 核心作者讲授，完整贯通模型与检索基石、工具与框架编排、记忆与多 Agent 架构、提示与权重优化、数据与评测基建、安全护栏以及编程与主动式Agent前沿。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -2072,12 +2072,12 @@
           "label": "Lecture 5 框架实战代码仓库",
           "kind": "repository",
           "url": "https://github.com/stanford-cs329z/lecture5-frameworks",
-          "description": "第 5 讲官方 DSPy、LangGraph 与手写智能体循环对照代码"
+          "description": "第 5 讲官方 DSPy、LangGraph 与手写Agent循环对照代码"
         }
       ],
       "stages": [
         {
-          "title": "智能体基础、检索与工具调用",
+          "title": "Agent 基础、检索与工具调用",
           "summary": "建立复合 AI 系统心智模型，掌握 LLM 构建者底层机制、RAG 管线与函数调用契约。",
           "lectures": [
             1,
@@ -2087,8 +2087,8 @@
           ]
         },
         {
-          "title": "编排框架、设计模式、记忆与多智能体",
-          "summary": "拆解 DSPy/LangGraph/Harnesses、控制流与上下文模式、认知记忆架构与多智能体协同。",
+          "title": "编排框架、设计模式、记忆与多 Agent",
+          "summary": "拆解 DSPy/LangGraph/Harnesses、控制流与上下文模式、认知记忆架构与多 Agent 协同。",
           "lectures": [
             5,
             6,
@@ -2098,7 +2098,7 @@
         },
         {
           "title": "优化、轨迹数据与评测基准",
-          "summary": "纵贯提示与权重优化、Terminal-Bench 终端评测、智能体数据采集清洗与评测方法论。",
+          "summary": "纵贯提示与权重优化、Terminal-Bench 终端评测、Agent 数据采集清洗与评测方法论。",
           "lectures": [
             9,
             10,
@@ -2108,8 +2108,8 @@
           ]
         },
         {
-          "title": "一线对谈、裁判基建、安全与前沿智能体",
-          "summary": "融合 Andrew Ng 与 SWE-bench 对谈、LLM/Agent-as-a-Judge、安全护栏、代码与主动式智能体。",
+          "title": "一线对谈、裁判基建、安全与前沿 Agent",
+          "summary": "融合 Andrew Ng 与 SWE-bench 对谈、LLM/Agent-as-a-Judge、安全护栏、代码与主动式 Agent。",
           "lectures": [
             14,
             15,
@@ -2133,7 +2133,7 @@
           "id": "lecture-01",
           "number": 1,
           "title": "Introduction — What Are Agentic Systems?",
-          "summary": "建立智能体系统的整体坐标系，拆解规划、推理、记忆与工具四大核心能力及复合式 AI 三层工程栈。",
+          "summary": "建立Agent系统的整体坐标系，拆解规划、推理、记忆与工具四大核心能力及复合式 AI 三层工程栈。",
           "instructor": "Diyi Yang",
           "date": "2026-09-23",
           "resources": [
@@ -2283,7 +2283,7 @@
           "id": "lecture-06",
           "number": 6,
           "title": "Agent Design Patterns & Scaffolds",
-          "summary": "从软件工程设计模式视角梳理工作流—智能体光谱、推理行动循环与上下文裁剪压缩脚手架模式。",
+          "summary": "从软件工程设计模式视角梳理工作流—Agent 光谱、推理行动循环与上下文裁剪压缩脚手架模式。",
           "instructor": "Michael Ryan",
           "date": "2026-10-12",
           "resources": [
@@ -2353,7 +2353,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "Multi-Agent Systems",
-          "summary": "剖析单/多智能体边界、编排拓扑与通信税定量扩展律，并深入 MCP/A2A 互操作与涌现协作风险。",
+          "summary": "剖析单/多 Agent 边界、编排拓扑与通信税定量扩展律，并深入 MCP/A2A 互操作与涌现协作风险。",
           "instructor": "Michael Ryan",
           "date": "2026-10-19",
           "resources": [
@@ -2388,7 +2388,7 @@
           "id": "lecture-09",
           "number": 9,
           "title": "Optimization: Prompts vs. Weights",
-          "summary": "对比提示上下文优化（DSPy/TextGrad/GEPA）与权重优化（SFT/RLVR/蒸馏），前瞻智能体自主优化。",
+          "summary": "对比提示上下文优化（DSPy/TextGrad/GEPA）与权重优化（SFT/RLVR/蒸馏），前瞻Agent自主优化。",
           "instructor": "Michael Ryan",
           "date": "2026-10-21",
           "resources": [
@@ -2448,7 +2448,7 @@
           "id": "lecture-11",
           "number": 11,
           "title": "What Data Do Agents Need?",
-          "summary": "剖析轨迹、环境与奖励验证三大智能体数据支柱，系统对比人工演示、数字资产挖掘与环境仿真路线。",
+          "summary": "剖析轨迹、环境与奖励验证三大Agent数据支柱，系统对比人工演示、数字资产挖掘与环境仿真路线。",
           "instructor": "John Yang",
           "date": "2026-10-28",
           "resources": [
@@ -2503,7 +2503,7 @@
           "id": "lecture-13",
           "number": 13,
           "title": "Evaluation Fundamentals & Benchmark Design",
-          "summary": "建立智能体评测方法论，直面 Goodhart 定律与数据污染暗面，形式化拆解任务构造与评测协议。",
+          "summary": "建立Agent评测方法论，直面 Goodhart 定律与数据污染暗面，形式化拆解任务构造与评测协议。",
           "instructor": "John Yang",
           "date": "2026-11-04",
           "resources": [
@@ -2533,7 +2533,7 @@
           "id": "lecture-14",
           "number": 14,
           "title": "Fireside Chat with Andrew Ng",
-          "summary": "Andrew Ng 炉边深度对谈：错误分析纪律、锯齿状智能、代码智能体时代能力重构与 AI 原生教育。",
+          "summary": "Andrew Ng 炉边深度对谈：错误分析纪律、锯齿状智能、代码Agent时代能力重构与 AI 原生教育。",
           "instructor": "Andrew Ng, Diyi Yang",
           "date": "2026-11-09",
           "resources": [
@@ -2600,7 +2600,7 @@
           "id": "lecture-17",
           "number": 17,
           "title": "Agent Safety & Guardrails",
-          "summary": "建立智能体安全威胁模型，覆盖自主事故、提示注入、隐私泄露（PrivacyLens）、合谋与护栏纵深防御。",
+          "summary": "建立Agent安全威胁模型，覆盖自主事故、提示注入、隐私泄露（PrivacyLens）、合谋与护栏纵深防御。",
           "instructor": "Diyi Yang",
           "date": "2026-11-18",
           "resources": [
@@ -2640,7 +2640,7 @@
           "id": "lecture-18",
           "number": 18,
           "title": "Coding & Software Agents",
-          "summary": "回溯程序综合到软件工程智能体演进，深入 SWE-agent 的 ACI 接口设计、OpenHands 事件流与基准谱系。",
+          "summary": "回溯程序综合到软件工程Agent演进，深入 SWE-agent 的 ACI 接口设计、OpenHands 事件流与基准谱系。",
           "instructor": "John Yang",
           "date": "2026-11-30",
           "resources": [
@@ -2658,15 +2658,20 @@
               "label": "OpenHands",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2407.16741"
+            },
+            {
+              "label": "Stanford Online Recording (YouTube)",
+              "kind": "video",
+              "url": "https://youtu.be/kx6314HoVPI"
             }
           ],
-          "materialsNote": "截至 2026-12-03 官方已发布完整 PDF 课件，Stanford Online 录像尚未上线；笔记基于官方课件与 SWE-agent/OpenHands 一手论文撰写。"
+          "materialsNote": "官方 PDF 课件与 Stanford Online 录像均已上线；本讲结合官方课件与 SWE-agent/OpenHands 一手论文精读整理。"
         },
         {
           "id": "lecture-19",
           "number": 19,
           "title": "Proactive Agents",
-          "summary": "剖析常驻主动式智能体的 Horvitz 介入效用理论、通用用户建模（GUM/GUMBO）、下一动作预测与端侧隐私。",
+          "summary": "剖析常驻主动式Agent的 Horvitz 介入效用理论、通用用户建模（GUM/GUMBO）、下一动作预测与端侧隐私。",
           "instructor": "Diyi Yang",
           "date": "2026-12-02",
           "resources": [
@@ -2684,12 +2689,17 @@
               "label": "Learning Next Action Predictors from Human-Computer Interaction",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2603.05923"
+            },
+            {
+              "label": "Stanford Online Recording (YouTube)",
+              "kind": "video",
+              "url": "https://youtu.be/qGPH0rxoBwE"
             }
           ],
-          "materialsNote": "截至 2026-12-03 官方已发布完整 PDF 课件，Stanford Online 录像尚未上线；笔记基于官方课件与 GUM/LongNAP 一手论文撰写。"
+          "materialsNote": "官方 PDF 课件与 Stanford Online 录像均已上线；本讲结合官方课件与 GUM/LongNAP 一手论文精读整理。"
         }
       ],
-      "displayTitle": "AI 智能体系统工程"
+      "displayTitle": "AI Agent 系统工程"
     },
     {
       "id": "mas-s62",
@@ -2697,13 +2707,13 @@
       "subtitle": "Self-Evolving AI (How to AI an AI)",
       "provider": "Massachusetts Institute of Technology",
       "term": "Fall 2026",
-      "category": "AI 智能体",
+      "category": "AI Agent",
       "tags": [
         "自我演化",
         "脚手架与优化",
         "自博弈与环境"
       ],
-      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》已发布全部 8 讲完整笔记（持续更新中）。汇集 13 份官方课件与 39 篇一手核心 arXiv 论文，沿“上下文演化 → 脚手架演化 → 模型权重演化 → 交互环境演化”四层闭环系统梳理自我改进 AI 谱系。",
+      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》全学期 9 讲完整笔记（已完结）。汇集 13 份官方课件与 46 篇一手核心 arXiv 论文（其中 Week 11 官网课件链接留空，严格基于该周 7 篇官方核心论文精读构建），沿“上下文演化 → 脚手架演化 → 模型权重演化 → 交互环境与世界模型演化”四层闭环系统梳理自我改进 AI 谱系。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -2729,20 +2739,21 @@
           ]
         },
         {
-          "title": "脚手架与多智能体协同演化",
-          "summary": "深入记忆/工具/技能、递归语言模型（RLM）、Darwin Gödel Machine、Harness 工程实战与 CORAL 多智能体演化。",
+          "title": "脚手架与多 Agent 协同演化",
+          "summary": "深入记忆/工具/技能、递归语言模型（RLM）、Darwin Gödel Machine、Harness 工程实战与 CORAL 多 Agent 演化。",
           "lectures": [
             4,
             5
           ]
         },
         {
-          "title": "模型权重演化、自博弈与环境生成",
-          "summary": "系统推导 RLVR/TTT/SDPO、零数据自博弈（AZR/R-Zero/Goedel-Code-Prover）及自适应合成环境（AutoEnvScaling/SPADE）。",
+          "title": "模型权重演化、自博弈与环境/世界模型演化",
+          "summary": "系统推导 RLVR/TTT/SDPO、零数据自博弈（AZR/R-Zero/Goedel-Code-Prover）、自适应合成环境与世界模型/演化评测。",
           "lectures": [
             6,
             7,
-            8
+            8,
+            9
           ]
         }
       ],
@@ -2759,7 +2770,7 @@
           "id": "lecture-01",
           "number": 1,
           "title": "Course Introduction: Foundation Models, Agents & Self-Evolution",
-          "summary": "从静态基座模型局限出发，回溯六年智能体演进与哥德尔机谱系，建立“上下文—脚手架—模型—环境”四层演化框架。",
+          "summary": "从静态基座模型局限出发，回溯六年Agent演进与哥德尔机谱系，建立“上下文—脚手架—模型—环境”四层演化框架。",
           "instructor": "Paul Liang",
           "date": "2026-09-09",
           "resources": [
@@ -2924,7 +2935,7 @@
           "id": "lecture-05",
           "number": 5,
           "title": "Harness Evolution II: Harness Engineering, Tool/Skill & Multi-Agent Evolution",
-          "summary": "一线 Harness 工程实战：极简循环、SkillsBench 实证、MCP/Hooks 安全纵深防御、多智能体定量扩展律与 CORAL 演化。",
+          "summary": "一线 Harness 工程实战：极简循环、SkillsBench 实证、MCP/Hooks 安全纵深防御、多 Agent 定量扩展律与 CORAL 演化。",
           "instructor": "Ao Qu, Paul Liang",
           "date": "2026-10-14",
           "resources": [
@@ -3134,6 +3145,52 @@
               "url": "https://arxiv.org/abs/2310.11667"
             }
           ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "Environment Evolution II: World Models & Evolving Evaluation and Rewards",
+          "summary": "基于 Week 11 全部 7 篇官方核心论文，系统贯通 World Models、POET、Genie 交互生成世界、Agent World Model 无限合成环境与动态评测/奖励演化。",
+          "instructor": "Paul Pu Liang",
+          "date": "2026-11-18",
+          "materialsNote": "MIT Fall 2026 日程中 Weeks 11/12/14 课件链接留空，本讲严格依据 Week 11 指定的 7 篇官方核心 arXiv 论文精读构建。",
+          "resources": [
+            {
+              "label": "Agent World Model",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.10090"
+            },
+            {
+              "label": "POET",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1901.01753"
+            },
+            {
+              "label": "World Models (Ha & Schmidhuber)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/1803.10122"
+            },
+            {
+              "label": "Genie: Generative Interactive Environments",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.15391"
+            },
+            {
+              "label": "arXiv:2509.24527",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.24527"
+            },
+            {
+              "label": "arXiv:2507.17746",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2507.17746"
+            },
+            {
+              "label": "arXiv:2511.19399",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2511.19399"
+            }
+          ]
         }
       ],
       "displayTitle": "自我演化人工智能"
@@ -3146,11 +3203,11 @@
       "term": "Fall 2026",
       "category": "AI 系统",
       "tags": [
-        "智能体系统",
+        "Agent 系统",
         "GPU 与推理服务",
         "成本与评测"
       ],
-      "summary": "Harvard University 2026 秋季 Juncheng Yang 教授《CS 2680: Modern AI Systems》已发布全部 12 讲完整笔记（持续更新中）。整合 14 份官方 PDF 课件、2 篇官方长文专著与核心论文，前半程纵贯 Claude Code、多智能体编排、上下文/记忆/可靠性、评测与降本增效，后半程直击 Transformer 算术、GPU 核函数编程、连续批处理/PagedAttention/分布式并行与投机解码。",
+      "summary": "Harvard University 2026 秋季 Juncheng Yang 教授《CS 2680: Modern AI Systems》全学期 14 讲完整笔记（已完结）。整合 16 份官方 PDF 课件、官方长文专著与核心论文，前半程纵贯 Claude Code、多 Agent 编排、上下文/记忆/可靠性、评测与降本增效，后半程直击 Transformer 算术、GPU 核函数编程、连续批处理/PagedAttention/分布式并行、投机解码、低比特量化与 Agent 服务系统。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -3161,8 +3218,8 @@
       ],
       "stages": [
         {
-          "title": "现代 AI 系统导论与多智能体工程使用",
-          "summary": "建立全栈可观测系统观，深度解剖 Claude Code 控制平面与 100x 多智能体自治编码实践。",
+          "title": "现代 AI 系统导论与多 Agent 工程使用",
+          "summary": "建立全栈可观测系统观，深度解剖 Claude Code 控制平面与 100x 多 Agent 自治编码实践。",
           "lectures": [
             1,
             2,
@@ -3170,8 +3227,8 @@
           ]
         },
         {
-          "title": "智能体核心系统设计：上下文、协调、记忆与可靠性",
-          "summary": "系统掌握四级上下文治理与 ACI、多智能体扩展定律、MemGPT 虚拟分页记忆与五层故障归因防线。",
+          "title": "Agent 核心系统设计：上下文、协调、记忆与可靠性",
+          "summary": "系统掌握四级上下文治理与 ACI、多 Agent 扩展定律、MemGPT 虚拟分页记忆与五层故障归因防线。",
           "lectures": [
             4,
             5,
@@ -3179,7 +3236,7 @@
           ]
         },
         {
-          "title": "智能体评测基建与成本性能优化",
+          "title": "Agent 评测基建与成本性能优化",
           "summary": "贯通无偏 pass@k/pass^k 统计评测与防泄漏审计、前缀缓存经济学、模型级联路由与关键路径并行。",
           "lectures": [
             7,
@@ -3187,13 +3244,15 @@
           ]
         },
         {
-          "title": "高效 LLM 推理服务、GPU 编程与投机解码",
-          "summary": "完整推导 Roofline 算术、GPU/CUDA/Triton/FlashAttention、连续批处理/PagedAttention/并行与投机解码。",
+          "title": "高效 LLM 推理服务、量化与 Agent 系统",
+          "summary": "完整推导 Roofline 算术、GPU/CUDA/Triton/FlashAttention、连续批处理/PagedAttention、投机解码、低比特量化与 Agent 路由调度。",
           "lectures": [
             9,
             10,
             11,
-            12
+            12,
+            13,
+            14
           ]
         }
       ],
@@ -3250,7 +3309,7 @@
           "id": "lecture-03",
           "number": 3,
           "title": "Agents Use II: 100x Engineer with Multi-Agents",
-          "summary": "结合 Superpowers/Caveman 实战、多智能体并发边界与 16 智能体并行构建 Rust C 编译器案例，勾勒 Software 3.0 范式。",
+          "summary": "结合 Superpowers/Caveman 实战、多 Agent 并发边界与 16 Agent 并行构建 Rust C 编译器案例，勾勒 Software 3.0 范式。",
           "instructor": "Juncheng Yang",
           "date": "2026-09-14",
           "resources": [
@@ -3295,7 +3354,7 @@
           "id": "lecture-05",
           "number": 5,
           "title": "Agents Design II: Multi-Agent Architecture, Coordination, and Communication",
-          "summary": "对比八大经典多智能体拓扑、任务分解与通信失效模式，深入精读 Kim 等人 20 参数混合效应定量扩展规律。",
+          "summary": "对比八大经典多 Agent 拓扑、任务分解与通信失效模式，深入精读 Kim 等人 20 参数混合效应定量扩展规律。",
           "instructor": "Juncheng Yang",
           "date": "2026-09-23",
           "resources": [
@@ -3370,7 +3429,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "Advanced Agent Design I: Cost and Performance Optimization",
-          "summary": "基于 116 亿词元真实遥测建立智能体成本经济学，覆盖 97.6% 缓存主导律、轨迹瘦身、级联路由与投机工具执行。",
+          "summary": "基于 116 亿token真实遥测建立Agent成本经济学，覆盖 97.6% 缓存主导律、轨迹瘦身、级联路由与投机工具执行。",
           "instructor": "Juncheng Yang",
           "date": "2026-10-07",
           "resources": [
@@ -3515,9 +3574,89 @@
               "url": "https://arxiv.org/abs/2607.05147"
             }
           ]
+        },
+        {
+          "id": "lecture-13",
+          "number": 13,
+          "title": "Efficient LLM Serving: Quantization",
+          "summary": "系统推导数值表示与仿射/分组量化误差，纵贯 FP8/MXFP4、LLM.int8() 离群通道分解、GPTQ、AWQ 与 KIVI 2-bit KV cache 量化。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-11-30",
+          "resources": [
+            {
+              "label": "CS 2680 13_llm_serving_quantization.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/13_llm_serving_quantization.pdf"
+            },
+            {
+              "label": "CS 2680 readings/nov-30.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/nov-30.html"
+            },
+            {
+              "label": "FP8 Formats for Deep Learning",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2209.05433"
+            },
+            {
+              "label": "LLM.int8()",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2208.07339"
+            },
+            {
+              "label": "GPTQ",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2210.17323"
+            },
+            {
+              "label": "AWQ",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2306.00978"
+            },
+            {
+              "label": "KIVI: 2bit KV Cache Quantization",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.02750"
+            }
+          ]
+        },
+        {
+          "id": "lecture-14",
+          "number": 14,
+          "title": "Systems for Agents: Routing, Scheduling, Prefix Caching, and Sandboxes",
+          "summary": "面向多轮 Agent 工作负载重构服务基础设施：剖析 Preble 缓存感知路由、Parrot 语义变量与程序级调度、前缀缓存淘汰与隔离沙箱。",
+          "instructor": "Juncheng Yang",
+          "date": "2026-12-02",
+          "resources": [
+            {
+              "label": "CS 2680 14_agent_serving.pdf",
+              "kind": "slides",
+              "url": "https://cs2680.com/slides/14_agent_serving.pdf"
+            },
+            {
+              "label": "CS 2680 readings/dec-02.html",
+              "kind": "reading",
+              "url": "https://cs2680.com/readings/dec-02.html"
+            },
+            {
+              "label": "Preble: Distributed Prompt Scheduling",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2407.00023"
+            },
+            {
+              "label": "SMetric / Agentic Serving Systems",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.08565"
+            },
+            {
+              "label": "Parrot: Semantic Variable Serving",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2405.19888"
+            }
+          ]
         }
       ],
-      "displayTitle": "现代 AI 系统：智能体与系统优化"
+      "displayTitle": "现代 AI 系统：Agent 与系统优化"
     },
     {
       "id": "cs312",
@@ -3531,7 +3670,7 @@
         "架构与泛化",
         "深度理论"
       ],
-      "summary": "Stanford University 2026 秋季 Tatsunori Hashimoto 与 Suhas Kotha 联合讲授《CS 312: Deep Learning Alchemy》全学期 12 讲完整笔记（已完结）。以“可证伪预测即理解”为科学方法论，在 d8 模式生物平台上系统贯通实验方法与缩放定律、优化动力学（NQM、muP、Muon、河谷地形与稳定性边缘 EoS）、架构信号传播与序列混合（mHC、Attention、SSM、深度与秩瓶颈）、数据受限泛化与压缩理论，以及深度策略梯度强化学习。",
+      "summary": "Stanford University 2026 秋季 Tatsunori Hashimoto 与 Suhas Kotha 联合讲授《CS 312: Deep Learning Alchemy》全学期 12 讲完整笔记（已完结）。以“可证伪预测即理解”为科学方法论，在 d8 模式生物平台上系统贯通实验方法与 scaling law、优化动力学（NQM、muP、Muon、河谷地形与稳定性边缘 EoS）、架构信号传播与序列混合（mHC、Attention、SSM、深度与秩瓶颈）、数据受限泛化与压缩理论，以及深度策略梯度强化学习。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -3542,7 +3681,7 @@
       ],
       "stages": [
         {
-          "title": "科学方法、实验基础与缩放定律",
+          "title": "科学方法、实验基础与 scaling law",
           "summary": "建立“预测即理解”范式与 d8 模式生物基线，掌握超参数缩放推导与训练随机性统计检验。",
           "lectures": [
             1,
@@ -3621,7 +3760,7 @@
           "id": "lecture-02",
           "number": 2,
           "title": "Basics: Hyperparameters, Scaling Laws, Stochasticity & Debugging",
-          "summary": "剖析超参数敏感性、Chinchilla 缩放定律核算与外推陷阱、超参数跨尺度缩放推导及训练混沌随机性检验。",
+          "summary": "剖析超参数敏感性、Chinchilla scaling law 核算与外推陷阱、超参数跨尺度缩放推导及训练混沌随机性检验。",
           "instructor": "Tatsunori Hashimoto",
           "date": "2026-09-24",
           "resources": [
@@ -3979,6 +4118,11 @@
               "label": "CS 312 lecture_12.pdf",
               "kind": "slides",
               "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_12.pdf"
+            },
+            {
+              "label": "CS 312 Quiz 7 Answer Slides (RL Phenomena)",
+              "kind": "slides",
+              "url": "https://deep-learning-alchemy.github.io/assets/quizzes/reinforcement_learning_answer_slides.pdf"
             }
           ]
         }
@@ -3997,7 +4141,7 @@
         "具身智能系统",
         "AI 赋能系统"
       ],
-      "summary": "Columbia University 2026 秋季 Zishen Wan 教授《COMS 6998: AI-Native Computing》已公开 Weeks 1–8 完整笔记（持续更新中；注：Week 6 校内 CourseWorks 受限客座课件未收录，严格基于官网公开研讨课件与论文撰写）。围绕“计算赋能 AI”与“AI 赋能计算”双轮主线，纵贯 Roofline 与 FlashAttention、vLLM/SGLang 与智能体服务系统、脉动阵列与 TPU v4 芯片、具身物理 AI 推理与软硬件协同、神经符号加速，以及 AlphaDev/AlphaEvolve/KernelBench 自动系统优化。",
+      "summary": "Columbia University 2026 秋季 Zishen Wan 教授《COMS 6998: AI-Native Computing》全学期全部 11 讲完整笔记（已完结，覆盖 Weeks 1–8 与 10–12；注：Week 6 校内 CourseWorks 受限客座课件未收录，严格基于官网公开研讨课件与论文撰写）。围绕“计算赋能 AI”与“AI 赋能计算”双轮主线，纵贯 Roofline 与 FlashAttention、vLLM/SGLang 与 Agent 服务系统、脉动阵列与 TPU v4、具身物理 AI、神经符号加速，以及编译器/核函数、Architecture 2.0 与 AI 芯片 RTL/物理设计。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -4009,7 +4153,7 @@
       "stages": [
         {
           "title": "AI 原生计算全景、性能建模与服务系统",
-          "summary": "确立双向协同方法论，掌握 Roofline/FlashAttention 及 vLLM/SGLang/智能体工作流服务系统。",
+          "summary": "确立双向协同方法论，掌握 Roofline/FlashAttention 及 vLLM/SGLang/Agent 工作流服务系统。",
           "lectures": [
             1,
             2,
@@ -4031,6 +4175,15 @@
           "lectures": [
             7,
             8
+          ]
+        },
+        {
+          "title": "AI 赋能计算机体系结构、RTL 与芯片物理设计",
+          "summary": "深入 ArchEval/CHIA/ArchGym 体系结构探索、Architecture 2.0 自主架构发现，以及 ChipNeMo/VerilogEval/ChatEDA/Redwood 芯片设计收官。",
+          "lectures": [
+            9,
+            10,
+            11
           ]
         }
       ],
@@ -4102,7 +4255,7 @@
           "id": "lecture-03",
           "number": 3,
           "title": "Serving Systems for LLMs and AI Agents",
-          "summary": "纵贯 vLLM/PagedAttention、SGLang/RadixAttention、数据中心热电与相分离能效及智能体工作流物理计划编译。",
+          "summary": "纵贯 vLLM/PagedAttention、SGLang/RadixAttention、数据中心热电与相分离能效及Agent工作流物理计划编译。",
           "instructor": "Jovan Stojkovic, Zishen Wan",
           "date": "2026-09-25",
           "resources": [
@@ -4257,7 +4410,7 @@
           "id": "lecture-06",
           "number": 6,
           "title": "Physical AI II: Hardware-Software Co-Design and Architecture",
-          "summary": "基于公开研讨资料系统解剖物理 AI 软硬件协同架构：多智能体协同 ReCA、连续轨迹 DaDu-Corki 与稀疏扩散 Deltoris。",
+          "summary": "基于公开研讨资料系统解剖物理 AI 软硬件协同架构：多 Agent 协同 ReCA、连续轨迹 DaDu-Corki 与稀疏扩散 Deltoris。",
           "instructor": "Zishen Wan (Public Seminar Materials)",
           "date": "2026-10-16",
           "resources": [
@@ -4342,7 +4495,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "AI for Software Systems: Compilers and GPU Kernels",
-          "summary": "聚焦 AI 赋能底层软件与核函数优化，深度拆解 AlphaDev 汇编发现、AlphaEvolve 进化智能体与 KernelBench 诊断。",
+          "summary": "聚焦 AI 赋能底层软件与核函数优化，深度拆解 AlphaDev 汇编发现、AlphaEvolve 进化Agent与 KernelBench 诊断。",
           "instructor": "Zishen Wan",
           "date": "2026-10-30",
           "resources": [
@@ -4392,6 +4545,111 @@
               "url": "https://arxiv.org/abs/2503.15669"
             }
           ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
+          "title": "AI for Computer Architecture I: Measuring and Exploring",
+          "summary": "特邀 Sagar Karandikar 剖析 AI 体系结构测量与探索：纵贯 QuArch/ArchEval 评测、CHIA 软硬件协同平台、Concorde 建模与 AgentDSE/ArchAgent。",
+          "instructor": "Sagar Karandikar",
+          "date": "2026-11-13",
+          "resources": [
+            {
+              "label": "Week 10 Guest Slides (Prof. Sagar Karandikar)",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/week10-guest-sagar-karandikar.pdf"
+            },
+            {
+              "label": "ArchEval",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.03601"
+            },
+            {
+              "label": "CHIA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2606.27350"
+            },
+            {
+              "label": "ArchAgent",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.22425"
+            },
+            {
+              "label": "ArchGym",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2306.08888"
+            },
+            {
+              "label": "QuArch",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2510.22087"
+            }
+          ]
+        },
+        {
+          "id": "lecture-10",
+          "number": 10,
+          "title": "AI for Computer Architecture II: Architecture 2.0",
+          "summary": "特邀 Vijay Janapa Reddi 与 Shvetank Prakash 阐释 Architecture 2.0 范式：从设计空间围城、AlphaZero 时刻到 Agentic Architect 微架构演化。",
+          "instructor": "Vijay Janapa Reddi & Shvetank Prakash",
+          "date": "2026-11-20",
+          "resources": [
+            {
+              "label": "Week 11 Guest Slides (Architecture 2.0)",
+              "kind": "slides",
+              "url": "https://docs.google.com/presentation/d/1W7Fr_Z5Khd-sqk2ptYqLlYQLp_CHFfo2mKZTQtLiMio/edit?usp=sharing"
+            },
+            {
+              "label": "Computer Architecture's AlphaZero Moment",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2604.03312"
+            },
+            {
+              "label": "Agentic Architect",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2604.25083"
+            }
+          ]
+        },
+        {
+          "id": "lecture-11",
+          "number": 11,
+          "title": "AI for RTL and Chip Physical Design",
+          "summary": "聚焦 AI 赋能 RTL 生成验证与 EDA 物理设计，深度解析 ChipNeMo、VerilogEval/CVDP、AssertLLM/VeriMaAS、ChatEDA、Redwood 及全课总结。",
+          "instructor": "Zishen Wan & Zhengqi Gao",
+          "date": "2026-12-04",
+          "resources": [
+            {
+              "label": "Week 12 Course Summary Slides",
+              "kind": "slides",
+              "url": "https://wan-research-group.github.io/coms6998-f26/assets/slides/COMS6998_F26_Week12.pdf"
+            },
+            {
+              "label": "ChipNeMo",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2311.00176"
+            },
+            {
+              "label": "CVDP Benchmark",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2506.14074"
+            },
+            {
+              "label": "AssertLLM",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2402.00386"
+            },
+            {
+              "label": "ChatEDA",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2308.10204"
+            },
+            {
+              "label": "Redwood AI Accelerator",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2608.26418"
+            }
+          ]
         }
       ],
       "displayTitle": "AI 原生计算系统"
@@ -4408,7 +4666,7 @@
         "上下文与 IDE",
         "安全与运维"
       ],
-      "summary": "Stanford University《CS146S: The Modern Software Developer》（Fall 2025 公开归档）全部 9 周完整笔记（已完结；基于官网完全开放的 /fall2025 公开课件与文档，Week 5/8 受限链接已按零绕过原则排除并显式标注）。由 Mihail Eric 联合 Cognition、Anthropic Claude Code、Graphite 与 Resolve AI 一线工程专家讲授，覆盖编程大模型与提示模式、MCP 协议、AI IDE 与上下文工程、多智能体编码管理、现代终端产品、AI 测试安全、AI 代码审查、应用生成及 AI SRE 自动化运维全生命周期。",
+      "summary": "Stanford University《CS146S: The Modern Software Developer》（Fall 2025 公开归档）全部 9 周完整笔记（已完结；基于官网完全开放的 /fall2025 公开课件与文档，Week 5/8 受限链接已按零绕过原则排除并显式标注）。由 Mihail Eric 联合 Cognition、Anthropic Claude Code、Graphite 与 Resolve AI 一线工程专家讲授，覆盖编程大模型与提示模式、MCP 协议、AI IDE 与上下文工程、多 Agent 编码管理、现代终端产品、AI 测试安全、AI 代码审查、应用生成及 AI SRE 自动化运维全生命周期。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -4420,7 +4678,7 @@
       "stages": [
         {
           "title": "编程大模型、MCP 协议与 AI IDE 上下文工程",
-          "summary": "夯实大模型提示接口、最小编程智能体与 MCP 架构，掌握规格驱动开发与长上下文治理防线。",
+          "summary": "夯实大模型提示接口、最小编程Agent与 MCP 架构，掌握规格驱动开发与长上下文治理防线。",
           "lectures": [
             1,
             2,
@@ -4428,7 +4686,7 @@
           ]
         },
         {
-          "title": "多智能体编码模式与现代开发者工具产品",
+          "title": "多 Agent 编码模式与现代开发者工具产品",
           "summary": "深入 Claude Code 架构哲学与人机验证闭环，拆解爆发式 AI 开发者终端产品的七大设计原则。",
           "lectures": [
             4,
@@ -4484,7 +4742,7 @@
           "id": "lecture-02",
           "number": 2,
           "title": "The Anatomy of Coding Agents & Model Context Protocol (MCP)",
-          "summary": "解剖最小化编程智能体循环，深潜模型上下文协议（MCP）原语、传输与认证，阐明为何 REST API 需面向智能体重构。",
+          "summary": "解剖最小化编程Agent循环，深潜模型上下文协议（MCP）原语、传输与认证，阐明为何 REST API 需面向Agent重构。",
           "instructor": "Mihail Eric",
           "date": "2025-09-29",
           "resources": [
@@ -4544,7 +4802,7 @@
           "id": "lecture-04",
           "number": 4,
           "title": "Coding Agent Patterns: Agent Management & Claude Code Architecture",
-          "summary": "联合 Anthropic Claude Code 核心架构师探讨从编码转向智能体管理的范式跃迁、多端架构哲学与确定性验证闭环。",
+          "summary": "联合 Anthropic Claude Code 核心架构师探讨从编码转向Agent管理的范式跃迁、多端架构哲学与确定性验证闭环。",
           "instructor": "Mihail Eric, Boris Cherny",
           "date": "2025-10-13",
           "resources": [
@@ -4594,7 +4852,7 @@
           "id": "lecture-06",
           "number": 6,
           "title": "AI Testing and Security: QA, SAST, DAST & Agentic Threats",
-          "summary": "串联 SAST/DAST/IAST/SCA 经典应用安全体系与提示注入/工具投毒等智能体威胁，实证对比 AI 漏洞发现权衡。",
+          "summary": "串联 SAST/DAST/IAST/SCA 经典应用安全体系与提示注入/工具投毒等Agent威胁，实证对比 AI 漏洞发现权衡。",
           "instructor": "Mihail Eric",
           "date": "2025-10-27",
           "resources": [
@@ -4674,7 +4932,7 @@
           "id": "lecture-09",
           "number": 9,
           "title": "Agents Post-Deployment: Observability, DevOps & Automated Incident Response",
-          "summary": "深入生产运维“困难 70%”，贯通黄金信号、分布式追踪与 SRE 错误预算，结合 Resolve AI 解剖多智能体 AI SRE 架构。",
+          "summary": "深入生产运维“困难 70%”，贯通黄金信号、分布式追踪与 SRE 错误预算，结合 Resolve AI 解剖多 Agent AI SRE 架构。",
           "instructor": "Mihail Eric, Mayank Agarwal, Milind Ganjoo",
           "date": "2025-11-17",
           "resources": [
@@ -4709,13 +4967,13 @@
       "subtitle": "AI Agents",
       "provider": "Carnegie Mellon University",
       "term": "Fall 2026",
-      "category": "AI 智能体",
+      "category": "AI Agent",
       "tags": [
-        "智能体能力",
+        "Agent 能力",
         "训练与系统",
         "搜索与可信"
       ],
-      "summary": "Carnegie Mellon University 2026 秋季 Graham Neubig、Daniel Fried 与多位一线研究者联合讲授《11-768: AI Agents》已公开全部 21 讲完整笔记（持续更新中；L01–L14 结合官方 YouTube 逐字稿与课件、L15–L21 结合官方课件与一手 arXiv 论文精读）。体系化贯通工具调用、长上下文缓存、记忆与技能、规划协调、编程/计算机使用/深度研究三大垂直领域、SFT 与 RL 算法及训练系统、安全护栏、OpenHands 与编排监控、人机/多智能体交互，以及推理时搜索与可信自治。",
+      "summary": "Carnegie Mellon University 2026 秋季 Graham Neubig、Daniel Fried 与多位一线研究者联合讲授《11-768: AI Agents》全学期 21 讲完整笔记（已完结；L01–L14 结合官方 YouTube 逐字稿与课件，L15–L21 结合官方课件、一手 arXiv 论文精读并补齐全部官方 YouTube 录像链接）。体系化贯通工具调用、长上下文缓存、记忆与技能、规划协调、编程/计算机使用/深度研究三大垂直领域、SFT 与 RL 算法及训练系统、安全护栏、OpenHands 与编排监控、人机/多 Agent 交互，以及推理时搜索与可信自治。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -4726,8 +4984,8 @@
       ],
       "stages": [
         {
-          "title": "智能体导论与四大核心能力",
-          "summary": "建立智能体闭环心智模型，系统掌握工具调用与 MCP、长上下文缓存经济学、技能记忆与规划协调。",
+          "title": "Agent 导论与四大核心能力",
+          "summary": "建立Agent闭环心智模型，系统掌握工具调用与 MCP、长上下文缓存经济学、技能记忆与规划协调。",
           "lectures": [
             1,
             2,
@@ -4761,7 +5019,7 @@
         },
         {
           "title": "交互博弈、推理时搜索与可信自治",
-          "summary": "覆盖多智能体与人机协同学习、重排序/PDR/RTV/Meta-Harness、树搜索与世界模型，收官于可信渐进自治。",
+          "summary": "覆盖多 Agent 与人机协同学习、重排序/PDR/RTV/Meta-Harness、树搜索与世界模型，收官于可信渐进自治。",
           "lectures": [
             17,
             18,
@@ -4784,7 +5042,7 @@
           "id": "lecture-01",
           "number": 1,
           "title": "Course Overview: What Is an Agent?",
-          "summary": "建立 AI 智能体的环境交互闭环形式化定义，辨析模型、脚手架与环境边界，并鸟瞰全学期五大课程支柱。",
+          "summary": "建立 AI Agent 的环境交互闭环形式化定义，辨析模型、脚手架与环境边界，并鸟瞰全学期五大课程支柱。",
           "instructor": "Daniel Fried, Graham Neubig",
           "date": "2026-08-25",
           "resources": [
@@ -4854,7 +5112,7 @@
           "id": "lecture-03",
           "number": 3,
           "title": "Agent Capabilities 2: Context Management for Long-Context Agents",
-          "summary": "量化长程智能体上下文二次膨胀，拆解 KV Cache 前缀缓存命中纪律、压缩遮蔽策略与真实 API 定价架构。",
+          "summary": "量化长程Agent上下文二次膨胀，拆解 KV Cache 前缀缓存命中纪律、压缩遮蔽策略与真实 API 定价架构。",
           "instructor": "Graham Neubig",
           "date": "2026-09-01",
           "resources": [
@@ -4889,7 +5147,7 @@
           "id": "lecture-04",
           "number": 4,
           "title": "Agent Capabilities 3: Skills and Memory",
-          "summary": "以“归纳技能”串联智能体记忆与技能，剖析 MemGPT 分页记忆及 AWM、ASI、ReasoningBank、SAGE 自演化方法。",
+          "summary": "以“归纳技能”串联Agent记忆与技能，剖析 MemGPT 分页记忆及 AWM、ASI、ReasoningBank、SAGE 自演化方法。",
           "instructor": "Daniel Fried",
           "date": "2026-09-03",
           "resources": [
@@ -5034,7 +5292,7 @@
           "id": "lecture-07",
           "number": 7,
           "title": "Computer Use Agents",
-          "summary": "梳理 GUI 智能体四层基准谱系与观测动作空间，详解 CUA-Gym、Gym-Anything 自动化环境生成与 GSPO 训练。",
+          "summary": "梳理 GUI Agent 四层基准谱系与观测动作空间，详解 CUA-Gym、Gym-Anything 自动化环境生成与 GSPO 训练。",
           "instructor": "Jing Yu Koh",
           "date": "2026-09-15",
           "resources": [
@@ -5084,7 +5342,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "Training 1: Supervised Fine-Tuning (SFT)",
-          "summary": "剖析轨迹掩码与拒绝采样微调（RFT），通过 Agent Data Protocol（ADP）解决多源智能体训练数据格式碎片化。",
+          "summary": "剖析轨迹掩码与拒绝采样微调（RFT），通过 Agent Data Protocol（ADP）解决多源Agent训练数据格式碎片化。",
           "instructor": "Yueqi Song",
           "date": "2026-09-17",
           "resources": [
@@ -5159,7 +5417,7 @@
           "id": "lecture-10",
           "number": 10,
           "title": "Domains 3: Deep Research Agents",
-          "summary": "构建开放网络深度研究智能体架构，解析 BrowseComp 基准及 Search-R1、Tongyi DeepResearch 的可验证 RL 训练。",
+          "summary": "构建开放网络深度研究Agent架构，解析 BrowseComp 基准及 Search-R1、Tongyi DeepResearch 的可验证 RL 训练。",
           "instructor": "Akari Asai",
           "date": "2026-09-24",
           "resources": [
@@ -5239,7 +5497,7 @@
           "id": "lecture-12",
           "number": 12,
           "title": "Training 4: RL Systems",
-          "summary": "解剖双引擎解耦 RL 训练系统、PULSE 权重同步、TITO 词元直通、异步弹性 Rollout、AstraFlow 与 Multi-LoRA。",
+          "summary": "解剖双引擎解耦 RL 训练系统、PULSE 权重同步、TITO token 直通、异步弹性 Rollout、AstraFlow 与 Multi-LoRA。",
           "instructor": "Apurva Gandhi",
           "date": "2026-10-01",
           "resources": [
@@ -5294,7 +5552,7 @@
           "id": "lecture-14",
           "number": 14,
           "title": "Frameworks 1: OpenHands",
-          "summary": "深度剖析 OpenHands 事件溯源 SDK、单/多智能体权衡、本地云端执行、软件工厂自动化及 SkillRefiner 离线提炼。",
+          "summary": "深度剖析 OpenHands 事件溯源 SDK、单/多 Agent 权衡、本地云端执行、软件工厂自动化及 SkillRefiner 离线提炼。",
           "instructor": "Graham Neubig",
           "date": "2026-10-08",
           "resources": [
@@ -5329,7 +5587,7 @@
           "id": "lecture-15",
           "number": 15,
           "title": "Frameworks 2: Orchestration and Monitoring",
-          "summary": "结合 LangGraph 状态图编排、持久化检查点与 Docent/Hodoscope 无监督轨迹分布挖掘，打造可运维智能体流水线。",
+          "summary": "结合 LangGraph 状态图编排、持久化检查点与 Docent/Hodoscope 无监督轨迹分布挖掘，打造可运维Agent流水线。",
           "instructor": "Daniel Fried",
           "date": "2026-10-20",
           "resources": [
@@ -5342,6 +5600,11 @@
               "label": "Hodoscope: Unsupervised Monitoring for AI Misbehaviors",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2604.11072"
+            },
+            {
+              "label": "CMU AI Agents Official Recording (YouTube)",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=qX8_ct9cqC0"
             }
           ]
         },
@@ -5382,6 +5645,11 @@
               "label": "Future of Work with AI Agents: Auditing Automation and Augmentation Potential across the U.S. Workforce",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2506.06576"
+            },
+            {
+              "label": "CMU AI Agents Official Recording (YouTube)",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=rhj9AdsWDYM"
             }
           ]
         },
@@ -5427,6 +5695,11 @@
               "label": "Debating with More Persuasive LLMs Leads to More Truthful Answers",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2402.06782"
+            },
+            {
+              "label": "CMU AI Agents Official Recording (YouTube)",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=t3zeTlQBt3Y"
             }
           ]
         },
@@ -5462,6 +5735,11 @@
               "label": "(Im)Paired Programming: Coding Agents Improve Productivity but Harm Understanding",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2607.26375"
+            },
+            {
+              "label": "CMU AI Agents Official Recording (YouTube)",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=BpIVqnbSwuM"
             }
           ]
         },
@@ -5497,6 +5775,11 @@
               "label": "Meta-Harness: End-to-End Optimization of Model Harnesses",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2603.28052"
+            },
+            {
+              "label": "CMU AI Agents Official Recording (YouTube)",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=0ju3yJP47JM"
             }
           ]
         },
@@ -5542,6 +5825,11 @@
               "label": "Multi-Agent Computer Use (MACU)",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2606.01533"
+            },
+            {
+              "label": "CMU AI Agents Official Recording (YouTube)",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=ynZna2zE-Dk"
             }
           ]
         },
@@ -5549,7 +5837,7 @@
           "id": "lecture-21",
           "number": 21,
           "title": "How to Trust Your AI Agents",
-          "summary": "沿五阶验证阶梯剖析基准双重效度陷阱（ABC），提出以持续评测、证据包与五级渐进自治为核心的可信智能体架构。",
+          "summary": "沿五阶验证阶梯剖析基准双重效度陷阱（ABC），提出以持续评测、证据包与五级渐进自治为核心的可信Agent架构。",
           "instructor": "Karthik Narasimhan",
           "date": "2026-11-19",
           "resources": [
@@ -5577,11 +5865,16 @@
               "label": "Establishing Best Practices for Building Rigorous Agentic Benchmarks (Agentic Benchmark Checklist)",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2507.02825"
+            },
+            {
+              "label": "CMU AI Agents Official Recording (YouTube)",
+              "kind": "video",
+              "url": "https://www.youtube.com/watch?v=Npwta2MZFEk"
             }
           ]
         }
       ],
-      "displayTitle": "AI 智能体"
+      "displayTitle": "AI Agent"
     }
   ]
 }

@@ -223,6 +223,29 @@ def step(state):
             self.assertEqual(len(article.posters), 1)
             self.assertEqual(len(article.images), 0)
 
+    def test_inline_brace_group_stays_inline_in_paragraph(self):
+        with tempfile.TemporaryDirectory(prefix="atlas-test-inline-group-") as tmp:
+            root = Path(tmp)
+            source_root = root / "CS8803_LLM"
+            unit_dir = source_root / "units" / "01_demo"
+            (unit_dir / "notes" / "figures").mkdir(parents=True)
+            (unit_dir / "audit" / "build").mkdir(parents=True)
+            (source_root / "course.yaml").write_text(
+                "schema_version: 1\ncourse:\n  id: cs8803-llm\n  title: CS8803\nunits:\n- id: '01'\n  directory: units/01_demo\n  title: Demo\n",
+                encoding="utf-8",
+            )
+            (unit_dir / "notes" / "content.tex").write_text(
+                "\\section{数值分组测试}\n模型总共处理了 26{,}811 个 token 并覆盖 1{,}024 条测试样本。\n",
+                encoding="utf-8",
+            )
+            output_root = root / "dist" / "course-articles" / "cs8803-llm"
+            lecture = {"id": "lecture-01", "number": 1, "title": "Demo"}
+            self.migrate.build_lecture(lecture, output_root, source_root, course_id="cs8803-llm")
+            html_text = (output_root / "lecture-01.html").read_text(encoding="utf-8")
+            self.assertIn("26,811", html_text)
+            self.assertIn("1,024", html_text)
+            self.assertNotIn("<p>,</p>", html_text)
+
 
 class ScaffoldMetadataTests(unittest.TestCase):
     @classmethod

@@ -192,7 +192,7 @@ IGNORED_MACROS = {
     "toprule", "midrule", "bottomrule", "hline", "cline", "cmidrule", "addlinespace", "tabularnewline",
     "selectlanguage", "foreignlanguage", "allowbreak", "linebreak", "sloppypar", "hypersetup",
     "textwidth", "textheight", "linewidth", "medskip", "bigskip", "smallskip",
-    "setlength", "renewcommand", "lstset", "tabcolsep", "arraystretch",
+    "setlength", "renewcommand", "lstset", "tabcolsep", "arraystretch", "newcolumntype",
     "samepage", "begingroup", "endgroup", "tcbset", "setcounter",
     "normalfont", "nobreak",
 }
@@ -258,9 +258,11 @@ def normalize_math_latex(expression: str, env_name: str | None = None) -> str:
     expression = re.sub(r"\\arg\s*\\max\b", r"\\operatorname{arg\\,max}", expression)
     expression = re.sub(r"\\arg\s*\\min\b", r"\\operatorname{arg\\,min}", expression)
     expression = re.sub(r"\\arg\b", r"\\operatorname{arg}", expression)
-    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(?:lvert|rvert)\b", "|", expression)
-    expression = re.sub(r"\\(?:lvert|rvert)\b", "|", expression)
-    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(langle|rangle|\||Vert|\{|\})", r"\\\1", expression)
+    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(?:lvert|rvert)(?![A-Za-z])", "|", expression)
+    expression = re.sub(r"\\(?:lvert|rvert)(?![A-Za-z])", "|", expression)
+    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(?:lVert|rVert)(?![A-Za-z])", r"\\|", expression)
+    expression = re.sub(r"\\(?:lVert|rVert)(?![A-Za-z])", r"\\|", expression)
+    expression = re.sub(r"\\(?:big|Big|bigg|Bigg)[lr]?\s*\\(langle|rangle|lceil|rceil|lfloor|rfloor|\||Vert|\{|\})(?![A-Za-z])", r"\\\1", expression)
     expression = re.sub(r"\\P\b", r"\\text{¶}", expression)
 
     def _clean_text_arg(match):
@@ -475,9 +477,11 @@ def make_context():
             MacroSpec("texorpdfstring", MacroStandardArgsParser(argspec="{{")),
             MacroSpec("setlength", MacroStandardArgsParser(argspec="{{")),
             MacroSpec("renewcommand", MacroStandardArgsParser(argspec="*{{")),
+            MacroSpec("newcolumntype", MacroStandardArgsParser(argspec="{{")),
             MacroSpec("lstset", MacroStandardArgsParser(argspec="{")),
             MacroSpec("textsuperscript", MacroStandardArgsParser(argspec="{")),
             MacroSpec("textsubscript", MacroStandardArgsParser(argspec="{")),
+            MacroSpec("textcircled", MacroStandardArgsParser(argspec="{")),
             MacroSpec("multicolumn", MacroStandardArgsParser(argspec="{{{")),
             MacroSpec("cmidrule", args_parser=CmidruleArgsParser()),
             MacroSpec("\\", MacroStandardArgsParser(argspec="*[")),
@@ -1147,6 +1151,10 @@ class ArticleRenderer:
         if name in ACCENT_MAPS and args:
             char = group_text(args[-1]).strip()
             return html_text(ACCENT_MAPS[name].get(char, char)), False
+        if name == "textcircled" and args:
+            inner = group_text(args[-1]).strip()
+            circled = {"0": "⓪", **{str(i): chr(0x2460 + i - 1) for i in range(1, 21)}}
+            return html_text(circled.get(inner, f"({inner})")), False
         wrappers = {"textbf": "strong", "bf": "strong", "emph": "em", "textit": "em", "texttt": "code", "verb": "code", "underline": "u", "textsc": "span", "textrm": "span", "mbox": "span", "text": "span", "ensuremath": "span", "textsuperscript": "sup", "textsubscript": "sub"}
         if name == "multicolumn" and len(args) >= 3:
             return arg_markup(2), False
@@ -1189,6 +1197,21 @@ class ArticleRenderer:
         self.stats["inlineImages"] += 1
         return f'<img class="course-source-image" src="{escape(src, quote=True)}" alt="{escape(alt, quote=True)}" width="{width}" height="{height}" loading="lazy">'
 
+    @classmethod
+    def _group_has_block(cls, nodes) -> bool:
+        for child in nodes:
+            if isinstance(child, LatexEnvironmentNode):
+                return True
+            if isinstance(child, LatexMathNode) and child.displaytype == "display":
+                return True
+            if isinstance(child, LatexMacroNode) and child.macroname in (
+                set(HEADING_COMMANDS) | {"lecturefig", "lectureanim", "includegraphics", "caption", "par"}
+            ):
+                return True
+            if isinstance(child, LatexGroupNode) and cls._group_has_block(child.nodelist or []):
+                return True
+        return False
+
     def render_node(self, node):
         if isinstance(node, LatexCommentNode):
             return "", False
@@ -1199,7 +1222,9 @@ class ArticleRenderer:
             replacements = {"``": "“", "''": "”", "~": "\u00a0", "---": "—", "--": "–", "\\&": "&"}
             return html_text(replacements.get(specials, specials)), False
         if isinstance(node, LatexGroupNode):
-            return self.render_flow(node.nodelist), True
+            if self._group_has_block(node.nodelist or []):
+                return self.render_flow(node.nodelist), True
+            return self.render_inline(node.nodelist), False
         if isinstance(node, LatexMathNode):
             return self.math_markup(node), node.displaytype == "display"
         if isinstance(node, LatexMacroNode):

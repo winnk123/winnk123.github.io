@@ -4,13 +4,13 @@
   "lectures": [
     {
       "lectureId": "lecture-01",
-      "lead": "本讲作为 MIT MAS.S62 开篇导论，从静态预训练基座模型的固有局限出发，回溯过去六年从语言模型到自主智能体的跃迁脉络，梳理哥德尔机与开放式演化的思想源流，并确立贯通全课的“上下文—脚手架—模型—环境”四层自我演化全景框架。",
+      "lead": "本讲作为 MIT MAS.S62 开篇导论，从静态预训练基座模型的固有局限出发，回溯过去六年从语言模型到自主Agent的跃迁脉络，梳理哥德尔机与开放式演化的思想源流，并确立贯通全课的“上下文—脚手架—模型—环境”四层自我演化全景框架。",
       "takeaway": "AI 正在从“一次性静态训练部署”迈向“部署后持续从经验中改进”的新阶段；将上下文、外框、权重与环境纳入统一的闭环演化视角，是理解下一代自主系统的关键坐标系。"
     },
     {
       "lectureId": "lecture-02",
-      "lead": "不改动任何一行模型权重，仅靠演化输入上下文能让智能体变强多少？本讲由 Paul Liang 与 Qizheng Zhang 联合展开，系统贯通提示词脆弱性、APE/TextGrad/DSPy/GEPA 自动上下文优化、长上下文稀疏与外推，以及 ReasoningBank 与 ACE 增量式策略本演化。",
-      "takeaway": "上下文演化是一条极低成本的自适应快车道：通过将执行反馈提炼为结构化增量记忆与防坍缩策略本，智能体无需梯度更新即可在持续运行中积累可复用经验。"
+      "lead": "不改动任何一行模型权重，仅靠演化输入上下文能让Agent变强多少？本讲由 Paul Liang 与 Qizheng Zhang 联合展开，系统贯通prompt脆弱性、APE/TextGrad/DSPy/GEPA 自动上下文优化、长上下文稀疏与外推，以及 ReasoningBank 与 ACE 增量式策略本演化。",
+      "takeaway": "上下文演化是一条极低成本的自适应快车道：通过将执行反馈提炼为结构化增量记忆与防坍缩策略本，Agent 无需梯度更新即可在持续运行中积累可复用经验。"
     },
     {
       "lectureId": "lecture-03",
@@ -19,13 +19,13 @@
     },
     {
       "lectureId": "lecture-04",
-      "lead": "围绕“Agent = Model + Harness”这一核心等式，Paul Liang 与 Alex Zhang 系统解剖智能体外部脚手架的五大组件，深入对比 MemGPT/Mem0/MEM1/CLM 记忆谱系、CodeAct/PolySkill/Voyager 技能演化、递归语言模型（RLM）与 Darwin Gödel Machine / Meta-Harness 脚手架自演化。",
+      "lead": "围绕“Agent = Model + Harness”这一核心等式，Paul Liang 与 Alex Zhang 系统解剖Agent外部脚手架的五大组件，深入对比 MemGPT/Mem0/MEM1/CLM 记忆谱系、CodeAct/PolySkill/Voyager 技能演化、递归语言模型（RLM）与 Darwin Gödel Machine / Meta-Harness 脚手架自演化。",
       "takeaway": "同一个基座模型换一套脚手架就能产生倍级性能落差；把记忆调度、工具原语与递归上下文管理从人工硬编码升级为可搜索、可验证的演化对象，正释放巨大系统红利。"
     },
     {
       "lectureId": "lecture-05",
-      "lead": "Ao Qu 与 Paul Liang 从一线生产级 Harness 工程实战切入，深度剖析极简执行循环、SWE-agent ACI 与 SkillsBench 技能实证、MCP/Hooks/纵深防御安全边界，进而延伸至多智能体任务拓扑定量扩展律与 CORAL 异步多智能体协同演化系统。",
-      "takeaway": "卓越的脚手架工程讲究“克制与可验证”：用渐进披露的精炼技能与前缀缓存守住效率，用隔离沙箱与权限钩子抵御致命三联风险，并在真正可解耦的任务上释放多智能体协同演化。"
+      "lead": "Ao Qu 与 Paul Liang 从一线生产级 Harness 工程实战切入，深度剖析极简执行循环、SWE-agent ACI 与 SkillsBench 技能实证、MCP/Hooks/纵深防御安全边界，进而延伸至多 Agent 任务拓扑定量扩展律与 CORAL 异步多 Agent 协同演化系统。",
+      "takeaway": "卓越的脚手架工程讲究“克制与可验证”：用渐进披露的精炼技能与前缀缓存守住效率，用隔离沙箱与权限钩子抵御致命三联风险，并在真正可解耦的任务上释放多 Agent 协同演化。"
     },
     {
       "lectureId": "lecture-06",
@@ -39,8 +39,13 @@
     },
     {
       "lectureId": "lecture-08",
-      "lead": "如果连交互环境与评测任务都由智能体自主合成与演化，自我进化闭环将如何真正闭合？Simon Yu 系统拆解 AutoEnvScaling 将环境构造转化为终端任务并执行双角色协同 RL、SPADE 自适应难度对齐自博弈，以及 XLand、Paper2Agent 与 SOTOPIA 跨领域环境生成。",
+      "lead": "如果连交互环境与评测任务都由Agent自主合成与演化，自我进化闭环将如何真正闭合？Simon Yu 系统拆解 AutoEnvScaling 将环境构造转化为终端任务并执行双角色协同 RL、SPADE 自适应难度对齐自博弈，以及 XLand、Paper2Agent 与 SOTOPIA 跨领域环境生成。",
       "takeaway": "数据瓶颈的终极解法是“环境生成与课程演化”：通过严格的无作弊验证器过滤与贴合求解器能力前沿的自适应难度调节，合成可执行环境能够驱动递归式自我改进。"
+    },
+    {
+      "lectureId": "lecture-09",
+      "lead": "承接环境合成与课程生成，本讲基于 Week 11 全部 7 篇官方核心论文，深入探索面向开放式自我演化的世界模型与动态评测奖励体系：回溯 Ha & Schmidhuber 世界模型与 POET 环境-策略协同进化，剖析 Genie 交互式生成世界与 Agent World Model 无限合成可执行环境，并系统解析防作弊动态基准与奖励函数协同演化。",
+      "takeaway": "要让 Agent 在脱离静态人工评测集后持续进化，必须同时构造高保真、可交互的世界模型与随能力前沿同步升级的动态验证和奖励机制，彻底闭合环境与智能的双重共同演化环路。"
     }
   ]
 }

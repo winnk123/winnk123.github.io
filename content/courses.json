@@ -4658,27 +4658,34 @@
       "id": "cs146s",
       "title": "CS146S",
       "subtitle": "The Modern Software Developer",
+      "displayTitle": "现代软件开发者",
       "provider": "Stanford University",
-      "term": "Fall 2025 Archive",
+      "term": "Fall 2026",
       "category": "软件工程",
       "tags": [
-        "AI 编程代理",
-        "上下文与 IDE",
-        "安全与运维"
+        "Coding Agent",
+        "MCP 与 Skills",
+        "Software Factory"
       ],
-      "summary": "Stanford University《CS146S: The Modern Software Developer》（Fall 2025 公开归档）全部 9 周完整笔记（已完结；基于官网完全开放的 /fall2025 公开课件与文档，Week 5/8 受限链接已按零绕过原则排除并显式标注）。由 Mihail Eric 联合 Cognition、Anthropic Claude Code、Graphite 与 Resolve AI 一线工程专家讲授，覆盖编程大模型与提示模式、MCP 协议、AI IDE 与上下文工程、多 Agent 编码管理、现代终端产品、AI 测试安全、AI 代码审查、应用生成及 AI SRE 自动化运维全生命周期。",
+      "summary": "Stanford University《CS146S: The Modern Software Developer》（Fall 2026 全新改版，已完结）完整收录全部 9 个有官方一手课件的核心周（Weeks 1–6、8–10；注：Week 7 安全专题因周二大学假期且周四 Semgrep 客座未公开课件，未独立成讲）。由 Mihail Eric 联合 SpaceX（Lee Robinson）、Factory（Eno Reyes）、Cloudflare（Rajesh Bhatia）等一线工程领袖讲授，贯通 200 行手写 Coding Agent、RePPIT 与 Spec-Driven Development、MCP 协议、Agent Skills & CLI、CLAUDE.md/Hooks 定制、Agent-Ready 代码库、Agentic Code Review、异步 Background Agents、Software Factory 与 AI 原生团队治理全栈实践。",
       "resources": [
         {
-          "label": "官方课程主页",
+          "label": "官方课程主页（Fall 2026）",
           "kind": "website",
-          "url": "https://themodernsoftware.dev/fall2025",
-          "description": "课程大纲、日程与官方公开资料入口"
+          "url": "https://themodernsoftware.dev/",
+          "description": "Fall 2026 课程大纲、日程与官方资料入口"
+        },
+        {
+          "label": "官方作业代码仓库",
+          "kind": "repository",
+          "url": "https://github.com/mihail911/modern-software-dev-assignments",
+          "description": "课程配套编程作业与工程实验仓库"
         }
       ],
       "stages": [
         {
-          "title": "编程大模型、MCP 协议与 AI IDE 上下文工程",
-          "summary": "夯实大模型提示接口、最小编程Agent与 MCP 架构，掌握规格驱动开发与长上下文治理防线。",
+          "title": "Coding Agent 底层原理、上下文工程与 Skills",
+          "summary": "从 200 行 Claude Code 源码与 system prompt 出发，打通 RePPIT 规格驱动开发、MCP 协议与 SKILL.md 渐进式披露及 CLI 工作流。",
           "lectures": [
             1,
             2,
@@ -4686,18 +4693,18 @@
           ]
         },
         {
-          "title": "多 Agent 编码模式与现代开发者工具产品",
-          "summary": "深入 Claude Code 架构哲学与人机验证闭环，拆解爆发式 AI 开发者终端产品的七大设计原则。",
+          "title": "仓库定制、Agent-Ready 代码库与 Agentic 代码审查",
+          "summary": "构建 CLAUDE.md/AGENTS.md 与 Hooks 确定性护栏，将代码库改造为高吞吐可验证环境，落地风险分层多专家 AI 代码审查。",
           "lectures": [
             4,
-            5
+            5,
+            6
           ]
         },
         {
-          "title": "测试安全、代码审查、全栈生成与 AI SRE 运维",
-          "summary": "纵贯 SAST/DAST 与提示注入防御、AutoCommenter/Graphite 代码审查、WebContainer 应用生成及 AI SRE 排障。",
+          "title": "后台 Agent 舰队、Software Factory 与 AI 原生团队",
+          "summary": "跨越笔记本边界迈向云端异步 Background Agents 与自治软件工厂，构建企业级 MCP 门户、LLM 网关与抵御代码熵增的工程品味。",
           "lectures": [
-            6,
             7,
             8,
             9
@@ -4710,256 +4717,255 @@
           "modern software",
           "developer."
         ],
-        "caption": "MCP · AI IDE · DEVSECOPS"
+        "caption": "AGENTS · MCP · SOFTWARE FACTORY"
       },
       "lectures": [
         {
           "id": "lecture-01",
           "number": 1,
-          "title": "Introduction to Coding LLMs and AI Development",
-          "summary": "梳理编程大模型数学机理与推理边界，提炼将自然语言转化为可编程接口的高阶提示工程模式与 Codex 实践。",
+          "title": "Week 1: The Internals of Coding Agents",
+          "summary": "从零用 200 行 Python 构建最小 Claude Code 主循环，结合官方逐字稿与 arXiv:2604.14228 剖析生产级 Coding Agent 的 system prompt、权限模型与工具契约。",
           "instructor": "Mihail Eric",
-          "date": "2025-09-22",
+          "date": "2026-09-22",
           "resources": [
             {
-              "label": "CS146S week01_mon_intro_llm.pdf",
+              "label": "Week 1 Tue Slides: Build Claude Code in 200 Lines",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1zT2Ofy88cajLTLkd7TcuSM4BCELvF9qQdHmlz33i4t0/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/1uztIhjHAG6O_9QOD1N_3wdhwhABml1fANXEN2dGwdbg/edit?usp=drive_link"
             },
             {
-              "label": "CS146S week01_fri_power_prompting.pdf",
-              "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1MIhw8p6TLGdbQ9TcxhXSs5BaPf5d_h77QY70RHNfeGs/edit?usp=drive_link"
+              "label": "Completed 200-Line Agent Code",
+              "kind": "repository",
+              "url": "https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view?usp=drive_link"
             },
             {
-              "label": "CS146S how_openai_uses_codex.pdf",
+              "label": "Week 1 Thu Slides: System Prompts Deep Dive",
               "kind": "slides",
-              "url": "https://cdn.openai.com/pdf/6a2631dc-783e-479b-b1a4-af0cfbd38630/how-openai-uses-codex.pdf"
+              "url": "https://docs.google.com/presentation/d/1RZu-p18Qybbgm8WVP2RH04ESc4Bn377B-T9j5-TBFdQ/edit?usp=drive_link"
+            },
+            {
+              "label": "Official Transcript (9/24/2026)",
+              "kind": "reading",
+              "url": "https://themodernsoftware.dev/materials/9-24-26-transcript.txt"
+            },
+            {
+              "label": "Dive into Claude Code (arXiv:2604.14228)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2604.14228"
             }
           ]
         },
         {
           "id": "lecture-02",
           "number": 2,
-          "title": "The Anatomy of Coding Agents & Model Context Protocol (MCP)",
-          "summary": "解剖最小化编程Agent循环，深潜模型上下文协议（MCP）原语、传输与认证，阐明为何 REST API 需面向Agent重构。",
+          "title": "Week 2: Advanced Context Engineering & MCP",
+          "summary": "结合两份官方课堂逐字稿深潜 Context Tax 压缩策略、RePPIT 规格驱动开发与 MCP 协议全貌（附 3B1B 动态微动画与 Cloudflare 企业级 MCP 实践）。",
           "instructor": "Mihail Eric",
-          "date": "2025-09-29",
+          "date": "2026-09-29",
           "resources": [
             {
-              "label": "CS146S week02_mon_coding_agent_scratch.pdf",
+              "label": "Week 2 Tue Slides: RePPIT & Spec-Driven Development",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/11CP26VhsjnZOmi9YFgLlonzdib9BLyAlgc4cEvC5Fps/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/17brqoQQZHF3K82WgYaV6urAV3Q7iIwyGUBYRvSuY8QY/edit?usp=sharing"
             },
             {
-              "label": "CS146S week02_fri_custom_mcp_server.pdf",
+              "label": "Official Transcript (9/29/2026)",
+              "kind": "reading",
+              "url": "https://themodernsoftware.dev/materials/9-29-26-transcript.txt"
+            },
+            {
+              "label": "Week 2 Thu Slides: MCP and Tool-Calling",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1zSC2ra77XOUrJeyS85houg1DU7z9hq5Y4ebagTch-5o/edit?usp=drive_link"
+              "url": "https://docs.google.com/presentation/d/1q2cB1a7P4XsR0UJqE0RmtZFeggNOLdPaSnOpbBVewHA/edit?usp=sharing"
             },
             {
-              "label": "MCP Introduction (Stytch)",
+              "label": "Official Transcript (10/1/2026)",
               "kind": "reading",
-              "url": "https://stytch.com/blog/model-context-protocol-introduction/"
+              "url": "https://themodernsoftware.dev/materials/10-1-26-transcript.txt"
             },
             {
-              "label": "APIs Don't Make Good MCP Tools",
+              "label": "Enterprise MCP (Cloudflare)",
               "kind": "reading",
-              "url": "https://www.reillywood.com/blog/apis-dont-make-good-mcp-tools/"
+              "url": "https://blog.cloudflare.com/enterprise-mcp"
             }
           ]
         },
         {
           "id": "lecture-03",
           "number": 3,
-          "title": "The AI IDE: Context Engineering, PRDs & Cognition Research",
-          "summary": "剖析 AI IDE 架构、PRD 规格驱动与代码库上下文优化，联合 Cognition 研究诊断长上下文失效模式与工具人机工程学。",
-          "instructor": "Mihail Eric, Silas Alberti",
-          "date": "2025-10-06",
+          "title": "Week 3: Agent Skills and CLI",
+          "summary": "系统剖析 SKILL.md 工作流封装、Web Skills 与 CLI 自动化，联合 SpaceX Lee Robinson 46 页实战课件详解持久工作流、前缀缓存与 Agent 产品八大积木。",
+          "instructor": "Mihail Eric, Lee Robinson",
+          "date": "2026-10-06",
           "resources": [
             {
-              "label": "CS146S week03_mon_optimal_ide_setup.pdf",
+              "label": "Week 3 Tue Slides: Agent Skills & Web Skills",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/11pQNCde_mmRnImBat0Zymnp8TCS_cT_1up7zbcj6Sjg/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?usp=sharing"
             },
             {
-              "label": "CS146S week03_fri_silas_alberti_cognition.pdf",
+              "label": "Week 3 Thu Guest Slides: Lee Robinson (SpaceX)",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1i0pRttHf72lgz8C-n7DSegcLBgncYZe_ppU7dB9zhUA/edit?usp=sharing"
+              "url": "https://drive.google.com/file/d/1b8WiBk_lcB3ue-jZMLijSUMLj6SDiF6Z/view?usp=drive_link"
             },
             {
-              "label": "How Long Contexts Fail",
+              "label": "browse.sh",
               "kind": "reading",
-              "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html"
-            },
-            {
-              "label": "Writing Effective Tools for Agents (Anthropic)",
-              "kind": "reading",
-              "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+              "url": "https://browse.sh/"
             }
           ]
         },
         {
           "id": "lecture-04",
           "number": 4,
-          "title": "Coding Agent Patterns: Agent Management & Claude Code Architecture",
-          "summary": "联合 Anthropic Claude Code 核心架构师探讨从编码转向Agent管理的范式跃迁、多端架构哲学与确定性验证闭环。",
-          "instructor": "Mihail Eric, Boris Cherny",
-          "date": "2025-10-13",
+          "title": "Week 4: Customizing Your Agent and Repository",
+          "summary": "拆解 CLAUDE.md/AGENTS.md 分层规范、确定性 Hooks 拦截闭环、多 subagent 上下文隔离模式与 MCP vs Skills 工程取舍（周四 Boris Cherny 客座未公开课件）。",
+          "instructor": "Mihail Eric",
+          "date": "2026-10-13",
           "resources": [
             {
-              "label": "CS146S week04_mon_agent_manager.pdf",
+              "label": "Week 4 Tue Slides: Customizing Your Agentic Setup",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/19mgkwAnJDc7JuJy0zhhoY0ZC15DiNpxL8kchPDnRkRQ/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/152VaUifBKH4T6hxd6fCKKM9kJTSAuBmkF8zSYwuTYAo/edit?usp=sharing"
             },
             {
-              "label": "CS146S week04_fri_boris_cherny_claude_code.pdf",
-              "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1bv7Zozn6z45CAh-IyX99dMPMyXCHC7zj95UfwErBYQ8/edit?usp=sharing"
-            },
-            {
-              "label": "CS146S how_anthropic_uses_claude_code.pdf",
-              "kind": "slides",
-              "url": "https://www-cdn.anthropic.com/58284b19e702b49db9302d5b6f135ad8871e7658.pdf"
-            },
-            {
-              "label": "Claude Code Best Practices",
+              "label": "Steering Claude Code (Anthropic)",
               "kind": "reading",
-              "url": "https://www.anthropic.com/engineering/claude-code-best-practices"
+              "url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more"
+            },
+            {
+              "label": "AGENTS.md (Factory Docs)",
+              "kind": "reading",
+              "url": "https://docs.factory.com/harness/agents-md"
+            },
+            {
+              "label": "I Still Prefer MCP Over Skills",
+              "kind": "reading",
+              "url": "https://david.coffee/i-still-prefer-mcp-over-skills"
             }
           ]
         },
         {
           "id": "lecture-05",
           "number": 5,
-          "title": "The Modern Terminal & Building Breakout AI Developer Products",
-          "summary": "基于公开周一主讲课件提炼爆发式 AI 开发者产品的七大原则，拆解现代智能终端的交互入口、护城河与遥测飞轮。",
-          "instructor": "Mihail Eric",
-          "date": "2025-10-20",
+          "title": "Week 5: Agent-Ready Codebases",
+          "summary": "联合 Factory CTO Eno Reyes 深入代码库 Agent 就绪度工程：从 Guess-and-Check 数学验证模型推导出九大支柱、五级成熟度评分与快速检查吞吐飞轮。",
+          "instructor": "Mihail Eric, Eno Reyes",
+          "date": "2026-10-20",
           "resources": [
             {
-              "label": "CS146S week05_mon_breakout_ai_dev_product.pdf",
+              "label": "Week 5 Tue Slides: Agent Readiness in Your Repos",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1Djd4eBLBbRkma8rFnJAWMT0ptct_UGB8hipmoqFVkxQ/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/1yCxocmUrGIN7IrC42WB6NW08PtYYFLe1ombDj3Ay6_8/edit?usp=drive_link"
             },
             {
-              "label": "Warp vs Claude Code",
-              "kind": "reading",
-              "url": "https://www.warp.dev/university/getting-started/warp-vs-claude-code"
+              "label": "Week 5 Thu Guest Slides: Eno Reyes (CTO @ Factory)",
+              "kind": "slides",
+              "url": "https://drive.google.com/file/d/1Nbi1QEdiLXFBFAu1lRKkTkd85QRGpWOx/view?usp=drive_link"
             }
           ]
         },
         {
           "id": "lecture-06",
           "number": 6,
-          "title": "AI Testing and Security: QA, SAST, DAST & Agentic Threats",
-          "summary": "串联 SAST/DAST/IAST/SCA 经典应用安全体系与提示注入/工具投毒等Agent威胁，实证对比 AI 漏洞发现权衡。",
+          "title": "Week 6: Agentic Code Review",
+          "summary": "构建风险分层 AI 代码审查流水线，结合 Cloudflare 5,169 仓库 30 天遥测剖析多专家审查 Agent 协同编排、误报抑制规则与 PR 工作流集成（周四 Silas Alberti 客座未公开课件）。",
           "instructor": "Mihail Eric",
-          "date": "2025-10-27",
+          "date": "2026-10-27",
           "resources": [
             {
-              "label": "CS146S week06_mon_ai_qa_sast_dast.pdf",
+              "label": "Week 6 Tue Slides: Agentic Code Review",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1C05bCLasMDigBbkwdWbiz4WrXibzi6ua4hQQbTod_8c/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/1u8WYtFj0O9yc4H4JX9D4URYKhDzvrAGKLzn38DXSrak/edit?usp=drive_link"
             },
             {
-              "label": "SAST vs DAST (Splunk)",
+              "label": "Coordinating Specialist Review Agents at Scale (Cloudflare)",
               "kind": "reading",
-              "url": "https://www.splunk.com/en_us/blog/learn/sast-vs-dast.html"
-            },
-            {
-              "label": "Copilot RCE via Prompt Injection",
-              "kind": "reading",
-              "url": "https://embracethered.com/blog/posts/2025/github-copilot-remote-code-execution-via-prompt-injection/"
-            },
-            {
-              "label": "Semgrep: Finding Vulnerabilities with Claude Code & Codex",
-              "kind": "reading",
-              "url": "https://semgrep.dev/blog/2025/finding-vulnerabilities-in-modern-web-apps-using-claude-code-and-openai-codex/"
-            },
-            {
-              "label": "Context Rot (Chroma)",
-              "kind": "reading",
-              "url": "https://research.trychroma.com/context-rot"
+              "url": "https://blog.cloudflare.com/ai-code-review"
             }
           ]
         },
         {
           "id": "lecture-07",
           "number": 7,
-          "title": "Modern Software Support & AI Code Review",
-          "summary": "剖析代码审查经济学与信噪比博弈，深入 Google AutoCommenter 工业架构与 Graphite 堆叠 PR 及五支柱外环工程栈。",
-          "instructor": "Mihail Eric, Tomas Reimers",
-          "date": "2025-11-03",
+          "title": "Week 8: Background Agents",
+          "summary": "剖析异步云端 Background Agents 与并行舰队管理（Week 7 安全专题无公开课件跳过），结合 Cloudflare Rajesh Bhatia 客座交互课件与 Spotify 案例拆解 Issue-to-PR 自治流水线。",
+          "instructor": "Mihail Eric, Rajesh Bhatia",
+          "date": "2026-11-10",
           "resources": [
             {
-              "label": "CS146S week07_mon_ai_code_review.pdf",
+              "label": "Week 8 Tue Slides: Background Agents",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1NkPzpuSQt6Esbnr2-EnxM9007TL6ebSPFwITyVY-QxU/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/1R8Pr3RNAFQiw8mHKbXopOhxi_h9zuEeUKrJkxCZ5Fio/edit?usp=sharing"
             },
             {
-              "label": "CS146S week07_fri_tomas_reimers_graphite.pdf",
-              "kind": "slides",
-              "url": "https://drive.google.com/file/d/1hwF-RIkOJ_OFy17BKhzFyCtxSS7Pcf7p/view?usp=drive_link"
+              "label": "Week 8 Thu Guest Slides: Off the Laptop (Cloudflare)",
+              "kind": "interactive",
+              "url": "https://off-the-laptop.rajesh.workers.dev/"
             },
             {
-              "label": "AI-Assisted Assessment of Coding Practices in Modern Code Review",
+              "label": "Spotify: Background Coding Agents",
               "kind": "reading",
-              "url": "https://arxiv.org/abs/2405.13565"
-            },
-            {
-              "label": "Graphite: AI Code Review Best Practices",
-              "kind": "reading",
-              "url": "https://graphite.dev/guides/ai-code-review-implementation-best-practices"
+              "url": "https://engineering.atspotify.com/2025/11/spotifys-background-coding-agent-part-1"
             }
           ]
         },
         {
           "id": "lecture-08",
           "number": 8,
-          "title": "Automated UI and App Building: End-to-End Generation",
-          "summary": "基于公开周一主讲课件拆解单提示全栈应用生成流水线、WebContainer 浏览器沙箱、视觉验证与生产代码交接边界。",
+          "title": "Week 9: The Software Factory",
+          "summary": "系统拆解 Software Factory 自治研发闭环、隔离沙箱与 AI Judges 验证体系，结合 WarpBench 与 OpenInspect 量化分析人机交接边界（周四 Michele Catasta 客座未公开课件）。",
           "instructor": "Mihail Eric",
-          "date": "2025-11-10",
+          "date": "2026-11-17",
           "resources": [
             {
-              "label": "CS146S week08_mon_end_to_end_apps.pdf",
+              "label": "Week 9 Tue Slides: The Software Factory",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1GrVLsfMFIXMiGjIW9D7EJIyLYh_-3ReHHNd_vRfZUoo/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/1hxlLspHQ2WOs2tZmCN3gdDi7dfbbRorxzPr65HyyE6Y/edit?usp=sharing"
+            },
+            {
+              "label": "The Software Factory",
+              "kind": "reading",
+              "url": "https://software-factory.dev/"
+            },
+            {
+              "label": "OpenInspect",
+              "kind": "reading",
+              "url": "https://openinspect.dev/"
+            },
+            {
+              "label": "WarpBench",
+              "kind": "reading",
+              "url": "https://warp.dev/factories/benchmarks/warpbench"
             }
           ]
         },
         {
           "id": "lecture-09",
           "number": 9,
-          "title": "Agents Post-Deployment: Observability, DevOps & Automated Incident Response",
-          "summary": "深入生产运维“困难 70%”，贯通黄金信号、分布式追踪与 SRE 错误预算，结合 Resolve AI 解剖多 Agent AI SRE 架构。",
-          "instructor": "Mihail Eric, Mayank Agarwal, Milind Ganjoo",
-          "date": "2025-11-17",
+          "title": "Week 10: The AI-Native Team & Software Taste",
+          "summary": "收官双讲：周二深潜企业级 MCP Portals、LLM Gateways、模型路由与成本-通过率帕累托前沿；周四剖析 SlopCodeBench 代码长期退化与人类不可替代的软件品味。",
+          "instructor": "Mihail Eric",
+          "date": "2026-12-01",
           "resources": [
             {
-              "label": "CS146S week09_mon_incident_response_devops.pdf",
+              "label": "Week 10 Tue Slides: Building the AI-Native Team",
               "kind": "slides",
-              "url": "https://docs.google.com/presentation/d/1Mfe-auWAsg9URCujneKnHr0AbO8O-_U4QXBVOlO4qp0/edit?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/1_IFHgkackR6CIrV-emKKN65FD-1GJxvT0fmifVgSf-8/edit?usp=drive_link"
             },
             {
-              "label": "CS146S week09_fri_resolve_ai.pdf",
+              "label": "Week 10 Thu Slides: Software Taste & Future",
               "kind": "slides",
-              "url": "https://drive.google.com/file/d/11WnEbMGc9kny_WBpMN10I8oP8XsiQOnM/view?usp=sharing"
+              "url": "https://docs.google.com/presentation/d/1aNInh2nx8cvw5hy3qW6Nt3RfKoiw2oIMXml9min_H5I/edit?usp=sharing"
             },
             {
-              "label": "Observability Basics (Last9)",
+              "label": "SlopCodeBench",
               "kind": "reading",
-              "url": "https://last9.io/blog/traces-spans-observability-basics/"
-            },
-            {
-              "label": "Kubernetes Troubleshooting in Resolve AI",
-              "kind": "reading",
-              "url": "https://resolve.ai/blog/kubernetes-troubleshooting-in-resolve-ai"
+              "url": "https://scbench.ai/"
             }
           ]
         }
-      ],
-      "displayTitle": "现代软件开发者"
+      ]
     },
     {
       "id": "cmu-11768",

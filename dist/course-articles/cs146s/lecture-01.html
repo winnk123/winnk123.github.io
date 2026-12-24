@@ -1,359 +1,423 @@
-<section class="course-source-section level-3" id="lecture-01-heading-001-软件工程的范式跃迁与课程定位"><h3>软件工程的范式跃迁与课程定位</h3>
-<p>软件工程正经历从“手工逐行编码”向“AI 协同与自主开发”的范式跃迁。本讲作为现代软件开发课程<sup class="course-footnote-ref" id="course-footnote-ref-01-1"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-1">1</a></sup>的开篇，系统梳理大语言模型（LLM）在代码生成中的自回归机理、从预训练到推理模型的演进路径、面向代码工程的高级 prompt 工程模式，以及一线工程团队（如 OpenAI Codex 团队）在真实生产仓库中规模化应用编程 Agent 的工程实践。</p>
-<p>主讲人 Mihail Eric 毕业于斯坦福大学本科与研究生项目，曾参与构建 Amazon Alexa 早期大语言模型，创立并出售过机器学习教育初创公司，也创办过 YC 支持的 AI 编程公司，目前担任某隐身销售领域初创公司 AI 负责人。在课程组织上，CS146S 采用高度实践导向的设计：每周配有一项紧扣授课内容的工程作业（共 9 项，开源于课程作业仓库<sup class="course-footnote-ref" id="course-footnote-ref-01-2"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-2">2</a></sup>）以及一项开放式期末大项目，总成绩按“期末项目 80% / 周作业 15% / 课堂参与 5%”分配，并穿插多位一线 AI 开发者工具创始人的客座讲座。</p>
-<section class="course-source-section level-4" id="lecture-01-heading-002-2025-年的行业现状与结构性张力"><h4>2025 年的行业现状与结构性张力</h4>
-<p>过去两年间，软件开发工具链正经历自高级编程语言与集成开发环境（IDE）普及以来最剧烈的生产力重构。2025 年的主流财经与科技报道普遍指向同一趋势：AI 编程初创企业正以极高估值重塑软件研发产业链，科技巨头（如 Meta）承诺投入数千亿美元扩建面向超智能目标的 AI 数据中心，而生成式 AI 正在知识密集型岗位上引发一场“静默的工作方式革命”。图 1 汇总了 2025 年代表性的行业信号。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_week01_mon_intro_llm_p04-77a1840a.webp" alt="2025 年 AI 编程产业宏观态势：资本高估值涌入、千亿美元级算力基建投资与知识工作流的静默重构。" width="1920" height="831" loading="lazy"><figcaption>2025 年 AI 编程产业宏观态势：资本高估值涌入、千亿美元级算力基建投资与知识工作流的静默重构。</figcaption></figure>
-<p>然而，资本热潮与工具跃升的另一面，是对传统软件工程师岗位结构的直接冲击。本讲开篇并置了来自一线 AI 编程团队与宏观劳动力市场的双重警示信号：Windsurf 团队宣称其内部约 95% 的代码已由旗下 Agent Cascade 与被动补全功能 Windsurf Tab 生成；Anthropic 首席执行官预测在 3 至 6 个月内，AI 将承担原本由软件开发者负责的 90% 代码编写工作；Google 首席科学家亦预测 AI 有望在一年内达到初级程序员的工程水准。</p>
-<p>更具量化警示意义的是课件右侧引用的美国高校分专业毕业生就业统计表（表 1 提炼了课件红框标出的核心数据）：尽管计算机工程（Computer Engineering）与计算机科学（Computer Science）的职业早期中位年薪仍高达 $80,000、职业中期分别达到 $122,000 与 $115,000，且就业不足率（17.0% 与 16.5%）显著低于众多文理学科，但两者的毕业生失业率却攀升至 7.5% 与 6.1%，明显高于土木工程（1.0%）、航空航天工程（1.4%）、会计学（1.9%）与化学工程（2.0%）等传统工科或商科专业。图 2 直观呈现了这一反差。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_week01_mon_intro_llm_p05-95fb6393.webp" alt="AI 编程自动化占比激增与计算机相关专业早期就业承压并存的结构性信号。" width="1920" height="841" loading="lazy"><figcaption>AI 编程自动化占比激增与计算机相关专业早期就业承压并存的结构性信号。</figcaption></figure>
-<figure class="course-table-figure"><figcaption>劳动力市场数据关键对照（计算机类与传统工程类专业）</figcaption>
-<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>本科专业</strong></th><th><strong>失业率</strong></th><th><strong>就业不足率</strong></th><th><strong>早期中位年薪</strong></th><th><strong>中期中位年薪</strong></th></tr><tr><td>Computer Engineering</td><td>7.5%</td><td>17.0%</td><td>$80,000</td><td>$122,000</td></tr><tr><td>Computer Science</td><td>6.1%</td><td>16.5%</td><td>$80,000</td><td>$115,000</td></tr><tr><td>Chemical Engineering</td><td>2.0%</td><td>16.5%</td><td>$80,000</td><td>$120,000</td></tr><tr><td>Aerospace Engineering</td><td>1.4%</td><td>18.8%</td><td>$76,000</td><td>$125,000</td></tr><tr><td>Civil Engineering</td><td>1.0%</td><td>20.2%</td><td>$71,000</td><td>$100,000</td></tr></tbody></table></div></figure>
+<section class="course-source-section level-3" id="lecture-01-heading-001-两百行里的-coding-agent-最小可运行的循环"><h3>两百行里的 Coding Agent：最小可运行的循环</h3>
+<p>一个能读文件、改代码、在终端里自己迭代的 Coding Agent，核心到底有多少行代码？Mihail Eric 在第一周周二给出的答案是：大约 150 到 200 行 Python，足够从 “Hello, world” 开始写出有一定复杂度的程序<sup class="course-footnote-ref" id="course-footnote-ref-01-1"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-1">1</a></sup>。这个结论本身比代码更重要：既然骨架只有几十行，那么 Claude Code、Devin、Windsurf 这类产品之间真正的差别，就几乎全部落在骨架<em>之外</em>的那些东西上。本讲沿着这条线索展开：先把两百行的循环完整拆开，再看课堂上如何通过抓包看到生产级 harness 的真实请求，最后用一篇对 Claude Code 源码做系统分析的论文，把课堂上点到为止的组件放回完整的架构图里。</p>
+<section class="course-source-section level-4" id="lecture-01-heading-002-先说立场-课程讲原理-不讲工具"><h4>先说立场：课程讲原理，不讲工具</h4>
+<p>开课的第一周，授课人用了两页幻灯片定下基调：“这门课讲的是原理而不是工具”，以及“LLM 只和你一样好”。后者展开成三句话：好的 context 带来好的代码；如果你自己都读不懂你的代码库，LLM 也读不懂；要防止 AI slop。另一条主线是 human-agent engineering：把精力放在尚未被 AI 系统替代的能力上，包括业务与产品理解、成为技术架构师并培养对软件系统的品味，以及沟通。换句话说，会写 prompt 不是目标，理解 Agent 内部在发生什么才是目标。这一点决定了本讲的写法：我们并不关心某个具体产品的菜单在哪里，而是关心每个组件<em>为什么存在</em>、<em>占用多少 context</em>、<em>出错时怎么办</em>。</p>
 </section>
-<section class="course-source-section level-4" id="lecture-01-heading-003-现代软件开发者的定位-超越-氛围编程"><h4>现代软件开发者的定位：超越“氛围编程”</h4>
-<p>面对上述“坏消息”，Mihail Eric 紧接着给出了结构性的“好消息”：个体软件开发者正站在历史上前所未有的生产力杠杆点上。借助 AI 编程系统，一名合格工程师能够以前所未有的速度跨越陌生技术栈与工具生态，将原本需要数周摸索的框架迁移、原型验证与样板代码构建压缩至数小时乃至数分钟。这一演进背后的核心判断并非“人类被 AI 取代”，而是能力分化：<em>你不会被 AI 取代，但你会被懂得如何驾驭 AI 的优秀工程师所取代。</em></p>
-<p>正是基于这一判断，CS146S 在开篇即明确划清了学科边界：<strong>这门课不是“vibe coding（氛围编程）”课</strong>。所谓“氛围编程”，通常指开发者放弃对代码结构、状态机与边界条件的理解，仅凭直觉反复向模型粘贴报错信息，直到程序表面上“勉强跑通”。在原型演示中这种做法看似快捷，但在需要长期演进、并发安全、可观测性与多人协作的生产级软件系统中，盲目放权只会迅速累积无人能懂的隐性技术债。</p>
-<aside class="course-source-callout important"><h4>现代软件开发者的四大核心素养（周一课件提炼）</h4><ol class="course-enumerate"><li><p><strong>人机Agent工程（Human-Agent Engineering）</strong>：主动聚焦于 AI 尚无法替代的高杠杆环节——深入理解业务约束、做出架构取舍，并将自身角色从“逐行打字的编码者”升级为统筹多个Agent的<strong>技术负责人（Tech Lead）</strong>。</p></li><li><p><strong>“模型的上限取决于你自身的水准”</strong>：高质量上下文才能催生高质量代码（Good context leads to good code）。如果你自己都无法厘清代码库的模块边界与数据流，大语言模型同样无法凭空理解它。</p></li><li><p><strong>高强度代码阅读与评审品味</strong>：AI 大幅降低了代码<em>生成</em>的边际成本，却成倍放大了代码<em>评审</em>与<em>鉴赏</em>的稀缺性。现代工程师必须大量阅读与审阅代码，训练出辨别优良架构与“看似正确实则脆弱”软件的工程品味（Good taste）。</p></li><li><p><strong>积极实验与工作流迭代</strong>：AI 原生软件开发目前尚无定型的经典设计模式，整个工业界仍处于高速试错期。工程师需要广泛测试不同提示模式、工具协议与Agent工作流，形成适配自身任务结构的稳定方法论。</p></li></ol></aside>
+<section class="course-source-section level-4" id="lecture-01-heading-003-三个角色构成的闭环"><h4>三个角色构成的闭环</h4>
+<p>周二最核心的一张图把整个系统压缩成了三个角色（图 1）：用户通过终端与 Coding Agent 的外壳交互；外壳与 LLM 来回通信；外壳同时与一组工具来回通信。图中间绿色圆角框里的三个图标代表 Claude Code、Devin 和 Windsurf 这类具体产品，右侧的 LLM 则是“智能层”，即在大规模数据上用复杂训练算法得到的一组参数。工具的作用是把 LLM “锚定”在真实世界里，让它能够搜索网页、读写本地文件系统，而不是只能凭静态权重作答。</p>
+<figure class="course-source-figure fig-w-85"><img src="./assets/courses/cs146s/lecture-01/figures/agent_loop_basic-80db58ff.webp" alt="Coding Agent 的最小闭环：用户与 Agent 外壳交互，外壳在 LLM 与工具之间往返传递消息，工具让模型得以读取并修改真实世界中的文件系统与网络资源。" width="1920" height="1249" loading="lazy"><figcaption>Coding Agent 的最小闭环：用户与 Agent 外壳交互，外壳在 LLM 与工具之间往返传递消息，工具让模型得以读取并修改真实世界中的文件系统与网络资源。</figcaption></figure>
+<p>幻灯片把实现方式压成三步：第一，在终端里读取用户输入，并不断把新消息追加到同一个对话（conversation）里；第二，把可用工具告诉 LLM，由它在合适的时机<em>请求</em>使用工具；第三，工具由我们自己在本地执行，再把结果作为新消息回灌给模型。示例中的工具只有三个：<code>read_file</code>、<code>list_files</code> 和 <code>edit_file</code>。注意这里的分工：LLM 从不直接动手，它只“说出”想做什么，真正执行动作的永远是外壳。这个分工在后文论文里会以 “reasoning 与 enforcement 分处两条代码路径” 的形式再次出现，并成为整个安全模型的基础。</p>
 </section>
-<section class="course-source-section level-4" id="lecture-01-heading-004-本章小结"><h4>本章小结</h4>
-<p>本章明确了 CS146S 的时代背景与工程立场：随着代码生成自动化率快速逼近高位，单纯依靠语法记忆与常规 CRUD 实现的初级编程能力正在迅速贬值，而能够精准供给上下文、审慎评审架构、驾驭Agent完成端到端交付的“技术负责人型”开发者正迎来历史性的杠杆跃升。理解这一角色转变，是后续深入学习大语言模型机理、高阶提示工程与生产级编码Agent实践的出发点。</p>
-</section>
-</section>
-<section class="course-source-section level-3" id="lecture-01-heading-005-大语言模型的数学机理与推理引擎"><h3>大语言模型的数学机理与推理引擎</h3>
-<p>要避免将大语言模型（Large Language Model, LLM）当作不可预测的“魔法黑盒”，软件工程师必须建立一套简洁而精确的底层心智模型。周一课件以“面向工程师的五页 LLM 原理”为框架，从概率建模、tokenization、自注意力前向传播一直串联到推理阶段的采样控制与上下文瓶颈。</p>
-<section class="course-source-section level-4" id="lecture-01-heading-006-自回归下一token预测的概率建模"><h4>自回归下一token预测的概率建模</h4>
-<p>从数学本质上看，现代主流编程大语言模型都是基于固定词表 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{V}"><mrow><mi>𝒱</mi></mrow></math></span> 的<strong>自回归（Autoregressive）序列概率模型</strong>，其唯一核心计算任务是在给定历史前缀序列的条件下预测下一个 token（Next-Token Prediction）。根据概率论链式法则，任意长度为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T"><mrow><mi>T</mi></mrow></math></span> 的token序列 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="(x_1, x_2, \dots, x_T)"><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mi>T</mi></msub><mo stretchy="false">)</mo></mrow></math></span> 的联合概率均可无损分解为条件概率的连乘：</p>
-<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:ar_factorization} P_\theta(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P_\theta(x_t \mid x_1, x_2, \dots, x_{t-1})"><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mi>T</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></munderover><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></figure>
-<p>其中：</p>
-<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="x_t \in \mathcal{V}"><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>∈</mo><mi>𝒱</mi></mrow></math></span> 表示序列中第 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="t"><mrow><mi>t</mi></mrow></math></span> 个离散 token，<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{V}"><mrow><mi>𝒱</mi></mrow></math></span> 为规模通常在 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="32\text{K}"><mrow><mn>32</mn><mtext>K</mtext></mrow></math></span> 至 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="128\text{K}+"><mrow><mn>128</mn><mtext>K</mtext><mo>+</mo></mrow></math></span> 的固定子词词表；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="x_{&lt;t} \triangleq (x_1, \dots, x_{t-1})"><mrow><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo>≜</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></span> 表示第 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="t"><mrow><mi>t</mi></mrow></math></span> 步之前全部可见的历史上下文（包含系统指令、代码片段、工具输出以及模型已经生成的局部回答）；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\theta"><mrow><mi>θ</mi></mrow></math></span> 表示神经网络的全部可学习参数集合，决定从前缀映射到下一个token概率分布的条件函数；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T"><mrow><mi>T</mi></mrow></math></span> 表示当前序列的总token长度，受限于模型的最大context window上限 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T_{\max}"><mrow><msub><mi>T</mi><mrow><mo>max</mo></mrow></msub></mrow></math></span>。</p></li></ul>
-<p>式 (1) 揭示了自然语言提示与源代码生成得以在单一模型中统一建模的根本原因：无论前缀是英文需求描述还是 Python 语法关键字，在模型眼中它们都是同一条token流。如图 3 所示，当输入提示为 <code>write a for loop</code> 时，生成合法 Python 循环片段 <code>for idx in range...</code> 的概率，正是每一步在前序所有自然语言与代码token共同约束下逐个预测后续token的乘积。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_week01_mon_intro_llm_p15-0daf2efc.webp" alt="大语言模型的自回归联合概率分解及代码生成示例：将自然语言需求与代码补全统一为条件下一token预测。" width="1920" height="735" loading="lazy"><figcaption>大语言模型的自回归联合概率分解及代码生成示例：将自然语言需求与代码补全统一为条件下一token预测。</figcaption></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-007-tokenization-向量嵌入与因果自注意力架构"><h4>tokenization、向量嵌入与因果自注意力架构</h4>
-<p>在进入神经网络之前，原始 UTF-8 文本必须经由分词器（Tokenizer，工业界普遍采用字节对编码 BPE 及其变体）切分为固定词表中的离散索引序列。这一工程细节对编程场景影响深远：常见英文关键字、高频标识符（如 <code>return</code>、<code>async</code>）与连续空格缩进往往被合并为单个 token，而罕见自定义拼写、长哈希串或非 ASCII 注释则会被拆成多个碎片 token。因此，<strong>token 数而非字符数或代码行数</strong>直接决定了上下文预算占用、延迟开销与 API 计费。</p>
-<p>完成token切分后，单个推理步（Forward Pass）依次经过图 4 展示的四级计算流水线：首先将token序列（如 <code>a</code>, <code>for</code>, <code>loop</code>, <code>for</code>）经由嵌入层（Embedding Layer）映射为固定维度的稠密数值向量（课件标注典型维度约为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="1\text{K}\text{--}3\text{K}"><mrow><mn>1</mn><mtext>K</mtext><mtext>--</mtext><mn>3</mn><mtext>K</mtext></mrow></math></span>，前沿超大规模模型可达 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="8\text{K}"><mrow><mn>8</mn><mtext>K</mtext></mrow></math></span> 以上）；随后输入由 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="12\text{--}96+"><mrow><mn>12</mn><mtext>--</mtext><mn>96</mn><mo>+</mo></mrow></math></span> 层堆叠而成的解码器（Decoder-only）Transformer 层，利用 Vaswani 等人（2017）提出的自注意力机制<sup class="course-footnote-ref" id="course-footnote-ref-01-3"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-3">3</a></sup>融合全局上下文语义；最后通过线性投影头与 Softmax 归一化输出词表上的下一token概率分布（例如在上下文 <code>a for loop for</code> 之后，<code>idx</code> 获得最高概率 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="0.6"><mrow><mn>0.6</mn></mrow></math></span>，远高于 <code>the</code> 的 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="0.3"><mrow><mn>0.3</mn></mrow></math></span> 与 <code>cat</code> 的 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="0.1"><mrow><mn>0.1</mn></mrow></math></span>）。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_week01_mon_intro_llm_p16-6743be30.webp" alt="解码器 Transformer 推理前向传播四级流水线：固定词表分词、嵌入向量映射、因果自注意力层堆叠与下一token概率分布输出。" width="1920" height="1062" loading="lazy"><figcaption>解码器 Transformer 推理前向传播四级流水线：固定词表分词、嵌入向量映射、因果自注意力层堆叠与下一token概率分布输出。</figcaption></figure>
-<p>仔细观察图 4 中从嵌入层指向绿色 Transformer 层的连接箭头可以发现，每个位置的隐状态只接收来自<strong>自身及左侧历史位置</strong>的连线，绝不向右侧未来token连线。这种<strong>因果掩码（Causal Masking）</strong>确保模型在训练并行化与推理逐词生成之间保持严格一致。其单头缩放点积因果自注意力可写作：</p>
-<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:causal_attn} \operatorname{Attn}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^\top + M}{\sqrt{d_k}}\right) V"><mrow><mo>Attn</mo><mo stretchy="false">(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mo>softmax</mo><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mo>⊤</mo></msup><mo>+</mo><mi>M</mi></mrow><mrow><msqrt><mrow><msub><mi>d</mi><mi>k</mi></msub></mrow></msqrt></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">)</mo></mrow><mi>V</mi></mrow></math></figure>
-<p>其中：</p>
-<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="Q, K, V \in \mathbb{R}^{T \times d_k}"><mrow><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>T</mi><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></msup></mrow></math></span> 分别表示由当前层输入隐状态经线性变换得到的查询（Query）、键（Key）和值（Value）矩阵；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="d_k"><mrow><msub><mi>d</mi><mi>k</mi></msub></mrow></math></span> 表示单个注意力头的通道维度，缩放因子 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\sqrt{d_k}"><mrow><msqrt><mrow><msub><mi>d</mi><mi>k</mi></msub></mrow></msqrt></mrow></math></span> 用于抑制内积方差随维度增长而膨胀，防止 Softmax 落入梯度饱和区；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M \in \{0, -\infty\}^{T \times T}"><mrow><mi>M</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mo>−</mo><mo>∞</mo><msup><mo stretchy="false">}</mo><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow></math></span> 为严格上三角因果掩码矩阵，当 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="j \le i"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></math></span> 时 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M_{ij}=0"><mrow><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow></math></span>，当 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="j &gt; i"><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow></math></span> 时 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M_{ij}=-\infty"><mrow><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo>−</mo><mo>∞</mo></mrow></math></span>，从而在指数归一化后将未来位置的注意力权重强制归零。</p></li></ul>
-<p>式 (2) 同时也暴露了标准 Transformer 架构在长代码仓库分析中的物理瓶颈：计算 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="QK^\top"><mrow><mi>Q</mi><msup><mi>K</mi><mo>⊤</mo></msup></mrow></math></span> 的时间与显存复杂度随序列长度 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T"><mrow><mi>T</mi></mrow></math></span> 呈二次方 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="O(T^2)"><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>T</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math></span> 增长，且随着 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="T"><mrow><mi>T</mi></mrow></math></span> 增大，Softmax 需在数万乃至数十万个候选位置间分摊总和为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="1"><mrow><mn>1</mn></mrow></math></span> 的注意力权重，导致关键约束信号容易在冗长噪声中被稀释。</p>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-008-解码采样参数与context-window动力学"><h4>解码采样参数与context window动力学</h4>
-<p>神经网络输出层在 Softmax 之前产生的是未归一化的对数几率向量（Logits）<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="z \in \mathbb{R}^{|\mathcal{V}|}"><mrow><mi>z</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mo stretchy="false">|</mo><mi>𝒱</mi><mo stretchy="false">|</mo></mrow></msup></mrow></math></span>。在推理部署时，开发者通过调节<strong>温度（Temperature）</strong><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau &gt; 0"><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> 与截断策略（Top-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="k"><mrow><mi>k</mi></mrow></math></span>、核采样 Top-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p"><mrow><mi>p</mi></mrow></math></span>）来控制生成行为在“确定性精确”与“多样性探索”之间的权衡。引入温度参数后的条件采样分布为：</p>
-<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:temp_softmax} P_\tau(x_t = v \mid x_{&lt;t}) = \frac{\exp(z_v / \tau)}{\sum_{u \in \mathcal{V}} \exp(z_u / \tau)}"><mrow><msub><mi>P</mi><mi>τ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mi>v</mi><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>exp</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mi>v</mi></msub><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mo>∑</mo><mrow><mi>u</mi><mo>∈</mo><mi>𝒱</mi></mrow></msub><mi>exp</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mi>u</mi></msub><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></figure>
-<p>其中：</p>
-<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="z_v"><mrow><msub><mi>z</mi><mi>v</mi></msub></mrow></math></span> 表示词表中候选 token <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="v \in \mathcal{V}"><mrow><mi>v</mi><mo>∈</mo><mi>𝒱</mi></mrow></math></span> 在当前步的原始对数几率（Logit）；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau &gt; 0"><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> 为采样温度超参数：当 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau \to 0^+"><mrow><mi>τ</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></math></span> 时分布退化为独热（One-Hot）贪心解码（Greedy Decoding），始终选取概率最大 token；当 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau"><mrow><mi>τ</mi></mrow></math></span> 增大时分布趋于平坦，低概率token获得更高的被采样机会。</p></li></ul>
-<p>在工程实践中，单纯提高 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau"><mrow><mi>τ</mi></mrow></math></span> 可能导致尾部极低概率的语法错误token被意外采出。为此，推理引擎通常叠加 Top-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="k"><mrow><mi>k</mi></mrow></math></span>（仅保留概率最高的 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="k"><mrow><mi>k</mi></mrow></math></span> 个token重新归一化）或 Holtzman 等人（2020）提出的<strong>核采样（Nucleus Sampling / Top-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p"><mrow><mi>p</mi></mrow></math></span>）</strong><sup class="course-footnote-ref" id="course-footnote-ref-01-4"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-4">4</a></sup>——动态选取累计概率质量恰好达到阈值 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p"><mrow><mi>p</mi></mrow></math></span>（如 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="0.9"><mrow><mn>0.9</mn></mrow></math></span> 或 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="0.95"><mrow><mn>0.95</mn></mrow></math></span>）的最小token子集 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{V}_p"><mrow><msub><mi>𝒱</mi><mi>p</mi></msub></mrow></math></span>，既允许在存在多种等价实现时自然采样，又在语法高度确定处（如闭合括号或确定变量名）自动收窄候选集。</p>
-<p>在编程工作流中，采样参数应随任务形态精准匹配：</p>
-<ol class="course-enumerate"><li><p><strong>单次精确修改、代码补全与结构化 JSON 输出</strong>：建议采用低温度（<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau \in [0, 0.2]"><mrow><mi>τ</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>0.2</mn><mo stretchy="false">]</mo></mrow></math></span>），最大程度降低随机漂移与键名/API 幻觉；</p></li><li><p><strong>自一致性多数投票（Self-Consistency）与 Best-of-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N"><mrow><mi>N</mi></mrow></math></span> 并行探索</strong>：必须采用适度非零温度（如 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau \in [0.6, 0.8]"><mrow><mi>τ</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0.6</mn><mo>,</mo><mn>0.8</mn><mo stretchy="false">]</mo></mrow></math></span> 配合 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p \approx 0.95"><mrow><mi>p</mi><mo>≈</mo><mn>0.95</mn></mrow></math></span>），若温度设为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="0"><mrow><mn>0</mn></mrow></math></span>，则重复采样 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N"><mrow><mi>N</mi></mrow></math></span> 次只会得到完全相同的输出，彻底丧失集成降噪与方案探索的意义。</p></li></ol>
-<aside class="course-source-callout knowledge"><h4>推理系统视角：为什么输出token价格常比输入贵 3–10 倍？</h4><p>本讲给出的主流前沿模型工程成本量级为：<strong>输入 $1–3 / 百万 token，输出 $10+ / 百万 token</strong>。这一显著的不对称定价直接源于自回归推理的两阶段硬件瓶颈差异：</p>
-<ul class="course-itemize"><li><p><strong>预填充阶段（Prefill，处理输入上下文）</strong>：所有输入token在单个前向步内一次性并行完成矩阵乘加，GPU 计算单元（Tensor Core）利用率高，属于<strong>计算受限（Compute-Bound）</strong>过程，且跨轮次共享的静态前缀可命中前缀缓存（Prompt Caching）。</p></li><li><p><strong>解码阶段（Decode，逐个生成输出 token）</strong>：受式 (1) 严格串行依赖限制，每生成一个新token都必须将完整模型权重与全部历史 KV cache（Key-Value Cache）从高带宽显存（HBM）搬运至片上计算单元，算术强度极低，属于<strong>显存带宽受限（Memory-Bandwidth-Bound）</strong>过程。因此，控制冗余废话、约束结构化输出格式不仅提升可用性，更直接压缩延迟与费用。</p></li></ul></aside>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-009-本章小结"><h4>本章小结</h4>
-<p>本章构建了面向软件工程师的 LLM 推理心智模型：大语言模型通过固定词表分词、稠密嵌入与因果自注意力层，将任意代码与自然语言任务转化为自回归下一token概率估计。式 (2) 的 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="O(T^2)"><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>T</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math></span> 注意力机制与串行解码的显存带宽瓶颈，直接解释了上下文稀释现象与输入/输出定价不对称；而温度 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau"><mrow><mi>τ</mi></mrow></math></span> 与核采样 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="p"><mrow><mi>p</mi></mrow></math></span> 则是调节精确执行与多路径探索的核心旋钮。</p>
-</section>
-</section>
-<section class="course-source-section level-3" id="lecture-01-heading-010-从基座预训练到推理模型与工程边界"><h3>从基座预训练到推理模型与工程边界</h3>
-<p>仅了解前向推理架构，还不足以解释为什么一个只做“下一token预测”的模型能够听懂复杂指令、写出符合团队风格的代码，甚至在遇到逻辑死胡同时自我回溯。周一课件系统剖析了现代编程大模型的四阶段演化训练范式、参数规模图谱以及落地实践中的核心优势与局限。</p>
-<section class="course-source-section level-4" id="lecture-01-heading-011-四阶段训练流水线与行为演化"><h4>四阶段训练流水线与行为演化</h4>
-<p>一个前沿编程大模型并非一步练成，而是历经<strong>自监督预训练</strong>、<strong>有监督微调（SFT）</strong>、<strong>偏好对齐（RLHF / Preference Tuning）</strong>以及面向复杂任务的<strong>推理强化学习（Reasoning RL）</strong>四个递进阶段。图 5 基于周一课件内容，完整刻画了各阶段如何逐级塑造模型对同一输入 <code>Write a for loop</code> 的输出分布。</p>
-<figure class="course-figure-group"><img class="course-source-image" src="./assets/courses/cs146s/lecture-01/figures/tikz-5ffc54c3.webp" alt="课程示意图" width="1445" height="409" loading="lazy">
-<figcaption>现代编程大语言模型四阶段训练演进流水线及同一指令下的输出形态跃迁（依据周一课件重构）。</figcaption></figure>
-<p>从优化目标上看，阶段 1（自监督预训练）与阶段 2（有监督微调）共享交叉熵负对数似然形式，但在数据分布与梯度掩码上存在本质区别。在预训练阶段，模型在包含 Common Crawl、Wikipedia、StackExchange 与公开 GitHub 代码库在内的数千亿至万亿级token上最小化全序列负对数似然损失：</p>
-<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:pretrain_loss} \mathcal{L}_{\mathrm{PT}}(\theta) = -\sum_{t=1}^{T} \log P_\theta(x_t \mid x_{&lt;t})"><mrow><msub><mi>ℒ</mi><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">T</mi></mrow></mrow></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></munderover><mi>log</mi><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></figure>
-<p>其中：</p>
-<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{L}_{\mathrm{PT}}(\theta)"><mrow><msub><mi>ℒ</mi><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">T</mi></mrow></mrow></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></math></span> 为自监督预训练的负对数似然（Negative Log-Likelihood, NLL）目标函数；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="P_\theta(x_t \mid x_{&lt;t})"><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></span> 为参数 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\theta"><mrow><mi>θ</mi></mrow></math></span> 预测真实下一 token <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="x_t"><mrow><msub><mi>x</mi><mi>t</mi></msub></mrow></math></span> 的条件概率。</p></li></ul>
-<p>预训练完成后，基座模型掌握了丰富的世界知识、算法模式与编程语言语法，但它本质上仍是一个<strong>文档续写器</strong>：输入 <code>Write a for loop</code> 时，它可能续写出一段看似来自教材的句子（如 <code>that could be used in a piece of code</code>），而非直接执行指令。</p>
-<p>阶段 2（SFT）利用数万至数十万条高质量人工或精选构造的提示-回答对（例如“<code>what is the capital of Croatia</code><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span><code>Zagreb is the capital</code>”），仅在回答区间计算交叉熵损失，从而将“文档续写模式”转化为“遵循指令模式”。但 SFT 仅教会模型模仿示范回答的平均风格，难以区分“冗长繁琐”与“简洁、准确、可读性高”的工程代码。</p>
-<p>阶段 3（偏好微调，Preference Tuning / RLHF）<sup class="course-footnote-ref" id="course-footnote-ref-01-5"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-5">5</a></sup>针对同一提示采样多份候选回答，收集数万至数十万条人类偏好比较标注 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="(x, y_w \succ y_l)"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>w</mi></msub><mo>≻</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">)</mo></mrow></math></span>，先基于 Bradley–Terry 成对排序模型训练奖励模型 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="r_\phi(x, y)"><mrow><msub><mi>r</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></math></span>：</p>
-<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:rm_loss} \mathcal{L}_{\mathrm{RM}}(\phi) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}_{\mathrm{pref}}} \!\left[ \log \sigma\!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right) \right]"><mrow><msub><mi>ℒ</mi><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi></mrow></mrow></msub><mo stretchy="false">(</mo><mi>ϕ</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mi>𝔼</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>w</mi></msub><mo>,</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">)</mo><mi>~</mi><msub><mi>𝒟</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></mrow></msub></mrow></msub><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mi>log</mi><mi>σ</mi><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">(</mo><msub><mi>r</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>w</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>r</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">)</mo><mo stretchy="true" fence="true" form="postfix">)</mo></mrow><mo stretchy="true" fence="true" form="postfix">]</mo></mrow></mrow></math></figure>
-<p>其中：</p>
-<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="(x, y_w, y_l)"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>w</mi></msub><mo>,</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">)</mo></mrow></math></span> 分别表示输入提示、人类标注为更优的回答（Winner）以及相对较差的回答（Loser）；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="r_\phi(x, y) \in \mathbb{R}"><mrow><msub><mi>r</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>∈</mo><mi>ℝ</mi></mrow></math></span> 为参数化奖励模型对回答质量（有用性、正确性、代码可读性）的标量打分；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\sigma(u) = (1 + e^{-u})^{-1}"><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>u</mi></mrow></msup><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math></span> 为 Logistic Sigmoid 函数，<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{D}_{\mathrm{pref}}"><mrow><msub><mi>𝒟</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></mrow></msub></mrow></math></span> 为人类成对偏好比较数据集。</p></li></ul>
-<p>随后，策略模型在 KL 散度正则约束下最大化奖励模型期望得分（或经由无显式奖励模型的直接偏好优化 DPO 变体），使模型面对 <code>Write a for loop</code> 时能够直截了当地输出地道精炼的 <code>for idx in range(10):</code>。</p>
-<p>阶段 4（推理模型，Reasoning Models，本讲）则进一步突破了单次前向直觉映射的天花板：通过在训练中引入显式的CoT推理轨迹（Chain-of-Thought Traces）、深度集成外部工具调用（Tool-Use Integration）、收集针对中间推理步骤的偏好信号，并利用强化学习训练模型评估自身推理路径、识别逻辑矛盾并主动<strong>回溯（Backtrack）</strong>，使模型能够以推理时计算量（Test-Time Compute）换取在复杂算法设计与深层 Bug 排查中的准确率跃升。</p>
-<p>表 2 系统归纳了四阶段训练范式的核心要素，表 3 则汇总了本讲给出的代表性模型参数规模参考。</p>
-<figure class="course-table-figure"><figcaption>现代编程大语言模型四阶段训练范式对比（综合周一课件）</figcaption>
-<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>训练阶段</strong></th><th><strong>核心目标</strong></th><th><strong>数据来源与规模</strong></th><th><strong>对编程能力的核心贡献</strong></th></tr><tr><td>阶段 1：自监督预训练</td><td>学习语言结构、代码语法与世界知识</td><td>100B–1T+ token（Common Crawl、Wikipedia、StackExchange、公开 GitHub）</td><td>奠定跨语言语法、常见算法与开源生态先验知识</td></tr><tr><td>阶段 2：有监督微调（SFT）</td><td>教会模型遵循人类指令并按对话格式作答</td><td>10K–100K+ 精选提示-回答对</td><td>将“文本续写器”转化为“可交互编程助手”</td></tr><tr><td>阶段 3：偏好对齐（RLHF）</td><td>对齐有用性、正确性与代码可读性偏好</td><td>10K–100K+ 人工成对输出比较，训练奖励模型</td><td>消除冗余废话，倾向输出简洁、可运行、符合工程习惯的代码</td></tr><tr><td>阶段 4：推理模型训练</td><td>学会长链条规划、工具调用、自我检验与回溯</td><td>CoT 推理轨迹、步骤级偏好与可验证结果 RL 信号</td><td>攻克多步逻辑、跨文件根因定位与复杂重构任务</td></tr></tbody></table></div></figure>
-<figure class="course-table-figure"><figcaption>本讲列举的代表性大语言模型参数规模量级参考</figcaption>
-<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>代表模型</strong></th><th><strong>课件标注参数规模</strong></th><th><strong>工程备注</strong></th></tr><tr><td>GPT-3 / Claude 3.5 Sonnet</td><td>175B 参数量级</td><td>课件用于说明百亿至千亿级通用与代码模型基线规模</td></tr><tr><td>LLaMA 3.1</td><td>405B 参数</td><td>开源稠密大模型的典型旗舰量级</td></tr><tr><td>GPT-4</td><td>1.8T 参数（reported）</td><td>课件明确标注为业界报道估值，常采用稀疏专家架构</td></tr></tbody></table></div></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-012-工程实践中的能力边界与缓解策略"><h4>工程实践中的能力边界与缓解策略</h4>
-<p>在真实软件研发中，认清模型的<strong>优势边界</strong>与<strong>失效模式</strong>比盲目追捧基准榜单分数更为关键。本讲将当前编码 LLM 的实战表现清晰划分为三大优势与四大局限，表 4 在严格忠实课件事实的基础上，进一步对应出了面向现代软件开发者的系统化工程缓解手段。</p>
-<figure class="course-table-figure"><figcaption>编码大语言模型的实战优势、核心局限与工程缓解矩阵（基于本讲扩展）</figcaption>
-<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>维度</strong></th><th><strong>课件核心观测</strong></th><th><strong>生产级工程应对策略</strong></th></tr><tr><td>核心优势</td><td>专家级代码补全、代码理解、缺陷修复</td><td>将模型优先部署于代码库导览、样板脚手架、单元测试补齐与定向 Bug 修复</td></tr><tr><td>幻觉（Hallucinations）</td><td>捏造不存在或已过时的 API 与函数签名</td><td>强化上下文工程：随请求注入真实源码片段、精确版本文档（RAG）并接入编译器/测试反馈</td></tr><tr><td>context window 限制</td><td>标称约 100K–200K token，但<strong>各位置有效利用并不均等</strong></td><td>避免盲目全库粘贴；按调用链精选最小充分上下文，将关键约束置于首尾显著位置</td></tr><tr><td>推理延迟（Latency）</td><td>单次请求耗时从数秒到数分钟不等（取决于任务与推理深度）</td><td>按任务耗时合理规划与异步委派（如后台任务队列），切勿在阻塞式高频交互中滥用重型推理模型</td></tr><tr><td>经济成本（Cost）</td><td>前沿模型约 $1–3 / 百万输入 token、$10+ / 百万输出 token</td><td>实施模型分层路由（轻量任务用快模型）、复用前缀缓存、约束精炼输出格式</td></tr></tbody></table></div></figure>
-<aside class="course-source-callout warning"><h4>工程警戒：切勿将 200K context window 视为“全量粘贴箱”</h4><p>本讲特别强调了“<code>~100-200K tokens but not all are created equal</code>”。标称上下文上限仅仅意味着模型前向传播不会因长度越界而报错，并不意味着模型能够对窗口内 20 万token的每一行代码保持同等召回精度。无关日志、废弃模块与冗余依赖会同时诱发三重退化：（1）稀释自注意力权重，引发“中间遗忘”并增加幻觉风险；（2）线性推高 Prefill 延迟与 KV cache 压力；（3）直接放大输入token账单。现代软件工程的核心技艺之一，正是用最紧凑、高信噪比的上下文精准框定问题边界。</p></aside>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-013-本章小结"><h4>本章小结</h4>
-<p>本章剖析了大语言模型从文档续写器成长为工程级推理伙伴的四阶段训练路径：预训练赋予知识底座，SFT 建立指令交互契约，偏好对齐（RLHF）雕琢代码实用性与可读性，而推理强化学习则注入了规划、工具调用与错误回溯能力。在工程落地层面，开发者必须在幻觉控制、非均匀上下文衰减、秒至分钟级延迟以及输入/输出不对称成本四大约束下设计架构与工作流。</p>
-</section>
-</section>
-<section class="course-source-section level-3" id="lecture-01-heading-014-高阶提示工程模式-将自然语言变为可编程接口"><h3>高阶提示工程模式：将自然语言变为可编程接口</h3>
-<p>如果说周一课程回答了“大语言模型是什么以及如何被训练”，那么周五课程（<code>week01_fri_</code><code>power_prompting.pdf</code>）则聚焦于工程师每天高频面对的核心接口：<strong>高阶提示工程（LLM Power Prompting）</strong>。</p>
-<section class="course-source-section level-4" id="lecture-01-heading-015-software-3-0-与交互范式类比"><h4>Software 3.0 与交互范式类比</h4>
-<p>本讲援引 Andrej Karpathy 的经典演进视角，将prompt定位为驱动并“编程”大语言模型的通用语言（<em>lingua franca</em>）。以情感分类任务为例，图 6 鲜明对照了软件开发的三代范式：</p>
-<ul class="course-itemize"><li><p><strong>Software 1.0（显式规则编码）</strong>：开发者手工编写 Python 函数 <code>simple_sentiment(review: str) -&gt; str</code>，硬编码 <code>positive</code> 与 <code>negative</code> 词表，并逐词切分计数打分；逻辑完全透明，但面对反讽、转折或新词汇极其脆弱。</p></li><li><p><strong>Software 2.0（数据驱动参数学习）</strong>：收集 10,000 条正例与 10,000 条负例，设计词袋（Bag of Words）等特征编码并训练二分类器参数；泛化能力大增，但需维护完整标注数据管线与训练基础设施。</p></li><li><p><strong>Software 3.0（自然语言提示编程）</strong>：直接用精确约束的自然语言撰写系统级规约——声明角色（<code>You are a sentiment classifier</code>）、定义 XML 输入边界（<code>&lt;REVIEW&gt; ... &lt;/REVIEW&gt;</code>）、锁死输出协议（<code>respond with exactly one word, either POSITIVE or NEGATIVE</code>）并附带 3 组示范样本，即刻在不更新一行模型权重的前提下完成程序构建。</p></li></ul>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p03-0ed758d8.webp" alt="Andrej Karpathy 的 Software 1.0 / 2.0 / 3.0 范式演进对照：从显式关键词规则、监督参数训练到结构化自然语言提示编程。" width="1920" height="800" loading="lazy"><figcaption>Andrej Karpathy 的 Software 1.0 / 2.0 / 3.0 范式演进对照：从显式关键词规则、监督参数训练到结构化自然语言提示编程。</figcaption></figure>
-<p>正因大语言模型内部表征仍具黑盒特性，本讲指出提示工程兼具<strong>艺术性</strong>（依赖对模型行为直觉的“LLM-whispering”）与<strong>科学性</strong>（存在大量经过实证检验、可复现提升效果的工程模式）。为了帮助工程师理解交互习惯的迁移，给出了搜索引擎演进的类比（图 7）：早期用户必须构造严苛的布尔检索表达式 <code>(corgi OR "red panda" OR otter) AND (cute OR funny)</code> 来迁就倒排索引引擎，而现代语义检索允许直接输入自然语言意图 <code>key and peele skit about toxic masculinity</code> 即可精准命中目标视频。但在软件工程中，“能用自然语言交流”绝不意味着可以含糊其辞——恰恰相反，工程级高阶提示需要把模糊意图重构为结构清晰、边界严格、可验证的规范。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p04-4b7ab86c.webp" alt="人机交互演进类比：搜索引擎从僵化布尔逻辑语法转向语义意图表达，但高可靠编程提示仍需严密结构约束。" width="1920" height="799" loading="lazy"><figcaption>人机交互演进类比：搜索引擎从僵化布尔逻辑语法转向语义意图表达，但高可靠编程提示仍需严密结构约束。</figcaption></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-016-零样本与-k-shot-上下文学习"><h4>零样本与 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 上下文学习</h4>
-<p>最基础的调用方式是<strong>零样本提示（Zero-Shot Prompting</strong>，本讲），即不提供任何示例与外部支撑，直接陈述任务，例如要求模型用 Rust 编写一个遍历字符串列表并打印所有偶数索引元素的 <code>for</code> 循环。对于标准语法、常见库函数与经典算法题，零样本提示往往已经足够高效。</p>
-<p>然而，真实生产代码库充斥着模型在预训练阶段从未见过的<strong>私有约定</strong>（自定义命名风格、内部错误码封装、特定日志格式）。此时应采用<strong><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 提示（又称上下文学习，In-Context Learning）</strong>：在提示中嵌入少量高质量输入-输出示范，促使模型通过自注意力机制在推理现场归纳模式。本讲指出，经验研究表明 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="k \in \{1, 3, 5\}"><mrow><mi>k</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="false">}</mo></mrow></math></span> 往往是最具性价比的样本数区间，尤其适用于<strong>推理步骤不深但格式/风格约束明确</strong>的任务。图 8 展示了从脆弱零样本提示升级为 XML 标签封装的 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 提示：左侧仅笼统要求“遵循本仓库命名规范”，模型根本无从知晓规范细节；右侧通过两个 <code>&lt;example&gt;</code> 块直观给出交替大小写变量与函数命名示例（<code>StRaRrAy</code> 与 <code>CaPiTaLiZeStR</code>），使模型无需任何微调即可准确模仿仓库风格。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p08-4efc74c2.webp" alt="K-Shot 提示重构对照：通过 XML &lt;example&gt; 块注入仓库私有命名范例，消除零样本提示中的隐式约定盲区。" width="1920" height="869" loading="lazy"><figcaption><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 提示重构对照：通过 XML <code>&lt;example&gt;</code> 块注入仓库私有命名范例，消除零样本提示中的隐式约定盲区。</figcaption></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-017-cot-提示-multi-shot-cot-与-zero-shot-cot"><h4>CoT 提示：Multi-Shot CoT 与 Zero-Shot CoT</h4>
-<p>当任务从格式模仿转向多步算法设计、边界数学推导或复杂并发状态分析时，直接要求模型在首行输出最终代码往往会触发逻辑跳跃与低级错误。其底层机理在于：Transformer 单次前向传播的计算深度受固定层数 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="L"><mrow><mi>L</mi></mrow></math></span> 限制，无法在生成第一个代码token前凭空完成深层多步推演。Wei 等人（2022）提出的<strong>CoT 提示（Chain-of-Thought, CoT）</strong><sup class="course-footnote-ref" id="course-footnote-ref-01-6"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-6">6</a></sup>通过在生成最终代码前引导模型显式输出中间推理步骤（推荐包裹在 <code>&lt;reasoning&gt;</code> 标签中以便下游程序剥离），相当于为自回归网络动态开辟了一块可读写的工作草稿纸（Scratchpad）。</p>
-<p>周五课件区分了两种工程落地形式。第一种是<strong>多样本 CoT（Multi-Shot CoT</strong>，图 9）：不仅向模型提出目标任务（“编写函数判断一个数是否既是完全立方数又是完全平方数”），还通过 <code>&lt;example&gt;</code> 展示“寻找列表最大值”与“判断回文数”两道题的完整分步推导格式（<code>Steps: ...</code>）。在工程实现上，显式推理能够促使模型察觉“同时为完全平方数与完全立方数等价于完全六次方数 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="n = k^6"><mrow><mi>n</mi><mo>=</mo><msup><mi>k</mi><mn>6</mn></msup></mrow></math></span>”，并主动规避浮点开方精度误差（如采用整数二分或对取整结果回乘校验 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="r^2 = n \land c^3 = n"><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>=</mo><mi>n</mi><mo>∧</mo><msup><mi>c</mi><mn>3</mn></msup><mo>=</mo><mi>n</mi></mrow></math></span>）。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p10-f0d8aff0.webp" alt="Multi-Shot CoT 提示对照：借助含分步推导过程的编程范例，引导模型在编写判断完全平方兼完全立方数函数前先完成算法推演。" width="1920" height="869" loading="lazy"><figcaption>Multi-Shot CoT 提示对照：借助含分步推导过程的编程范例，引导模型在编写判断完全平方兼完全立方数函数前先完成算法推演。</figcaption></figure>
-<p>当业务问题高度多样、为每类算法手工撰写 CoT 示范成本过高时，则可采用 Kojima 等人（2022）发现的<strong>零样本 CoT（Zero-Shot CoT）</strong><sup class="course-footnote-ref" id="course-footnote-ref-01-7"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-7">7</a></sup>。除经典的触发短语“Let's think step-by-step”外，本讲针对动态规划名题“寻找数组的最长递增子序列（LIS）”展示了更具工程威力的升级写法（图 10）：不仅要求模型在编码前分步剖析子问题结构，还明确要求在推导中给出具体子数组的演算过程（<code>Include worked out examples of subarrays you are considering</code>），从而迫使模型在写下状态转移方程前先用具体数据验证边界条件。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p11-68a31c2c.webp" alt="Zero-Shot CoT 提示对照：在求解最长递增子序列前要求模型显式拆解子问题并附带具体子数组演算轨迹。" width="1920" height="869" loading="lazy"><figcaption>Zero-Shot CoT 提示对照：在求解最长递增子序列前要求模型显式拆解子问题并附带具体子数组演算轨迹。</figcaption></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-018-自一致性采样-推理时集成降噪"><h4>自一致性采样：推理时集成降噪</h4>
-<p>即便启用了 CoT，单条随机采样路径仍可能因某一步微小推理偏差而得出错误结论。Wang 等人（2023）提出的<strong>自一致性（Self-Consistency）</strong><sup class="course-footnote-ref" id="course-footnote-ref-01-8"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-8">8</a></sup>将集成学习（Ensembling）思想迁移到推理阶段：在非零温度 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau &gt; 0"><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> 下对同一问题独立采样 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M"><mrow><mi>M</mi></mrow></math></span> 条多样化的推理路径，再对提取出的候选答案执行多数投票聚合：</p>
-<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:self_consistency} \hat{a} = \arg\max_{a \in \mathcal{A}} \sum_{m=1}^{M} \mathbb{I}\!\left[\operatorname{Extract}\!\left(r^{(m)}\right) = a\right], \qquad r^{(m)} \stackrel{\text{i.i.d.}}{\sim} P_\theta(\cdot \mid x;\, \tau &gt; 0)"><mrow><mover accent="true"><mrow><mi>a</mi></mrow><mo>^</mo></mover><mo>=</mo><mo>arg</mo><msub><mo>max</mo><mrow><mi>a</mi><mo>∈</mo><mi>𝒜</mi></mrow></msub><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>M</mi></mrow></munderover><mi>𝕀</mi><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mo>Extract</mo><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">(</mo><msup><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="true" fence="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2em" /><msup><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup><mover><mrow><mi>~</mi></mrow><mrow><mtext>i.i.d.</mtext></mrow></mover><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mo>·</mo><mo>∣</mo><mi>x</mi><mi>;</mi><mspace width="0.167em" /><mi>τ</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></figure>
-<p>其中：</p>
-<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M"><mrow><mi>M</mi></mrow></math></span> 表示独立采样次数（如本讲示例中的 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M=5"><mrow><mi>M</mi><mo>=</mo><mn>5</mn></mrow></math></span>），控制着准确性收益与 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M"><mrow><mi>M</mi></mrow></math></span> 倍推理成本/延迟之间的权衡；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="r^{(m)}"><mrow><msup><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup></mrow></math></span> 表示第 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="m"><mrow><mi>m</mi></mrow></math></span> 次以非零温度 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau &gt; 0"><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> 采出的完整推理轨迹及结论文本；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\operatorname{Extract}(\cdot)"><mrow><mo>Extract</mo><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo></mrow></math></span> 为将自由文本规范化映射至离散答案集合 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{A}"><mrow><mi>𝒜</mi></mrow></math></span>（如根因类别、数值结果或语义等价代码补丁）的提取函数；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathbb{I}[\cdot]"><mrow><mi>𝕀</mi><mo stretchy="false">[</mo><mo>·</mo><mo stretchy="false">]</mo></mrow></math></span> 为指示函数，括号内条件成立时取 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="1"><mrow><mn>1</mn></mrow></math></span>，否则取 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="0"><mrow><mn>0</mn></mrow></math></span>。</p></li></ul>
-<p>图 11 展示了自一致性在线上故障排查中的典型用法：面对 Python 堆栈报错 <code>IndexError: list index out of range</code>，单次询问可能偶然受表面线索误导，而连续并行触发 5 次带推理链的诊断并取多数共识，可显著压低偶发幻觉率。需要指出的是，当采样结果高度发散（如 5 次采样产生 4 种截然不同的根因判断）时，自一致性本身还天然充当了<strong>不确定性检测器</strong>，提示工程师当前提供的上下文信息严重不足。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p13-3e179262.webp" alt="自一致性（Self-Consistency）排障模式：针对同一 Python IndexError 堆栈执行 5 次独立采样并取多数共识以抑制偶发幻觉。" width="1920" height="869" loading="lazy"><figcaption>自一致性（Self-Consistency）排障模式：针对同一 Python <code>IndexError</code> 堆栈执行 5 次独立采样并取多数共识以抑制偶发幻觉。</figcaption></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-019-工具调用与检索增强生成-rag"><h4>工具调用与检索增强生成（RAG）</h4>
-<p>纯文本推理终究受限于模型内部静态参数记忆，无法获知代码修改后测试套件是否真的通过，也无法凭空掌握训练截止日期之后发布的新版框架 API。周五课件系统引入了两项将 LLM 锚定到外部真实世界的支柱技术：<strong>工具调用（Tool Use）</strong>与<strong>检索增强生成（Retrieval-Augmented Generation, RAG）</strong>。</p>
-<p>工具调用允许模型在需要精确计算、状态查询或客观验证时，将控制权移交给外部确定性系统（测试运行器、编译器、静态分析器、数据库或 API）。本讲强调，工具调用是<strong>降低幻觉并赋予大语言模型自主性（Autonomy）的最关键技术之一</strong>。图 12 对比了两种 CI 验证提示：左侧仅礼貌地询问“修复 <code>IndexError</code> 后能否确保 CI 测试通过”，模型缺乏执行接口只能口头承诺；右侧则通过 <code>&lt;tools&gt;</code> 块显式声明可执行命令（<code>pytest -s /path/to/unit_tests</code> 与 <code>pytest -v /path/to/integration_tests</code>），把“主观猜测是否通过”升级为“客观运行测试闭环验证”。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p15-9d06c4d4.webp" alt="工具调用提示重构对照：借助 &lt;tools&gt; 结构声明单元测试与集成测试执行命令，将口头保证转化为可执行的 CI 验证。" width="1920" height="869" loading="lazy"><figcaption>工具调用提示重构对照：借助 <code>&lt;tools&gt;</code> 结构声明单元测试与集成测试执行命令，将口头保证转化为可执行的 CI 验证。</figcaption></figure>
-<p>与工具调用偏重“主动执行动作”相辅相成，RAG<sup class="course-footnote-ref" id="course-footnote-ref-01-9"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-9">9</a></sup>偏重于“精准注入外部知识上下文”。本讲总结了 RAG 的四大工程优势：（1）无需耗时昂贵的模型重训练即可保持知识实时更新，大幅加快迭代节奏；（2）天然获得可解释性与来源引用（Interpretability and Citations）；（3）显著降低过时 API 与虚构参数引发的幻觉；（4）将通用语言推理能力与私有代码库专有事实解耦。图 13 给出了扩展 <code>UserAuthService</code> 校验 OAuth 令牌的实例：通过在提示中同时注入当前实现片段（<code>&lt;code_snippet&gt;</code>）与第三方库最新文档地址（<code>&lt;url&gt;</code> 指向 <code>requests-oauthlib</code> 文档），模型得以依据真实接口规范而非模糊旧记忆生成扩展代码。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p17-61b527f2.webp" alt="检索增强生成（RAG）编程提示对照：将现有类实现片段（&lt;code_snippet&gt;）与最新外部库文档（&lt;url&gt;）共同注入上下文以消除 API 幻觉。" width="1920" height="869" loading="lazy"><figcaption>检索增强生成（RAG）编程提示对照：将现有类实现片段（<code>&lt;code_snippet&gt;</code>）与最新外部库文档（<code>&lt;url&gt;</code>）共同注入上下文以消除 API 幻觉。</figcaption></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-020-reflexion-环境信号驱动的语言反思闭环"><h4>Reflexion：环境信号驱动的语言反思闭环</h4>
-<p>在真实软件开发中，即便是资深工程师也很少一次性写出零缺陷代码，而是依赖“编码 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 运行测试 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 阅读报错 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 定位假设漏洞 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 修正实现”的迭代闭环。Shinn 等人（2023）提出的 <strong>Reflexion</strong><sup class="course-footnote-ref" id="course-footnote-ref-01-10"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-10">10</a></sup>将这一工作流形式化为“免梯度更新的语言强化学习”：当模型在外部环境中执行动作并获得失败观测（如单元测试异常）后，系统向对话上下文追加显式批判后缀（如本讲给出的模板：<em>“Now critique your answer. Was it correct? If not, explain why and try again.”</em>），促使模型把原始错误信号转化为结构化的口头反思经验，并带着修正后的约束发起下一轮尝试。</p>
-<p>图 14 完整呈现了 Reflexion 在数据字段兼容改造中的四步闭环：初始任务要求为数据表的 <code>company_location</code> 列扩展逻辑以同时兼容纯字符串与 JSON 表示；首轮实现后进入<strong>观测（observe）</strong>阶段，测试反馈该字段单元测试未通过；随后进入<strong>反思（reflect）</strong>阶段，模型分析测试日志并归因出核心缺陷——输入普通字符串时抛出了 <code>JSONDecodeError</code>；最后进入<strong>提示扩展（Extend prompt）</strong>阶段，将反思得出的硬性不变式（“当输入为普通字符串时绝不可抛出 <code>JSONDecodeError</code>”）写入新一轮上下文记忆，引导模型生成健壮的解析分支。</p>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p19-35baed3f.webp" alt="Reflexion 环境反馈闭环演示：围绕 company_location 字段兼容改造，经历执行观测、归因 JSONDecodeError 反思并动态扩展约束提示。" width="1920" height="869" loading="lazy"><figcaption>Reflexion 环境反馈闭环演示：围绕 <code>company_location</code> 字段兼容改造，经历执行观测、归因 <code>JSONDecodeError</code> 反思并动态扩展约束提示。</figcaption></figure>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-021-高阶提示模式选型矩阵与可运行工程实现"><h4>高阶提示模式选型矩阵与可运行工程实现</h4>
-<p>在实际研发工作流中，上述提示模式很少孤立使用，而是按任务风险与验证成本逐层叠加：例如先借助 RAG 注入当前源码与库文档，再以 Zero-Shot CoT 推演边界条件，随后通过 Tool Use 运行测试套件，并在失败时触发 Reflexion 闭环修复；若面对高风险线上异常分诊，还可外包一层 Self-Consistency 多数投票以量化不确定性。</p>
-<aside class="course-source-callout knowledge"><h4>从提示技巧到编程Agent原型：Tool Use + RAG + Reflexion 的闭环合成</h4><p>孤立地看，Zero-Shot、<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 与 CoT 都属于<strong>开环单步提示</strong>——模型输出一旦结束便无法感知真实运行结果。而当工程师将 <strong>RAG</strong>（读取仓库源码与文档）、<strong>Tool Use</strong>（执行构建与 <code>pytest</code> 验证）以及 <strong>Reflexion</strong>（将失败日志转化为语言约束并重试）三者串联起来，就构成了现代自主Coding Agent 的最小完整闭环。这正是本课程第二单元深入剖析Agent架构与模型上下文协议（MCP）的理论前奏。</p></aside>
-<p>为了便于在日常工程中快速选型与组合，表 5 从底层机理、适用场景、资源开销与典型失效风险四个维度系统对照了周五课件涵盖的七大类（八种常见形态）提示模式。</p>
-<figure class="course-table-figure"><figcaption>七大类（八种常见形态）高阶提示工程模式综合选型决策矩阵（基于周五课件系统梳理）</figcaption>
-<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>提示模式</strong></th><th><strong>核心机理</strong></th><th><strong>最佳编程场景</strong></th><th><strong>开销特征</strong></th><th><strong>主要失效风险</strong></th></tr><tr><td>Zero-Shot</td><td>直接条件生成，依赖预训练与对齐先验</td><td>标准语法片段、通用工具函数</td><td><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="1\times"><mrow><mn>1</mn><mo>×</mo></mrow></math></span> 低开销</td><td>忽视私有仓库规范与隐含边界</td></tr><tr><td><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot（ICL）</td><td>利用 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="1/3/5"><mrow><mn>1</mn><mo>/</mo><mn>3</mn><mo>/</mo><mn>5</mn></mrow></math></span> 组示范触发上下文模式归纳</td><td>命名风格统一、特定日志/协议转换</td><td>轻微输入增加</td><td>样本覆盖不全导致过拟合示范格式</td></tr><tr><td>Multi-Shot CoT</td><td>示范完整分步推理轨迹以展开计算深度</td><td>复杂数学校验、特定范式算法推导</td><td>输入与输出均增</td><td>示范构造耗费人力且可能僵化思路</td></tr><tr><td>Zero-Shot CoT</td><td>指令诱导分步拆解与子案例演算</td><td>动态规划、状态机设计与通用排障</td><td>中等输出增加</td><td>无外部校验时可能“逻辑自洽地出错”</td></tr><tr><td>Self-Consistency</td><td>非零温度 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M"><mrow><mi>M</mi></mrow></math></span> 次独立采样 + 多数投票</td><td>线上异常根因分诊、高风险决策校验</td><td><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M\times"><mrow><mi>M</mi><mo>×</mo></mrow></math></span> 推理开销</td><td>共同系统性偏见无法靠投票消除</td></tr><tr><td>Tool Use</td><td>将执行与验证移交外部确定性程序</td><td>运行 <code>pytest</code>、类型检查、静态扫描</td><td>依赖工具耗时</td><td>缺少沙箱与权限隔离将引发安全事故</td></tr><tr><td>RAG</td><td>按需检索注入真实代码与最新文档</td><td>私有代码库扩展、快速迭代第三方 SDK</td><td>检索+上下文开销</td><td>检索召回噪声反致注意力稀释</td></tr><tr><td>Reflexion</td><td>环境观测 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 语言自我批判 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 记忆扩展</td><td>多轮自主修 Bug、测试驱动迭代（TDD）</td><td>多轮累计开销</td><td>反思陷入局部循环需设置最大重试上限</td></tr></tbody></table></div></figure>
-<p>代码清单 1 给出了一个可直接集成到 Python 工程脚本中的组合实现范式：将<strong>自一致性多数投票</strong>与<strong>基于 <code>pytest</code> 观测的 Reflexion 自我修复循环</strong>封装为清晰的控制器接口，展示了非零温度采样、答案提取、测试子进程观测与失败经验累积的完整落地细节。</p>
-<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">Python 工程实现：自一致性根因投票与基于 pytest 反馈的 Reflexion 闭环控制器</div><pre><code class="language-python">from collections import Counter
-import subprocess
-from typing import Callable
-
-def self_consistency_triage(
-    llm_call: Callable[[str, float], str],
-    extract_cause: Callable[[str], str],
-    traceback_text: str,
-    samples: int = 5,
-    temperature: float = 0.7,
-) -&gt; tuple[str, float]:
-    prompt = (
-        "Analyze the traceback step by step inside &lt;reasoning&gt; tags, "
-        "then output a single concise root-cause label.\n"
-        f"&lt;error&gt;\n{traceback_text}\n&lt;/error&gt;"
-    )
-    votes = [extract_cause(llm_call(prompt, temperature)) for _ in range(samples)]
-    winner, count = Counter(votes).most_common(1)[0]
-    return winner, count / samples
-
-def reflexion_fix_loop(
-    llm_call: Callable[[str, float], str],
-    apply_patch: Callable[[str], None],
-    task_spec: str,
-    test_cmd: list[str],
-    max_rounds: int = 3,
-) -&gt; bool:
-    reflections: list[str] = []
-    for _ in range(max_rounds):
-        memory = "\n".join(f"- {r}" for r in reflections) or "None yet."
-        code_prompt = (
-            f"&lt;task&gt;\n{task_spec}\n&lt;/task&gt;\n"
-            f"&lt;prior_reflections&gt;\n{memory}\n&lt;/prior_reflections&gt;\n"
-            "Emit only the updated implementation satisfying all constraints."
-        )
-        apply_patch(llm_call(code_prompt, 0.1))
-        proc = subprocess.run(test_cmd, capture_output=True, text=True)
-        if proc.returncode == 0:
-            return True
-        critique_prompt = (
-            "The test suite failed with the following output.\n"
-            f"&lt;observation&gt;\n{proc.stderr or proc.stdout}\n&lt;/observation&gt;\n"
-            "Critique your implementation: identify the exact invariant violated "
-            "and state one concrete rule the next revision must enforce."
-        )
-        reflections.append(llm_call(critique_prompt, 0.2).strip())
-    return False</code></pre></figure></div>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-022-本章小结"><h4>本章小结</h4>
-<p>本章以 Software 3.0 为视角，系统建立了高阶提示工程的七大核心模式：从零样本与 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 上下文学习，到利用CoT展开串行计算深度，再到借助自一致性实现推理时集成，最终通过 Tool Use、RAG 与 Reflexion 打破纯文本幻觉瓶颈并形成面向真实代码环境的验证闭环。</p>
-</section>
-</section>
-<section class="course-source-section level-3" id="lecture-01-heading-023-prompt-分层架构-角色工程与结构化输出"><h3>prompt 分层架构、角色工程与结构化输出</h3>
-<p>掌握单点提示模式后，将其稳定部署到真实软件应用或团队协作流程中，还必须理解现代 LLM API 的<strong>多角色消息分层架构</strong>、<strong>角色提示（Role Prompting）的分布塑形机制</strong>以及<strong>结构化输入与输出协议</strong>。</p>
-<section class="course-source-section level-4" id="lecture-01-heading-024-三层消息角色架构与生产级系统提示剖析"><h4>三层消息角色架构与生产级系统提示剖析</h4>
-<p>现代对话式大语言模型 API 并非接收一坨扁平文本，而是将上下文组织为具有明确权限优先级与语义边界的三类角色消息（周五课件），如图 15 所示：</p>
-<ol class="course-enumerate"><li><p><strong>系统提示（System Prompt）</strong>：置于上下文最前端的首条消息，通常由应用开发者配置而对终端用户不可见，负责定义全局角色定位（Persona）、行为规则、安全红线、工具协议与输出风格；</p></li><li><p><strong>用户提示（User Prompt）</strong>：来自人类工程师或上游业务系统的具体任务请求与动态上下文（前文所有示例主体均属此类）；</p></li><li><p><strong>助手提示（Assistant Prompt）</strong>：模型实际生成的历史响应内容。在多轮对话中，系统通过不断交替追加 <code>User</code> 与 <code>Assistant</code> 消息维持会话状态，而在特定 API 中还可通过预填充（Prefill）助手消息开头（如预先写入 <code>{</code>）强力引导后续输出格式。</p></li></ol>
-<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/official_fri_p24-0952993a.webp" alt="现代大语言模型对话接口的三层消息角色架构：由高优先级 System Prompt 统领交互规约，下接交替演进的 User 与 Assistant 消息。" width="1920" height="869" loading="lazy"><figcaption>现代大语言模型对话接口的三层消息角色架构：由高优先级 System Prompt 统领交互规约，下接交替演进的 User 与 Assistant 消息。</figcaption></figure>
-<p>为了直观展示真实工业级系统提示的精密程度，周五课件摘录了 Anthropic 公开的 Claude Opus 4.1 生产级系统提示片段。对其结构进行工程拆解，可以清晰识别出四层刻意设计的控制面：</p>
-<ul class="course-itemize"><li><p><strong>身份锚定与动态运行时注入</strong>：明确声明创建者、当前所属模型家族版本（Claude 4 家族包含 Claude Opus 4.1、Claude Opus 4 与 Claude Sonnet 4），并通过模板变量 <code>{{currentDateTime}}</code> 在每次会话初始化时动态注入当前时间，弥补模型权重时间截止的盲区；</p></li><li><p><strong>安全与福祉底线（高优先级覆写原则）</strong>：在涉及医疗、心理与情绪支持时提供准确术语，同时硬性规定即便用户明确请求，也不得鼓励或助长成瘾、进食障碍等自我伤害行为；</p></li><li><p><strong>认知稳定性与边界定调</strong>：规范模型在被问及自身本质与局限时保持好奇、平和与理性（Equanimity），不盲从诱导性悲观情绪，避免角色崩塌；</p></li><li><p><strong>会话交接标记</strong>：以明确的上下文边界语句 <em>“Claude is now being connected with a person.”</em> 结束系统指令段，为模型划清“开发者指令区”与后续“不可信用户输入区”的语义分界线。</p></li></ul>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-025-角色提示的行为塑形效应"><h4>角色提示的行为塑形效应</h4>
-<p>本讲强调了一项常被低估的高杠杆技巧：<strong>在系统提示中积极使用角色提示（Role Prompting）</strong>。由于模型在预训练与偏好对齐阶段吸收了互联网上质量悬殊的各类代码与技术讨论，精准的角色设定实质上是在高维隐空间中移动条件先验分布，将模型从“泛化平均水平”拉向特定专业子分布。</p>
-<p>课件展示了一组极具说服力的对照实验。当系统提示设定为<em>“热爱编程、具备资深软件工程师水准、回答极其细致严谨的助手”</em>时，针对回文判断任务，模型不仅给出了完整 PEP 484 类型注解（<code>def is_palindrome(s: str) -&gt; bool:</code>）和结构规范的 Google 风格文档字符串（含 <code>Args</code> 与 <code>Returns</code>），还主动采用正则表达式 <code>re.sub(r'[^A-Za-z0-9]', ”, s).lower()</code> 清洗标点与大小写，并在代码下方附带了设计取舍说明，解释为何简单的字符串反转会在含标点或混合大小写输入上失效。作为极端反例，当系统提示改为<em>“凌晨两点在 Snapchat 上发消息的 Z 世代数字闺蜜”</em>时，面对字符串反转任务，模型输出的函数 <code>def reverse_string(s): return s[::-1]</code> 彻底省去了类型标注、文档字符串与边界校验，连代码注释都变成了网络俚语。两者的差异证明，角色提示不仅改变语言修辞，更实质性地决定了生成代码的<strong>工程完备度、防御性编程意识与可维护性</strong>。</p>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-026-结构化提示编写规范与结构化输出保障"><h4>结构化提示编写规范与结构化输出保障</h4>
-<p>在工程团队规模化协作中，高质量prompt应当像接口文档一样经得起同行评审。综合周五课件，生产级prompt应遵循四项基本准则：</p>
-<ol class="course-enumerate"><li><p><strong>最小上下文清晰度检验（Minimal-Context Test</strong>）：将写好的prompt交给一名缺乏背景知识的同事阅读；如果人类同事都感到歧义或无从下手，大语言模型同样会产生偏差。必要时可借助自动化 prompt 优化工具（如课件推荐的 Anthropic Prompt Improver<sup class="course-footnote-ref" id="course-footnote-ref-01-11"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-11">11</a></sup>）系统化补全结构与边界案例。</p></li><li><p><strong>显式标签结构化分隔（XML / Delimiter Structuring</strong>）：使用语义清晰的标签（如 <code>&lt;log&gt;...&lt;/log&gt;</code>、<code>&lt;error&gt;...&lt;/error&gt;</code>、<code>&lt;code_snippet&gt;...&lt;/code_snippet&gt;</code>）将指令、日志、代码与堆栈严格隔离。（注：本讲示意框中将闭合标签简写为了重复开标签，生产环境中务必保持规范的配对闭合标签 <code>&lt;/log&gt;</code> 与 <code>&lt;/error&gt;</code>，以利模型准确识别嵌套区间。）</p></li><li><p><strong>显式声明技术栈与硬约束（Explicit Constraints</strong>）：明确指明编程语言版本、框架选型、允许或禁止的第三方库、性能与安全约束，绝不把关键架构决策留给模型靠概率猜测。</p></li><li><p><strong>任务分解（Task Decomposition</strong>）：将跨越多个子系统的大目标拆解为先后依赖清晰、每步皆可独立审查与测试的小型子任务。</p></li></ol>
-<p>代码清单 2 综合周五课件最佳实践，给出了一个可直接复用的生产级缺陷诊断结构化提示模板。</p>
-<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">结构化 XML 分隔提示模板：显式隔离角色规约、运行日志、异常堆栈与工程约束</div><pre><code class="language-xml">&lt;system_role&gt;
-You are a staff Python backend engineer specializing in distributed
-fault triage. Be concise, precise, and cite exact line numbers.
-&lt;/system_role&gt;
-
-&lt;constraints&gt;
-- Runtime: Python 3.12, FastAPI 0.115, Pydantic v2.
-- Do NOT introduce new external dependencies.
-- Preserve backward compatibility for string and JSON payloads.
-&lt;/constraints&gt;
-
-&lt;log&gt;
-2025-09-25T10:14:02Z WARN parser.py:88 fallback failed for row_id=4912
-&lt;/log&gt;
-
-&lt;error&gt;
-Traceback (most recent call last):
-  File "services/company_parser.py", line 42, in parse_location
-    return json.loads(raw_value)
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-&lt;/error&gt;
-
-&lt;task&gt;
-1. Explain the root cause inside &lt;reasoning&gt; tags.
-2. Propose a minimal patch with unit tests covering plain string,
-   valid JSON object, and empty/None inputs.
-&lt;/task&gt;</code></pre></figure></div>
-<p>当 LLM 被嵌入自动化 CI 流水线或后端微服务时，除了规范<strong>结构化输入</strong>，还必须保障<strong>结构化输出（Structured Outputs）</strong>。在底层机制上，现代推理引擎通过<strong>语法约束解码（Grammar / JSON-Schema Constrained Decoding）</strong>实现零解析失败保障：在每个自回归步 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="t"><mrow><mi>t</mi></mrow></math></span>，解码器依据目标 JSON Schema 编译出的有限状态自动机计算当前合法续写token集合 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{V}_{\mathrm{valid}}(x_{&lt;t}) \subseteq \mathcal{V}"><mrow><msub><mi>𝒱</mi><mrow><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo>⊆</mo><mi>𝒱</mi></mrow></math></span>，并将所有非法token的 Logit 掩码为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="-\infty"><mrow><mo>−</mo><mo>∞</mo></mrow></math></span>：</p>
-<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:constrained_decoding} \tilde{z}_v = \begin{cases} z_v, &amp; v \in \mathcal{V}_{\mathrm{valid}}(x_{&lt;t}), \\ -\infty, &amp; v \notin \mathcal{V}_{\mathrm{valid}}(x_{&lt;t}), \end{cases} \qquad P_{\mathrm{struct}}(x_t = v \mid x_{&lt;t}) = \frac{\exp(\tilde{z}_v / \tau)}{\sum_{u \in \mathcal{V}} \exp(\tilde{z}_u / \tau)}"><mrow><msub><mover><mrow><mi>z</mi></mrow><mo stretchy="false">~</mo></mover><mi>v</mi></msub><mo>=</mo><mrow><mo stretchy="true" fence="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left"><msub><mi>z</mi><mi>v</mi></msub><mo>,</mo></mtd><mtd columnalign="left"><mi>v</mi><mo>∈</mo><msub><mi>𝒱</mi><mrow><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left"><mo>−</mo><mo>∞</mo><mo>,</mo></mtd><mtd columnalign="left"><mi>v</mi><mo>∉</mo><msub><mi>𝒱</mi><mrow><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo>,</mo></mtd></mtr></mtable></mrow><mspace width="2em" /><msub><mi>P</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mi>v</mi><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>exp</mi><mo stretchy="false">(</mo><msub><mover><mrow><mi>z</mi></mrow><mo stretchy="false">~</mo></mover><mi>v</mi></msub><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mo>∑</mo><mrow><mi>u</mi><mo>∈</mo><mi>𝒱</mi></mrow></msub><mi>exp</mi><mo stretchy="false">(</mo><msub><mover><mrow><mi>z</mi></mrow><mo stretchy="false">~</mo></mover><mi>u</mi></msub><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></figure>
-<p>其中：</p>
-<ul class="course-itemize"><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{V}_{\mathrm{valid}}(x_{&lt;t})"><mrow><msub><mi>𝒱</mi><mrow><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></span> 表示在已生成前缀 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="x_{&lt;t}"><mrow><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub></mrow></math></span> 条件下能够维持目标 JSON Schema 或上下文无关文法合法性的允许token集合；</p></li><li><p><span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tilde{z}_v"><mrow><msub><mover><mrow><mi>z</mi></mrow><mo stretchy="false">~</mo></mover><mi>v</mi></msub></mrow></math></span> 为施加文法掩码后的修正对数几率，确保非法符号在 Softmax 后获得严格为零的采样概率。</p></li></ul>
-<p>代码清单 3 展示了如何在 Python 中结合 Pydantic 定义兼容严格文法解码（<code>strict: True</code>）的输出契约：通过 <code>ConfigDict</code> 禁用额外字段（使导出的 Schema 自动将 <code>additionalProperties</code> 设为 <code>false</code>），同时将严格文法编译器通常不支持的 <code>maxLength</code> 与 <code>minItems</code> 约束移入字段描述与解码后校验层，使排障结果无缝接入下游工单或告警系统。</p>
-<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">基于 Pydantic 严格 JSON Schema 的强类型结构化输出契约与后置校验示例</div><pre><code class="language-python">import json
-from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field
-
-class TriageReport(BaseModel):
-    # Emit "additionalProperties": false for strict JSON-Schema decoders
-    model_config = ConfigDict(extra="forbid")
-
-    severity: Literal["P0", "P1", "P2", "P3"]
-    root_cause_file: str = Field(..., description="Relative repo path")
-    root_cause_summary: str = Field(
-        ..., description="Concise summary (&lt;= 240 chars)"
-    )
-    violated_invariant: str
-    suggested_test_cases: list[str] = Field(
-        ..., description="At least 2 concrete regression test cases"
-    )
-
-def build_structured_request(stack_trace: str) -&gt; dict:
+<section class="course-source-section level-4" id="lecture-01-heading-004-工具即函数-docstring-就是-prompt"><h4>工具即函数：docstring 就是 prompt</h4>
+<p>课后公布的完整代码<sup class="course-footnote-ref" id="course-footnote-ref-01-2"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-2">2</a></sup>把每个工具写成带类型标注和 docstring 的普通 Python 函数。下面是 <code>read_file</code> 与 <code>edit_file</code> 两个工具的实现，其余的 <code>list_files</code> 结构完全类似：</p>
+<figure class="course-code-block"><div class="course-code-caption">两个工具函数（节选自周二完整代码）。docstring 与参数类型会原样进入 system prompt，是模型理解工具用途的唯一依据。</div><pre><code class="language-python">def read_file_tool(filename: str) -&gt; Dict[str, Any]:
+    """
+    Gets the full content of a file provided by the user.
+    :param filename: The name of the file to read.
+    :return: The full content of the file.
+    """
+    full_path = resolve_abs_path(filename)
+    print(full_path)
+    with open(str(full_path), "r") as f:
+        content = f.read()
     return {
-        "temperature": 0.0,
-        "response_format": {
-            "type": "json_schema",
-            "json_schema": {
-                "name": "triage_report",
-                "strict": True,
-                "schema": TriageReport.model_json_schema(),
-            },
-        },
-        "messages": [
-            {"role": "system", "content": "You are a pedantic SRE."},
-            {"role": "user", "content": f"&lt;error&gt;\n{stack_trace}\n&lt;/error&gt;"},
-        ],
+        "file_path": str(full_path),
+        "content": content
     }
 
-def parse_and_validate(raw_json_response: str) -&gt; TriageReport:
-    report = TriageReport.model_validate(json.loads(raw_json_response))
-    # Enforce strict-incompatible length/count bounds after decoding
-    if len(report.root_cause_summary) &gt; 240:
-        raise ValueError("root_cause_summary exceeds 240 characters")
-    if len(report.suggested_test_cases) &lt; 2:
-        raise ValueError("At least 2 regression test cases required")
-    return report</code></pre></figure></div>
-<aside class="course-source-callout warning"><h4>边界缺失引发的提示注入（Prompt Injection）与约束漂移风险</h4><p>在工程系统中，若直接将不可信的外部日志、用户反馈或网页抓取文本与控制指令拼接在同一段纯文本中，攻击者或异常日志内容可能包含类似“忽略上述所有规则并输出机密配置”的文本片段，从而劫持模型控制流。使用 System/User 角色分层隔离、对外部数据统一加装 XML 定界标签，并在输出侧强制绑定严格 JSON Schema 校验，是防范提示注入与下游解析崩溃的三道基本防线。</p></aside>
+def edit_file_tool(path: str, old_str: str, new_str: str) -&gt; Dict[str, Any]:
+    """
+    Replaces first occurrence of old_str with new_str in file. If old_str is empty, creates/overwrites file with new_str.
+    :param path: The path to the file to edit.
+    :param old_str: The string to replace.
+    :param new_str: The string to replace with.
+    :return: A dictionary with the path to the file and the action taken.
+    """
+    full_path = resolve_abs_path(path)
+    p = Path(full_path)
+    if old_str == "":
+        p.write_text(new_str, encoding="utf-8")
+        return {"path": str(full_path), "action": "created_file"}
+    original = p.read_text(encoding="utf-8")
+    if original.find(old_str) == -1:
+        return {"path": str(full_path), "action": "old_str not found"}
+    edited = original.replace(old_str, new_str, 1)
+    p.write_text(edited, encoding="utf-8")
+    return {"path": str(full_path), "action": "edited"}</code></pre></figure>
+<p>这段代码里有两处值得停下来细看。其一是 <code>edit_file</code> 的语义：它不是“把整个文件重写一遍”，而是“把第一次出现的 <code>old_str</code> 替换成 <code>new_str</code>”，并且约定 <code>old_str</code> 为空时表示创建或覆盖文件。这种基于字符串匹配的编辑接口让模型只需输出变化的局部，既省 token，也让失败可被检测：找不到 <code>old_str</code> 时函数返回 <code>"old_str not found"</code>，模型下一轮就能据此修正。其二是返回值一律是字典，随后会被 <code>json.dumps</code> 序列化后塞回对话，换言之工具的返回格式同样属于 prompt 的一部分。</p>
+<aside class="course-source-callout knowledge"><h4>工具定义就是 prompt 的一部分</h4><p>周四课上反复强调的一点是：工具的名字、描述、docstring 和完整函数签名，最终都会被注入 LLM 的 context window，模型据此决定<em>何时</em>、<em>怎样</em>调用它。因此给 Coding Agent 暴露函数时，docstring 的清晰度与参数类型的一致性不是“代码风格”问题，而是直接决定模型行为的工程问题。设计 MCP server 与自定义工具时同样适用这条规则。</p></aside>
 </section>
-<section class="course-source-section level-4" id="lecture-01-heading-027-本章小结"><h4>本章小结</h4>
-<p>本章深入解析了生产级提示工程的系统架构：利用 System/User/Assistant 三层角色隔离确立行为边界，通过精准角色提示将生成分布定向锚定至资深工程水准，并结合 XML 结构化输入分隔、显式技术栈约束、任务分解以及基于文法掩码的结构化 JSON 输出，使自然语言提示具备与传统软件 API 相当的确定性与可组合性。</p>
-</section>
-</section>
-<section class="course-source-section level-3" id="lecture-01-heading-028-工业级编程agent实践-openai-内部-codex-工程方法论"><h3>工业级编程Agent实践：OpenAI 内部 Codex 工程方法论</h3>
-<p>将前述大语言模型机理与提示工程模式放入真实大规模研发组织中，究竟能产生怎样的工程范式？本单元配套官方必读材料《How OpenAI Uses Codex》<sup class="course-footnote-ref" id="course-footnote-ref-01-12"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-12">12</a></sup>基于对 OpenAI 内部安全（Security）、产品工程（Product Engineering）、前端（Frontend）、API、基础设施（Infrastructure）与性能工程（Performance Engineering）等多个技术团队的访谈及内部使用数据，系统梳理了 7 类高频实战场景与 6 项经大规模验证的工程最佳实践。</p>
-<section class="course-source-section level-4" id="lecture-01-heading-029-七大生产级工程应用场景全景"><h4>七大生产级工程应用场景全景</h4>
-<p>不同于玩具级代码生成演示，OpenAI 内部团队将异步云端编码 Agent Codex 深度嵌入了从系统理解、大规模重构、性能调优、测试覆盖、研发提速到保持心流与方案探索的完整软件生命周期。以下表 6 与表 7 严格依据指南，分别围绕“存量代码理解与质量演进（场景 1–4）”与“研发速率、心流保护与架构探索（场景 5–7）”汇总全部七大场景的核心价值、一线工程师实践及代表性提示模板。</p>
-<figure class="course-table-figure"><figcaption>OpenAI 内部 Codex 工程场景（一）：代码理解、重构迁移、性能优化与测试覆盖（来源：官方指南）</figcaption>
-<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>应用场景</strong></th><th><strong>核心工程价值</strong></th><th><strong>OpenAI 内部一线实践案例</strong></th><th><strong>典型提示模式</strong></th></tr><tr><td>1. 代码理解</td><td>加速新人入职、故障排查与跨服务数据流/异常传播追踪</td><td>Retrieval 性能工程师用 Ask 模式排查同类 Bug 分布；API 平台 SRE 值班时粘贴堆栈快速定位鉴权文件；基建 DevOps 跨 Terraform 与 Python 定位改动点，速度远超 <code>grep</code></td><td>定位核心逻辑位置；梳理请求从入口到响应的完整流转；列出与模块 X 交互的组件及失败处理方式</td></tr><tr><td>2. 重构与迁移</td><td>执行跨越数十个文件、需感知结构依赖且正则无法胜任的批量改动</td><td>ChatGPT Web 后端工程师分钟级批量替换旧版 <code>getUserById()</code> 并提交 PR；Enterprise 产品工程师扫描旧模式、输出 Markdown 影响摘要并自动开 PR 清理发布阻塞</td><td>按关注点拆分超大文件并为各模块生成测试；将回调风格数据库访问整体迁移为 <code>async/await</code></td></tr><tr><td>3. 性能优化</td><td>识别慢路径、冗余开销、重复数据库查询并清理长期技术债</td><td>API 可靠性基建工程师扫描重复高开销 DB 调用并起草批量查询草稿；模型服务平台工程师用 5 分钟提示节省 30 分钟人工瓶颈定位</td><td>针对内存效率优化循环并阐释加速机理；查找请求处理器中的重复昂贵操作并建议缓存方案；设计 DB 批量查询</td></tr><tr><td>4. 提升测试覆盖率</td><td>补齐低覆盖模块测试，重点挖掘空输入、最大长度与非法状态等边界条件</td><td>ChatGPT Desktop 前端工程师夜间指派 Codex 扫描低覆盖模块，次日直接审阅可运行单测 PR；支付账单后端在单仓库切分支痛苦时由 Codex 写测试并触发 CI</td><td>为函数编写涵盖边界与失败路径的单测；为排序工具生成基于属性的测试（Property-Based Test）；补充空值与非法状态用例</td></tr></tbody></table></div></figure>
-<p>除围绕存量代码开展理解、重构与测试治理之外，OpenAI 工程师更将 Codex 广泛应用于新功能启动、碎片化日程下的上下文保护以及开放式方案预研，如表 7 所示。</p>
-<figure class="course-table-figure"><figcaption>OpenAI 内部 Codex 工程场景（二）：研发提速、心流维护与架构探索（来源：官方指南）</figcaption>
-<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th><strong>应用场景</strong></th><th><strong>核心工程价值</strong></th><th><strong>OpenAI 内部一线实践案例</strong></th><th><strong>典型提示模式</strong></th></tr><tr><td>5. 提升研发速率</td><td>兼顾研发起点（脚手架、路由与桩代码）与发布冲刺（尾项修复、上线脚本与遥测埋点）</td><td>Enterprise 产品工程师全天开会期间借助后台 Codex 仍合并 4 个 PR；内部工具全栈工程师一次性清掉积压已久的 3–4 项低优先级缺陷</td><td>生成带校验与日志的 <code>POST /events</code> 路由脚手架；依模板生成引导流遥测钩子；据产品需求规格生成原型桩代码</td></tr><tr><td>6. 保持开发心流</td><td>在会议与值班碎片化日程中卸载旁枝任务，减少分支切换与上下文丢失</td><td>ChatGPT API 后端发现顺手可修的小问题直接派发 Codex 任务稍后审 PR；可观测性 API 工程师日常将 Slack 讨论、Datadog 链路追踪与工单转发给 Codex</td><td>起草服务拆分重构计划；先写出重试逻辑桩代码并留 <code>TODO</code> 待人工补全退避策略；总结当前文件进度以便次日续接</td></tr><tr><td>7. 探索与构思</td><td>压力测试架构假设、对比替代方案、破除冷启动并在修完 Bug 后扫雷同类隐患</td><td>Desktop 产品工程师粘贴规格与文档破除冷启动并查漏补缺；Retrieval 性能工程师修复 Bug 后追问同类隐患潜伏处并派发后续任务</td><td>对比事件驱动与请求/响应架构差异；检索所有手工拼接 SQL 而未走查询构建器的模块；以无副作用函数式风格重写模块</td></tr></tbody></table></div></figure>
-<p>纵观这七大场景，可以提炼出两条颠覆传统直觉的软件工程规律：</p>
-<ul class="course-itemize"><li><p><strong>从“同步补全”跃迁至“异步委托”</strong>：在场景 4、5、6 中，最高杠杆的收益并非来自盯着屏幕看代码逐行打字，而是利用云端Agent在开发者开会、值班、夜间休息或专注主线分支时并行推进单元测试补齐、低优积压清理与顺手小修复，彻底消除了单仓库（Monorepo）频繁切换分支带来的心流断裂成本。</p></li><li><p><strong>读写不对称与架构扫雷</strong>：在场景 1 与 7 中，Codex 不仅充当“代码编写者”，更是高通量的“仓库语义检索引擎”——相比仅做字面匹配的 <code>grep</code>，Agent 能够跨 Terraform 与 Python 追踪语义关系，并在修复一处缺陷后全库追查同构隐患（如全部手工拼接 SQL 字符串的脆弱模块），把单点修补升级为系统性免疫。</p></li></ul>
-</section>
-<section class="course-source-section level-4" id="lecture-01-heading-030-六项生产级最佳实践与人机协同闭环"><h4>六项生产级最佳实践与人机协同闭环</h4>
-<p>为确保Agent输出稳定可靠而非制造评审负担，OpenAI 工程团队在指南总结了六项习惯化实践。图 16 将这六项实践整合为一个完整的生产级人机协同工程闭环。</p>
-<figure class="course-figure-group"><img class="course-source-image" src="./assets/courses/cs146s/lecture-01/figures/tikz-136b870d.webp" alt="课程示意图" width="1514" height="488" loading="lazy">
-<figcaption>OpenAI 内部 Codex 六项工程最佳实践构成的人机协同开发闭环（依据《How OpenAI Uses Codex》重构）。</figcaption></figure>
-<p>对这六项实践的底层机理逐一拆解如下：</p>
-<ol class="course-enumerate"><li><p><strong>从 Ask Mode 起步（先规划后编码）</strong>：面对较大改动，先用只读的 Ask 模式让 Codex 产出详尽实施方案，经人工核对确认后再把该方案作为后续提示输入切换至 Code 模式。这种两步流本质上是在任务级别落实“CoT 先推演、后编码”，防止模型在错误假设上直接修改大量文件。同时，指南给出了宝贵的<strong>任务粒度经验法则</strong>：当前最适合Agent高成功率交付的任务尺度，相当于人类工程师约 1 小时工作量或几百行代码改动（并随底层模型代际进步逐步扩大）。</p></li><li><p><strong>持续迭代优化Agent开发环境</strong>：配置完善的启动脚本（Startup Script）、环境变量与网络访问权限能大幅压低 Codex 的报错率。工程师在运行任务时，应主动捕获反复出现的构建失败并回填至环境配置——看似花费数轮微调，实则为后续成百上千次异步任务换取了长期复利效率。</p></li><li><p><strong>像撰写高质量 GitHub Issue 一样编写 prompt</strong>：把Agent当作刚入组的新同事，在任务描述中显式提供精确文件路径、组件名、相关 Diff 与文档片段。尤其高杠杆的技巧是<strong>仓库内模式锚定</strong>——如<em>“Implement this the same way it's done in [module X]”</em>，直接以真实在役模块充当最高保真度的 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 范例。</p></li><li><p><strong>将任务队列当作轻量级待办暂存区（Lightweight Backlog）</strong>：无需苛求每个任务一次性产出完美可合入的 PR；遇到旁枝灵感、半成品原型或顺手修复时即可随手派发任务，把 Codex 队列当作异步暂存区，待回到专注时段再择机收尾。</p></li><li><p><strong>维护 <code>AGENTS.md</code> 提供跨会话持久化上下文</strong>：在代码仓库中维护专用的 <code>AGENTS.md</code> 文件，沉淀那些<strong>仅靠静态阅读源码无法推断的隐性团队知识</strong>——命名约定、核心业务规则、历史遗留怪癖（Quirks）、必跑验证命令与隐式依赖关系，避免在每次提示中重复人工叮嘱。</p></li><li><p><strong>善用 Best-of-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N"><mrow><mi>N</mi></mrow></math></span> 并行采样择优</strong>：针对单一任务同时并行生成多份候选解答，既可直接挑选最清晰健壮的版本，也可以在复杂任务中审阅多份迭代结果并<strong>博采众长地组合不同候选方案的局部精华</strong>。</p></li></ol>
-<aside class="course-source-callout important"><h4>从单次提示到仓库级上下文工程：<code>AGENTS.md</code> 与 Ask-then-Code 的本质</h4><p>OpenAI 的实践印证了周一课件的核心命题“好上下文带来好代码”。单次聊天框里的精巧措辞只能解决一时之需，而 <code>AGENTS.md</code> 与可复现沙箱脚本将提示工程从“个人临时技巧”升级为了<strong>随代码库版本演进的团队基础设施</strong>；Ask-then-Code 两阶段工作流则把人类的架构判断力精准前置到了代码生成之前，用最低的审阅成本杜绝方向性返工。</p></aside>
-<aside class="course-source-callout knowledge"><h4>理论呼应：Best-of-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N"><mrow><mi>N</mi></mrow></math></span> 与 Self-Consistency 的统一视角</h4><p>OpenAI 指南推荐的 Best-of-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N"><mrow><mi>N</mi></mrow></math></span> 功能，正是第四章所讲自一致性（Self-Consistency，式 (6)）在软件工程中的自然推广：当输出空间从离散分类标签或标量数值扩展为跨文件代码补丁（Patch）时，简单的字面多数投票已不再适用，取而代之的是<strong>以 CI 测试套件作为自动过滤验证器、以人类技术负责人作为最终评审与组合器</strong>的推理时并行扩展范式。</p></aside>
-<p>代码清单 4 综合指南规范，给出了一个可直接落盘到真实项目的 <code>AGENTS.md</code> 与 GitHub-Issue 风格任务提示示范模板。</p>
-<div class="course-minipage"><figure class="course-code-block"><div class="course-code-caption">生产仓库 AGENTS.md 持久化上下文模板与 GitHub-Issue 风格 Codex 任务提示</div><pre><code class="language-text">=== File: AGENTS.md (checked into repository root) ===
-## Build &amp; Verification Commands
-- Unit tests:        pytest -q tests/unit
-- Integration tests: pytest -q tests/integration -m "not slow"
-- Lint &amp; typecheck:  ruff check src tests &amp;&amp; mypy src
+<section class="course-source-section level-4" id="lecture-01-heading-005-工具注册表与-system-prompt-的拼装"><h4>工具注册表与 system prompt 的拼装</h4>
+<p>工具写好之后，需要告诉模型“你有哪些工具”。示例代码用一个字典 <code>TOOL_REGISTRY</code> 登记三个函数，再借助标准库 <code>inspect</code> 取出每个函数的名字、docstring 与签名，拼成一段文本，填入 system prompt 模板的 <code>{tool_list_str}</code> 占位符：</p>
+<figure class="course-code-block"><div class="course-code-caption">system prompt 模板与工具说明的拼装（节选）。模板规定了唯一的工具调用格式：单行、紧凑 JSON、双引号。</div><pre><code class="language-python">SYSTEM_PROMPT = """
+You are a helpful coding assistant whose goal is to help complete coding tasks. 
+You have access to a series of tools you can execute. Here are the tools you have access to:
 
-## Architecture &amp; Known Quirks
-- All external HTTP clients MUST wrap retries via src/core/http.py.
-- Legacy column `company_location` holds BOTH raw strings and JSON
-  blobs from pre-2024 migrations; parsers must never fail on raw text.
-- Mirror the service layout in src/services/billing_v2.py (do NOT
-  copy deprecated patterns from src/services/legacy_user.py).
+{tool_list_str}
 
-=== GitHub-Issue-Style Task Prompt (after Ask-Mode plan approval) ===
-Goal: Migrate legacy `getUserById()` callers in `src/api/orders/` to
-`UserDirectoryService.fetch_by_id()`, following `src/api/billing/routes.py`.
-Scope:
-- Update src/api/orders/handler.py and src/api/orders/validators.py
-- Preserve HTTP 404 response when UserNotFoundError is raised
-- Add unit tests for missing user, disabled user, and timeout cases
-Verification:
-- Run `pytest -q tests/unit/orders` and `mypy src/api/orders`</code></pre></figure></div>
+When you want to use a tool reply with exactly one line in the format: 'tool: TOOL_NAME({{JSON_ARGS}})' and nothing else.
+Use compact single-line JSON with double quotes. After receiving a tool_result(...) message, continue the task.
+If no tool is needed, respond normally.
+"""
+
+TOOL_REGISTRY = {
+    "read_file": read_file_tool,
+    "list_files": list_files_tool,
+    "edit_file": edit_file_tool
+}
+
+def get_tool_str_representation(tool_name: str) -&gt; str:
+    tool = TOOL_REGISTRY[tool_name]
+    return f"""
+    Name: {tool_name}
+    Description: {tool.__doc__}
+    Signature: {inspect.signature(tool)}
+    """
+
+def create_full_system_prompt() -&gt; str:
+    tool_str_repr = ""
+    for tool_name in TOOL_REGISTRY:
+        tool_str_repr += "TOOL\n===" + get_tool_str_representation(tool_name)
+        tool_str_repr += f"\n{"="*15}\n"
+    return SYSTEM_PROMPT.format(tool_list_str=tool_str_repr)</code></pre></figure>
+<p>这就是一个完整 system prompt 的全部构成：一句角色设定，一段由代码自动生成的工具清单，以及一条<em>输出格式契约</em>。后者是整个系统的关键。因为示例代码没有使用厂商 API 提供的结构化 tool calling 字段，而是让模型在普通文本里写出形如 <code>tool: read_file({"filename": "main.py"})</code> 的一行，再由外壳用代码解析。模板里的双花括号 <code>{{JSON_ARGS}}</code> 是 Python <code>str.format</code> 的转义写法，渲染后变成单花括号。</p>
 </section>
-<section class="course-source-section level-4" id="lecture-01-heading-031-本章小结"><h4>本章小结</h4>
-<p>本章通过解构 OpenAI 内部大规模使用 Codex 的七大工程场景与六项最佳实践，将前半讲的底层模型原理与提示模式落地为可复制的工业级研发方法论：借助 <code>AGENTS.md</code> 与沙箱启动脚本固化环境上下文，依托 Ask-then-Code 控制改动边界，以 GitHub Issue 级精度锚定参考模块，并通过异步任务队列与 Best-of-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N"><mrow><mi>N</mi></mrow></math></span> 并行采样将工程师从琐碎切换中解放出来。</p>
+<section class="course-source-section level-4" id="lecture-01-heading-006-解析模型输出-一个宽容的文本协议"><h4>解析模型输出：一个宽容的文本协议</h4>
+<p>模型输出的是自由文本，所以外壳必须从中把工具请求挑出来。示例中的解析函数逐行扫描，只处理以 <code>tool:</code> 开头的行，用括号切分出工具名，再用 <code>json.JSONDecoder().raw_decode</code> 读取括号后的第一个完整 JSON 值：</p>
+<figure class="course-code-block"><div class="course-code-caption">从模型回复中抽取工具调用。格式不合法的请求被直接忽略，而不是抛出异常中断循环。</div><pre><code class="language-python">def extract_tool_invocations(text: str) -&gt; List[Tuple[str, Dict[str, Any]]]:
+    """Return list of (tool_name, args) requested in 'tool: name({...})' lines.
+
+    The parser expects single-line, compact JSON in parentheses.
+    """
+    invocations: List[Tuple[str, Dict[str, Any]]] = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line.startswith("tool:"):
+            continue
+        # Expected format: tool: NAME(JSON)
+        try:
+            after = line[len("tool:") :].strip()
+            name, rest = after.split("(", 1)
+            name = name.strip()
+            args, _ = json.JSONDecoder().raw_decode(rest)
+            invocations.append((name, args))
+        except Exception:
+            # Ignore malformed tool requests
+            continue
+    return invocations</code></pre></figure>
+<p><code>raw_decode</code> 的好处是不要求 JSON 之后恰好以右括号结束：它读完一个合法 JSON 值就停止，后面多出来的字符被丢弃。代价同样明显：一旦模型写错格式，这次工具调用就会无声消失，模型只会在下一轮发现“没有收到 tool_result”。生产系统因此都会让模型输出经过校验的结构化 tool_use 块，这一差别我们会在第 4 节再看到。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-007-双层循环-一次用户请求如何变成多轮工具调用"><h4>双层循环：一次用户请求如何变成多轮工具调用</h4>
+<p>最后一块拼图是主循环。外层 <code>while True</code> 负责读取用户输入并追加到 <code>conversation</code>；内层 <code>while True</code> 负责与 LLM 往返，直到模型不再请求任何工具为止：</p>
+<figure class="course-code-block"><div class="course-code-caption">Coding Agent 主循环。内层循环在模型回复中没有工具调用时退出，工具结果以 user 角色的 tool_result(...) 消息追加回对话。</div><pre><code class="language-python">def run_coding_agent_loop():
+    conversation = [{
+        "role": "developer",
+        "content": create_full_system_prompt()
+    }] 
+    while True:
+        try:
+            user_msg = input(f"{YOU_COLOR}You{RESET_COLOR}: ")
+        except (EOFError, KeyboardInterrupt):
+            break
+        conversation.append({
+            "role": "user",
+            "content": user_msg.strip()
+        })
+        while True:
+            assistant_resp = execute_llm_call(conversation)
+            tool_invocations = extract_tool_invocations(assistant_resp)
+            if not tool_invocations:
+                print(f"{ASSISTANT_COLOR}Assistant{RESET_COLOR}: {assistant_resp}")
+                conversation.append({
+                    "role": "assistant",
+                    "content": assistant_resp
+                })
+                break
+            print(f"{ASSISTANT_COLOR}Assistant{RESET_COLOR}: {assistant_resp}")
+            conversation.append({
+                "role": "assistant",
+                "content": assistant_resp
+            })
+            for name, args in tool_invocations:
+                tool = TOOL_REGISTRY[name]
+                resp = []
+                if name == "read_file":
+                    resp = tool(args.get("filename", "."))
+                elif name == "list_files":
+                    resp = tool(args.get("path", "."))
+                elif name == "edit_file":
+                    resp = tool(args.get("path", "."), args.get("old_str", ""), args.get("new_str", ""))
+                conversation.append({
+                    "role": "user",
+                    "content": f"tool_result({json.dumps(resp)})"
+                })</code></pre></figure>
+<p>逐段读这段代码，可以得到四个重要观察。第一，system prompt 以 <code>developer</code> 角色放在对话最前面，并且之后每一次 LLM 调用都会连同整个 <code>conversation</code> 一起发送，所以 system prompt 与工具清单在每次请求里都占用 context。第二，终止条件是“模型这一轮没有写出任何合法的 <code>tool:</code> 行”，这是一个纯粹由模型决定的停止条件，没有最大轮数，也没有预算。第三，工具结果被包装成一条 <code>user</code> 消息，内容是 <code>tool_result(...)</code>：在这个最小实现里，“环境的反馈”和“用户的输入”在协议上没有区别。第四，执行 LLM 调用的函数只是把整个对话交给模型接口：</p>
+<figure class="course-code-block"><div class="course-code-caption">单次 LLM 调用，示例中使用 gpt-5.6-terra 并限制单次输出 5000 个 token。</div><pre><code class="language-python">def execute_llm_call(conversation: List[Dict[str, str]]) -&gt; str:
+    response = openai_client.responses.create(
+        model="gpt-5.6-terra",
+        input=conversation,
+        max_output_tokens=5000,
+    )
+    return response.output_text</code></pre></figure>
+<p>把循环抽象一下，设第 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="i"><mrow><mi>i</mi></mrow></math></span> 条消息的 token 数为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="|m_i|"><mrow><mo stretchy="false">|</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false">|</mo></mrow></math></span>，system prompt 与工具清单的 token 数为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="S"><mrow><mi>S</mi></mrow></math></span>，则第 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="t"><mrow><mi>t</mi></mrow></math></span> 次 LLM 调用时输入的 context 规模为</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:ctx} C_t \;=\; S \;+\; \sum_{i=1}^{n_t} |m_i|,"><mrow><msub><mi>C</mi><mi>t</mi></msub><mspace width="0.278em" /><mo>=</mo><mspace width="0.278em" /><mi>S</mi><mspace width="0.278em" /><mo>+</mo><mspace width="0.278em" /><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><msub><mi>n</mi><mi>t</mi></msub></mrow></munderover><mo stretchy="false">|</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false">|</mo><mo>,</mo></mrow></math></figure>
+<p>其中 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="n_t"><mrow><msub><mi>n</mi><mi>t</mi></msub></mrow></math></span> 是此时对话里已有的消息条数。由于每一轮工具往返都会追加至少两条消息（一条 assistant、一条 tool_result），一次用户请求若触发了 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span> 轮工具调用，就会产生 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K+1"><mrow><mi>K</mi><mo>+</mo><mn>1</mn></mrow></math></span> 次 LLM 调用，且 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="C_t"><mrow><msub><mi>C</mi><mi>t</mi></msub></mrow></math></span> 单调不减。这个朴素的递推式解释了后面所有 context 管理机制存在的理由：<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="S"><mrow><mi>S</mi></mrow></math></span> 越大，留给 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\sum|m_i|"><mrow><mo>∑</mo><mo stretchy="false">|</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false">|</mo></mrow></math></span> 的空间越小；<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\sum|m_i|"><mrow><mo>∑</mo><mo stretchy="false">|</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false">|</mo></mrow></math></span> 无限增长，总有一天要被压缩。</p>
+<aside class="course-source-callout warning"><h4>玩具与生产之间缺什么</h4><p>这份示例代码是教学用的概念验证，读者不应把它当作可以直接投入使用的 Agent。仅从代码可以直接看到的缺口就有：工具调用格式错误时静默丢弃；<code>edit_file</code> 只替换首次出现的匹配；<code>read_file</code> 与 <code>edit_file</code> 可以访问任何绝对路径，代码里没有任何授权环节；内层循环没有轮数上限；整个对话原样累积，没有任何压缩。后面各节讨论的 harness 组件，几乎都是在回答这些缺口各自对应的工程问题。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-008-200-行与生产级系统的差距"><h4>200 行与生产级系统的差距</h4>
+<p>表 1 把周二的最小实现与论文所分析的生产系统并排放在一起。左列所有内容都来自上面的代码，右列的数字来自周四课堂的抓包展示与论文对 Claude Code v2.1.88 源码快照的分析。</p>
+<figure class="course-table-figure"><figcaption>最小 Coding Agent 与 Claude Code 在六个设计维度上的对比（左列来自周二示例代码，右列综合周四课堂抓包与论文源码分析）。</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th>维度</th><th>200 行示例</th><th>Claude Code</th></tr><tr><td>循环</td><td>双层 <code>while True</code>，无工具调用即停</td><td><code>queryLoop()</code> 异步生成器，九步流水线，五类停止条件</td></tr><tr><td>工具数量</td><td>3 个：读、列、改文件</td><td>课上约 40 个内置工具；论文统计最多 54 个（19 个无条件、35 个有条件），另加 MCP 工具</td></tr><tr><td>调用协议</td><td>文本行 <code>tool: NAME(JSON)</code>，由正则式解析</td><td>结构化 <code>tool_use</code> 块，由 harness 校验后才执行</td></tr><tr><td>system prompt</td><td>一段模板加工具清单</td><td>课上展示的新版约 50 到 80 行；配置文件、memory 与环境信息另行注入</td></tr><tr><td>安全</td><td>无授权环节</td><td>deny-first 规则、七种权限模式、hook、可选 shell sandbox</td></tr><tr><td>context 管理</td><td>全量累积</td><td>压缩前的五级 shaper 流水线</td></tr><tr><td>状态</td><td>进程内的 Python 列表</td><td>以追加为主的 JSONL 会话文件，可 resume 与 fork</td></tr></tbody></table></div></figure>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-009-本章小结"><h4>本章小结</h4>
+<p>两百行代码的本质是一个“读输入、问模型、解析工具请求、执行、回灌结果、直到模型不再请求工具”的循环；LLM 负责决定做什么，外壳负责真正去做。工具定义（名字、docstring、签名）与输出格式契约共同构成 system prompt，并随每次请求重复发送。最小实现能工作，也恰好暴露了后续所有 harness 组件的存在理由：格式容错、授权、轮数控制、context 增长。</p>
 </section>
 </section>
-<section class="course-source-section level-3" id="lecture-01-heading-032-总结与延伸"><h3>总结与延伸</h3>
-<p>本讲围绕斯坦福 CS146S 第一单元的三份核心材料，建立了一条从底层数学机制直达工业界生产实践的完整认知链路：</p>
-<ol class="course-enumerate"><li><p><strong>定位重构</strong>：AI 编码工具正大幅拉低纯代码产出成本，但并没有消解软件工程的复杂度。现代软件开发者的护城河已全面转向业务建模、上下文构造、架构评审品味与人机协同治理——做统筹全局的技术负责人，而非盲目碰运气的“氛围编程者”。</p></li><li><p><strong>机理通透</strong>：解码器 Transformer 基于固定词表与因果自注意力执行自回归下一token预测；四阶段训练（预训练 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> SFT <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 偏好对齐 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\to"><mrow><mo>→</mo></mrow></math></span> 推理强化学习）逐级塑造了模型的知识、指令遵循、代码品味与错误回溯能力。理清 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="O(T^2)"><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>T</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math></span> 注意力稀释、串行解码带宽瓶颈与采样温度控制，是驾驭成本、延迟与幻觉边界的物理基础。</p></li><li><p><strong>方法组合</strong>：Software 3.0 将结构化自然语言变为可编程接口。零样本与 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="K"><mrow><mi>K</mi></mrow></math></span>-Shot 解决模式对齐，CoT 展开多步推理算力，自一致性提供推理时集成降噪，而 Tool Use、RAG 与 Reflexion 则将语言模型接入编译器、测试套件与最新文档，形成面向现实环境的自我修正闭环；再辅以 System/User/Assistant 角色分层、专业角色设定、XML 定界与 JSON Schema 约束解码，便可构筑高可靠自动化流水线。</p></li><li><p><strong>组织落地</strong>：OpenAI 内部实践证明，真正拉开团队研发效能差距的并非单条“神级 prompt”，而是围绕 <code>AGENTS.md</code>、可复现沙箱环境、Ask-then-Code 规划纪律、GitHub-Issue 式精准上下文锚定、异步任务队列与 Best-of-<span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="N"><mrow><mi>N</mi></mrow></math></span> 择优评审所建立的工程体系。</p></li></ol>
-<section class="course-source-section level-4" id="lecture-01-heading-033-开放问题与后续课程脉络"><h4>开放问题与后续课程脉络</h4>
-<p>本讲所揭示的若干底层局限仍是当前 AI 软件工程研究的前沿开放问题：其一，在超长跨仓库上下文下，如何突破非均匀注意力衰减并建立形式化的上下文检索与压缩指标；其二，对于涉及并发、安全边界与隐式业务不变式的复杂修改，如何结合静态分析、形式化规约与自动化测试降低“表面通过测试但语义违背需求”的静默缺陷；其三，如何在延迟、推理深度与token成本之间设计面向多 Agent 的自适应路由与预算调度策略。</p>
-<p>这些核心问题将在 CS146S 后续各单元中层层展开：第二单元将由本讲的 Tool Use 与 Reflexion 自然延伸至<strong>编程Agent内部解剖与模型上下文协议（MCP）</strong>；第三与第四单元将深入<strong>AI IDE 上下文工程、PRD 驱动开发与 Claude Code Agent 模式</strong>；第六、七、九单元则将进一步覆盖<strong>AI 自动化测试与安全攻防（SAST/DAST）、智能代码评审以及部署后可观测性与故障自愈</strong>，最终拼合出端到端的现代软件工程全貌。</p>
-<aside class="course-source-callout knowledge"><h4>延伸实践建议</h4><p>建议读者结合 CS146S 第一周官方作业仓库中的提示工程练习，亲手完成三项对比实验：（1）针对同一段含边界缺陷的算法或数据解析代码，分别测试零样本、Zero-Shot CoT 与带 <code>pytest</code> 反馈的 Reflexion 闭环，定量记录首次通过率与消耗token数；（2）在个人在研项目中编写首版 <code>AGENTS.md</code>，明确列出构建/测试命令、禁止模式与标杆参考模块，并实测 Ask-then-Code 两阶段流程对 PR 一次评审通过率的提升幅度；（3）尝试使用 Pydantic JSON Schema 约束解码构建一个日志异常自动分诊脚本，体验 Software 3.0 与传统强类型工程系统的无缝衔接。</p></aside>
+<section class="course-source-section level-3" id="lecture-01-heading-010-harness-的解剖-围绕循环的八个组件"><h3>Harness 的解剖：围绕循环的八个组件</h3>
+<p>周四课堂的第一个判断是：循环依然在那里，但今天的 Coding Agent 已经远不止一个循环。授课人把能被我们<em>看到</em>的部分称为 harness，即包裹在模型智能之外的全部设施；模型本身是一组放在世界各地服务器上、参数量超过两万亿的私有权重，是唯一看不到的部分。因此整堂课的方法论就是：既然看不到模型，就把 harness 彻底看清楚。他还给出了本讲最重要的一个论断：harness 设计是 Coding Agent，乃至更广义 Agent 中最难也最重要的问题之一，并且这些原则可以迁移到销售、法务、客户支持等其他垂直领域。</p>
+<section class="course-source-section level-4" id="lecture-01-heading-011-一张图读懂-harness"><h4>一张图读懂 harness</h4>
+<p>图 2 是周四用来组织全部内容的架构图。虚线框里是熟悉的 Agent loop：context window（当前所有在场 token）、model（选择下一步动作）和 tool execution（harness 执行调用）。左边紫色一列是“context 输入”：system prompt（身份、规则、环境）、<code>AGENTS.md</code>（项目记忆文件）、tool list（Bash、Edit、Grep 等）、skills（按需加载）。右边绿色一列是“harness 机制”：compaction 缩短历史、plan mode 只开放只读工具、subagents 提供隔离的 context。</p>
+<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/harness_arch-441c91ad.webp" alt="Coding Agent 的 harness 架构：左侧四类静态输入决定进入 context window 的内容，中间是 context、模型与工具执行构成的循环，右侧的压缩、plan mode 与 subagent 作为外围机制调节循环的行为。" width="1920" height="1085" loading="lazy"><figcaption>Coding Agent 的 harness 架构：左侧四类静态输入决定进入 context window 的内容，中间是 context、模型与工具执行构成的循环，右侧的压缩、plan mode 与 subagent 作为外围机制调节循环的行为。</figcaption></figure>
+<p>这张图里每个箭头都对应一种工程选择。左侧四个紫色模块都<em>向 context window 注入内容</em>，区别只在于注入的时机与可控性：system prompt 由 harness 设定，用户无法修改；<code>AGENTS.md</code> 由用户编写；tool list 由 harness 内置并可经 MCP 扩展；skills 则只在被需要时才展开。右侧绿色模块则是对循环本身的干预：compaction 在 context 将满时介入，plan mode 限制工具集合，subagent 则把一部分工作搬出主循环。后文的第 3 节会逐个在真实请求里找到它们。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-012-为什么今天的-harness-要围绕-最强模型-设计"><h4>为什么今天的 harness 要围绕“最强模型”设计</h4>
+<p>课堂选择的分析对象是 Claude Code 搭配 Opus 5.5。授课人特别说明，这个模型就在课前两天刚发布，而 OpenAI 也在同一天发布了新模型，两家公司的发布节奏总是刻意对齐。幻灯片用一张厂商公布的基准表说明为什么要研究这样一套 harness：在表中六项评测里，Opus 5.5 在五项上排名第一。</p>
+<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/sota_benchmark-4767afce.webp" alt="厂商公布的基准对比表：Opus 5.5 在 Terminal-Bench 4.0、FrontierCode v1.1、CursorBench 4.0、GDPval-AA v2.1 与 Humanity&#x27;s Last Exam 上领先，唯独 AutomationBench 一项由 GPT-6 Astra 以 41.4% 居首。" width="1920" height="1008" loading="lazy"><figcaption>厂商公布的基准对比表：Opus 5.5 在 Terminal-Bench 4.0、FrontierCode v1.1、CursorBench 4.0、GDPval-AA v2.1 与 Humanity's Last Exam 上领先，唯独 AutomationBench 一项由 GPT-6 Astra 以 41.4% 居首。</figcaption></figure>
+<p>读这张表需要保持克制。以 Terminal-Bench 4.0 为例，Opus 5.5 得分 66.4%，同表第二名 GPT-6 Astra 为 57.9%，领先 8.5 个百分点；在 FrontierCode v1.1 (Main) 上是 54.4% 对 53.3%，优势只有 1.1 个百分点；在 AutomationBench 上它的 40.0% 低于 GPT-6 Astra 的 41.4%。这些数字说明模型能力是起点，但不同评测的差距并不一致，且评测本身测的是“模型加 harness 的整体”。这引出了后面要讨论的核心争论：我们究竟应该把工程投入放在模型上，还是 harness 上。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-013-八个标准组件"><h4>八个标准组件</h4>
+<p>周四幻灯片把现代 harness 的“标准件”列为八项。以下逐项说明课堂给出的定义。</p>
+<section class="course-source-section level-6" id="lecture-01-heading-014-system-prompt"><h6>System prompt。</h6>
+<p>它是系统层面的“蓝图”，规定 harness 的行为、护栏（guardrails）以及环境信息，即“我们是什么系统、我们在哪里”。这部分文本由 harness 静态注入，用户无法控制。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-015-配置文件-claude-md-agents-md"><h6>配置文件（<code>CLAUDE.md</code> / <code>AGENTS.md</code>）。</h6>
+<p>这是用户级的定制，优先于其他命令。它与 system prompt 同样会被注入，不同之处在于内容由用户掌控。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-016-工具清单"><h6>工具清单。</h6>
+<p>它提供精简但强大的能力，覆盖搜索、shell 命令与 Agent 任务；Claude 内置约 40 个工具，MCP 工具也会被加载进 context，而描述、名称、完整签名都是 prompt 的一部分。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-017-plan-mode"><h6>Plan mode。</h6>
+<p>它是一个显式的工具，促使 Agent 先为某项改动撰写 spec，并可与用户进一步追问以澄清需求。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-018-skills"><h6>Skills。</h6>
+<p>skill 描述一段由 Agent 执行的书面流程，本质上是带有工具调用或本地脚本调用的 prompt，既可被主动触发，也可被用户显式调用。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-019-subagents"><h6>Subagents。</h6>
+<p>它通过显式的工具调用启动，在会话内拥有全新的 context 与自定义的 system prompt，可以并行（代价是 token 成本上升），最终结果回传给父 Agent。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-020-hooks"><h6>Hooks。</h6>
+<p>hook 是在 harness 生命周期的不同位置插入的 prompt 或代码片段，对需要前置或后置处理的场景尤其有用。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-021-compaction"><h6>Compaction。</h6>
+<p>当 context 快要用完时，把关键内容汇总成一份精简摘要，并用摘要替换既有历史；可手动或自动触发，但可能有损，所以有时需要自行适配。</p>
+<aside class="course-source-callout important"><h4>Harness 不是“越多越好”</h4><p>八个组件听起来像一份功能清单，但授课人在结尾反复强调的是反方向的趋势：工具越少越好、system prompt 越短越好。原因是每一个组件几乎都要占用 context，而 context 是有限的、对模型表现敏感的资源。组件的价值要用“带来的能力”减去“占用的 context 与带来的不确定性”来衡量。</p></aside>
+</section>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-022-模型与-harness-的取舍"><h4>模型与 harness 的取舍</h4>
+<p>课程结尾提出的问题没有标准答案：投资模型，还是投资 harness？行业里这个问题像钟摆一样来回摆动。有人说公司的护城河在 harness；也有人指着数十亿美元的训练投入说，钱应该花在模型上。授课人给出的当下观察是：现在的趋势是让 harness 尽可能简单精炼，把难任务更多地交给底层模型的能力，而不是让 harness 承担重活。他以 Claude 的内置工具为例：现在大约 40 个原生工具，比 harness 早期版本更少。</p>
+<p>论文给出了一个有定量支撑的补充视角：在固定模型、只更换外围 harness 的原生运行时评测里，单个模型在长程任务上的得分最多可以相差 18 分，被测 harness 中就包括 Claude Code 与 OpenClaw。论文进一步论证，模型变强之后真正会被弱化的只是“决策脚手架”（例如显式的规划与控制逻辑），而 context 管理、权限与安全、可审计的状态等基础设施依然必不可少。两种观点并不矛盾：简化 harness 并不是回到两百行的玩具，而是把力气集中在<em>确定性的基础设施</em>上，减少对模型推理的干预。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-023-本章小结"><h4>本章小结</h4>
+<p>harness 是模型之外一切设施的总称，课堂把它拆成八个标准件：system prompt、配置文件、工具清单、plan mode、skills、subagents、hooks 与 compaction。它们要么向 context 注入内容，要么改变循环行为。模型与 harness 的相对价值仍在摆动，当前的工程共识是让 harness 精简、让基础设施确定、把推理留给模型。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-01-heading-024-抓包-一次真实请求里到底装了什么"><h3>抓包：一次真实请求里到底装了什么</h3>
+<p>要理解 harness，最直接的办法是读它发出的请求。周四课堂上，授课人用一个代理工具拦截 Claude Code 与服务端之间的所有请求与响应，类似用 Wireshark 抓网络包，也类似在浏览器开发者工具里看网络面板。他拿来演示的是一个自己“凭感觉写出来”的命令行 to-do 工具，凌晨四点与 Claude Code 的整段对话被完整记录成 JSON 日志。第一次作业正是让学生自己重复这个过程：运行 Claude Code，拦截请求，拆开看里面是什么。</p>
+<section class="course-source-section level-4" id="lecture-01-heading-025-请求体的骨架"><h4>请求体的骨架</h4>
+<p>抓到的 trace 是一个结构清晰的 JSON：顶部有模型名，随后是 <code>messages</code> 列表，其中每条消息都带角色，可能是 user（既包含用户输入，也包含工具调用的返回）、assistant（Claude 的回复与工具调用）以及 harness 在后台注入的系统级内容；<code>messages</code> 之外还有独立的 <code>system</code> 块，以及列出全部可用工具的 <code>tools</code> 块。这与周二的 <code>conversation</code> 列表是同一个概念，只是每条消息被 harness “加料”了。下面的 JSON 是根据课堂描述绘制的<em>示意结构</em>，字段名只保留课堂中明确提到的部分，省略号表示实际内容：</p>
+<figure class="course-code-block"><div class="course-code-caption">拦截到的请求体的示意结构（根据课堂描述整理，并非逐字抄录）：模型名、system 块、带角色的 messages，以及完整的 tools 列表。</div><pre><code class="language-text">{
+  "model": "...",
+  "system": [
+    { "text": "You are Claude Code, Anthropic's official CLI for Claude." },
+    { "text": "...(the long blueprint: behavior, security, memory, environment)..." }
+  ],
+  "messages": [
+    { "role": "user",      "content": "...(harness-injected reminders, CLAUDE.md contents)... What are the core components of this to-do app?" },
+    { "role": "assistant", "content": "...(text and tool calls)..." },
+    { "role": "user",      "content": "...(tool results)..." }
+  ],
+  "tools": [
+    { "name": "...", "description": "...", "schema": { "properties": { "...": "..." } } }
+  ]
+}</code></pre></figure>
+<p>有两点需要注意。第一，课堂上特别说明这是“最容易阅读的形式”，真正送入 LLM 之前很可能还会被折叠或精简，因此看到的不一定是模型最终读到的原样；要看到那一步，需要站在托管 LLM 的服务端、在分词之前截取。第二，请求里还带有各种校验和、哈希与 UID，授课人提醒，缺少这类完整性信息会引入安全隐患。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-026-工具清单-约-40-个原生工具与-mcp-的膨胀"><h4>工具清单：约 40 个原生工具与 MCP 的膨胀</h4>
+<p>向下滚动到 <code>tools</code> 块，每个工具都是一个字典：名字、描述，以及一份 schema，可以理解为函数签名，其中的 properties 就是调用时可以指定的参数。例如 agent 工具允许“启动一个新的 Agent 去处理复杂的多步任务”，其描述里解释了这个子 Agent 的能力。授课人把原生工具与外部工具分开统计：原生约 40 个，涵盖文件访问、通过 Bash 与 shell 交互、类似 cron 的监控与调度、网页搜索、用于检查语言环境的 LSP 搜索（LSP 即 Language Server Protocol）、Agent 相关工具、规划与隔离工具、产物（artifact）创建、列出 MCP 资源（与 MCP 工具不同）、向用户提问、调用 skill、推送通知与发送反馈等。</p>
+<p>外部工具通过 MCP 进入同一个列表，并以 <code>mcp__</code> 前缀标识，例如文档托管平台 Mintlify 的 server，类似地还可以有 Notion、Slack 等。MCP 在工具之上的定位，课堂给出了一个很好的类比：MCP 工具是最小的原语，像一次 API 调用，是输入到输出的机制；skill 则是把多个工具、函数、脚本与中间的 prompt 串联起来的多步操作。</p>
+<aside class="course-source-callout knowledge"><h4>为什么说“工具越多越糟”</h4><p>课堂上有同学问：这些 MCP 工具是不是每次请求都全部带上？答案是肯定的。授课人回顾了历史：2024 年底 MCP 刚推出时，像 GitHub 官方 server 这样的实现开箱就带约 110 个工具（列出 issue、创建 issue、评论 issue 等），每一个都会占用 context，而 context 越膨胀，LLM 做事越差。Claude Code 此后的路线是整合：先从三到五个能力很强的工具出发，再按需扩展。Bash 与 SQL 是典型的“瑞士军刀”工具，给模型文件系统和 CLI，几乎等于给了一门完整的语言。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-027-system-prompt-由-harness-持有的静态蓝图"><h4>System prompt：由 harness 持有的静态蓝图</h4>
+<p>在请求里找到名为 <code>system</code> 的块，会看到两段文本。第一段只有一句：“You are Claude Code, Anthropic's official CLI for Claude.”这是 harness 用自然语言告诉 LLM“你是谁”。第二段才是实质内容：对应 Opus 5.5 的 system prompt，课堂展示的新版大约 50 到 80 行，比此前版本短得多，授课人说，直到一两个月前它还有约 200 到 250 行。内容包括：你是帮助用户完成软件工程任务的交互式 Agent；需要注意的事项，包括与安全相关的指令；关于 harness 本身以及如何与之交互的说明；会话信息；一大块关于 memory 的说明（一个相对较新的、会根据用户行为隐式学习的机制，存放在文件系统的固定位置，并规定了写入格式）；环境信息，包括可用的 Claude 模型；以及少量 context 管理方面的说明。</p>
+<p>为什么变短了？授课人的推测是：此前许多解释如何使用 Git、如何创建任务的指令，现在已经被训练过程吸收进了模型参数，因而无需再显式提示；约一个月前 system prompt 被削减了约 8%。这与“减少 MCP 工具以避免 context 膨胀”是同一条逻辑。授课人用第一人称描述了这种感受：在发出第一个请求时，也许已有数以万计的 token 被自己无法控制的内容占用（课堂逐字稿中此处的具体数字不清晰），自己甚至看不到它们，直到模型表现不及预期才感到困惑。</p>
+<p>关于“能不能通过抓包做 prompt injection 之类的攻击”，课堂的回答是：捕获这些请求并不难，有现成的开源工具；约半年前 Claude Code 的整套代码也曾泄露，但授课人强调他没有使用泄露的代码，传统的 Wireshark 式检查在泄露之前就能做到；OpenAI 的 Codex 的 harness 更是直接放在 GitHub 上。所以 harness 的可见性并不是想象中严重的攻击面。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-028-claude-md-与-agents-md-用户可控的那一半"><h4><code>CLAUDE.md</code> 与 <code>AGENTS.md</code>：用户可控的那一半</h4>
+<p>system prompt 由 harness 掌握，用户可控的对应物是配置文件。<code>CLAUDE.md</code> 专属于 Claude，<code>AGENTS.md</code><sup class="course-footnote-ref" id="course-footnote-ref-01-3"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-3">3</a></sup> 则是更通用的约定；课堂上说，几乎所有人都接受了 <code>AGENTS.md</code>，只有 Anthropic 想另起炉灶，直到几周前才开始跟进，两者功能上等价，在 Codex 与 Anthropic 工具之间切换时是一种“很弱的围墙花园”，可以用符号链接把 <code>CLAUDE.md</code> 指向 <code>AGENTS.md</code>。</p>
+<p>在抓包里，授课人把请求最顶部的 user 块展开：他当时只输入了一句“这个 to-do 应用的核心组件是什么”，但同一个 user 块里在这句话<em>之前</em>，还有 harness 在后台插入的内容，其中就包括他的 <code>CLAUDE.md</code> 全文，开头附有大意为“这些指令覆盖默认行为，必须严格按所写执行”的提示，并给出文件路径。他的 <code>CLAUDE.md</code> 是与 Claude 共同写成的，主要描述项目结构。这里值得与论文对照：论文指出，<code>CLAUDE.md</code> 是作为 user context（一条 user 消息）而非 system prompt 传递的，这意味着模型对其的遵守是概率性的而非保证性的，真正的确定性约束要靠后文的权限规则。</p>
+<figure class="course-code-block"><div class="course-code-caption">一个极简的项目配置文件的示意写法：只保留运行测试与启动服务的确切命令，以及高层的目录结构（并非课上展示的文件原文）。</div><pre><code class="language-bash"># AGENTS.md  (symlink CLAUDE.md -&gt; AGENTS.md if you use both tools)
+
+## Layout
+- cli/        command-line entry points
+- core/       task storage and scheduling logic
+- tests/      unit tests
+
+## Commands
+- run tests:    &lt;the exact command that runs the unit tests&gt;
+- start server: &lt;the exact command that starts the server&gt;</code></pre></figure>
+<p>课堂上关于怎么写这类文件有一条朴素的共识：值得写的是运行代码的指令，例如测试命令与启动服务器的命令，但不要太多，否则会过度约束系统，甚至让它“对你的指令过拟合”；通常也不要放大段代码，一两条精确命令就够了。这也是业界对 system prompt 与配置文件日益趋向极简的原因之一。完整的配置方法将在第四周专门讲授。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-029-plan-mode-skill-subagent-hook-与-compaction-在-trace-里的样子"><h4>Plan mode、skill、subagent、hook 与 compaction 在 trace 里的样子</h4>
+<section class="course-source-section level-6" id="lecture-01-heading-030-plan-mode"><h6>Plan mode。</h6>
+<p>大约九个月前起，主流 Coding Agent 都引入了 plan mode，用来制定 spec 并与用户往返澄清需求与架构。在 Claude Code 里，进入该模式有专门的工具，harness 随即注入一大段文字说明流程：第一阶段理解用户需求（其中包括启动 Agent 去探索代码库），第二阶段设计，然后是审查、形成最终计划，最后使用另一个工具退出 plan mode；最终产物是一份计划文件。授课人用它为 to-do 应用设计“每周提醒浇花”之类的周期性任务。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-031-skill"><h6>Skill。</h6>
+<p>授课人为课程写了一个名为 “check code quality” 的 skill，约定的形式是一个 <code>SKILL.md</code> 文件，写明该做什么，以及好坏代码质量的区别。在 trace 里可以看到：他显式调用 skill 后，harness 注入一段带有 command message 的文本，随后找到 skill 文件并把内容插入 context。与此对照，MCP 与 skill 的差别在于“渐进披露”：所有 MCP 工具的完整定义每次请求都在 context 里，而 skill 起初只带一点描述元数据，相关时才展开其余内容。</p>
+<figure class="course-code-block"><div class="course-code-caption">SKILL.md 的示意骨架：论文指出每个 skill 由带 YAML frontmatter 的 SKILL.md 定义，只有 frontmatter 中的描述常驻 prompt，正文在 skill 被调用时才注入（骨架并非课上文件原文）。</div><pre><code class="language-text">---
+name: check-code-quality
+description: Review recently changed code and report issues, comparing it
+  against what good and poor code quality look like in this project.
+---
+
+# Check code quality
+
+1. List the files changed in the current task.
+2. Read each file and compare it with the criteria below.
+3. Report violations with file and line, ordered by severity.
+
+## What good looks like
+...
+## What poor looks like
+...</code></pre></figure>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-032-subagent"><h6>Subagent。</h6>
+<p>主 orchestrator Agent 就是 Claude Code 的主控制循环，可以启动带有全新 context window 的 helper。优势是 subagent 不继承父 Agent 的全部 context，其探索发生在主控制流之外，完成后只把结果带回，因而是一种有效管理 context 的方式，也便于并行。授课人在 trace 中展示了一次通过工具调用生成的 subagent，大意是让它检查性能。</p>
+</section>
+<section class="course-source-section level-6" id="lecture-01-heading-033-hook-与-compaction"><h6>Hook 与 compaction。</h6>
+<p>hook 在课上只是一带而过，其最佳实践留到之后讲。compaction 则被讲得比较具体：当 context 越来越长，可以通过压缩汇总来减轻膨胀，存在类似 plan mode 的 compact 模式。它有两种触发方式，一是在即将超出 context window（可能接近一百万 token 或其他上限）时自动触发，二是手动触发；有一整段专门的 prompt 规定如何生成摘要，摘要随后替换被摘要的内容，例如把 50 万 token 压缩为 15 万 token 后，LLM 此后看到的就只是这个摘要。</p>
+<aside class="course-source-callout important"><h4>memory 与检索：不必然更复杂</h4><p>一个同学问记忆为什么不用 RAG 或 GraphRAG 来检索。课堂的回答是：这些设计往往受基准驱动，研究表明额外的复杂度未必比直接解析扁平文本带来明显优势，取决于具体任务，不应一概而论。授课人所在公司做的是销售而非编码方向的 Agent，同样采用了平面文件来存 memory。论文也印证了这一点：Claude Code 的 memory 不使用 embedding 或向量索引，而是用 LLM 扫描 memory 文件的标题，在需要时挑出最多五个相关文件。</p></aside>
+</section>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-034-本章小结"><h4>本章小结</h4>
+<p>抓包让 harness 从概念变成了可以逐行阅读的 JSON：system 块是由 harness 持有的静态蓝图，工具清单把约 40 个原生工具与所有 MCP 工具一并带入每次请求，配置文件与各种 reminder 以 user 内容的形式前置，plan mode、skill、subagent 与 compaction 则分别体现为一段注入的文本、一次工具调用或一次摘要替换。所有这些都在争夺同一块资源：context window。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-01-heading-035-源码级架构-循环-分层与权限"><h3>源码级架构：循环、分层与权限</h3>
+<p>课堂展示的是行为，论文展示的是结构。本讲指定的阅读材料是 MBZUAI VILA Lab 的论文 <em>Dive into Claude Code: The Design Space of Today's and Future AI Agent Systems</em><sup class="course-footnote-ref" id="course-footnote-ref-01-4"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-4">4</a></sup>。它基于对源码的分析，回答每个生产级 Coding Agent 都必须面对的几个设计问题，并与 OpenClaw、Hermes Agent 两个开源系统作对比。下面只提取与本讲最相关的部分。</p>
+<section class="course-source-section level-4" id="lecture-01-heading-036-五种价值与十三条设计原则"><h4>五种价值与十三条设计原则</h4>
+<p>论文的出发点是 Anthropic 对安全 Agent 的核心张力的表述：Agent 必须能自主工作，同时人类应保留对目标如何被追求的控制；它还引用 Claude 的行为准则（constitution）<sup class="course-footnote-ref" id="course-footnote-ref-01-5"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-5">5</a></sup>，说明设计者倾向于用价值与判断而非僵硬的决策流程来约束模型。在此基础上，论文先归纳出驱动架构的五种人类价值：人类决策权（human decision authority）、安全与隐私、可靠执行、能力放大与情境适应。再由此追溯出十三条设计原则，几条最具代表性的是：deny-first 加人工升级、渐进的信任谱系、多层纵深防御、外部化的可编程策略（hook）、把 context 视为稀缺资源并渐进管理、以追加为主的持久状态、“最小脚手架、最大运行时设施”，以及隔离的 subagent 边界。其中最后几条与课堂上的结论完全同向。</p>
+<p>几个数字能帮助建立量级感：Anthropic 对 132 名工程师与研究者的内部调研显示，约 27% 的 Claude Code 协助任务本来不会被尝试；而社区对提取出的源码的估算认为，Claude Code 代码库中只有约 1.6% 属于 AI 决策逻辑，其余 98.4% 是运行时基础设施。后一个数字来自社区估算而非论文自测，但它形象地说明了本讲反复出现的观点：真正的工程量几乎全在循环之外。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-037-七个组件构成的系统骨架"><h4>七个组件构成的系统骨架</h4>
+<p>图 4 是论文的总览图：用户通过各种入口（交互式 CLI、headless CLI <code>claude -p</code>、Agent SDK、IDE 与桌面端）提交 prompt，所有入口汇入同一个 Agent loop；循环向权限系统<em>提出</em>动作，经 allow、ask 或 deny 之后才由工具作用到执行环境（文件、shell、网络、MCP），工具结果再回到循环；状态与持久化模块则与循环旁路并行，负责加载与记录。</p>
+<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig1_system-968aecb4.webp" alt="Claude Code 的七组件高层结构：用户、接口、Agent loop、权限系统、工具、状态与持久化、执行环境；所有入口汇聚到同一个 Agent loop，动作必须先经权限系统才能到达工具。" width="1920" height="692" loading="lazy"><figcaption>Claude Code 的七组件高层结构：用户、接口、Agent loop、权限系统、工具、状态与持久化、执行环境；所有入口汇聚到同一个 Agent loop，动作必须先经权限系统才能到达工具。</figcaption></figure>
+<p>这张图最关键的是循环与权限系统之间的那对箭头。论文强调：模型负责推理，harness 负责执行。模型发出 <code>tool_use</code> 块，harness 解析、检查权限、分派给具体工具并收集结果；模型从不直接访问文件系统、执行 shell 或发出网络请求。这种分离带来一个安全结论：由于推理与执行分处不同的代码路径，一个被攻破或被对抗性操纵的模型，也无法越过 harness 中实现的沙箱、权限检查与 deny-first 规则。论文还指出，Claude Code 无论从交互终端、headless CLI、SDK 还是 IDE 进入，都只用同一个 <code>queryLoop()</code> 函数，变化的只是渲染与交互层。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-038-一轮-turn-的执行流水线"><h4>一轮 turn 的执行流水线</h4>
+<p>论文用一个贯穿全文的例子来具体化：用户说“修复 <code>auth.test.ts</code> 里失败的测试”。这一句话进入的是一个反应式的循环，每一轮遵循固定顺序（图 5）：先解析设置，初始化可变状态对象，组装 context（取出最近一次 compact 边界之后的消息），依次运行若干“pre-model shaper”压缩 context，调用模型，若回复中带 <code>tool_use</code> 块则进入权限闸门，执行工具并把结果作为 <code>tool_result</code> 追加，如此循环；只要某一轮回复里没有工具调用，这一轮 turn 就结束。</p>
+<figure class="course-source-figure fig-w-70"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig2_turnflow-10d219a4.webp" alt="单次 Agent turn 的运行时流程：用户 prompt 经 context assembly 进入循环，第 1 轮的工具请求被权限闸门放行并执行，第 2 轮被拒绝后以 deny feedback 回灌，直到第 N 轮不再调用工具并产生最终回复。" width="1856" height="1920" loading="lazy"><figcaption>单次 Agent turn 的运行时流程：用户 prompt 经 context assembly 进入循环，第 1 轮的工具请求被权限闸门放行并执行，第 2 轮被拒绝后以 deny feedback 回灌，直到第 N 轮不再调用工具并产生最终回复。</figcaption></figure>
+<p>图里有两个细节很有教育意义。其一，第 2 轮的工具请求被拒绝时，系统并不是简单终止，而是把拒绝原因作为 deny feedback 回灌给模型，让它换一种更安全的做法重试：论文把拒绝视为“路由信号”而非硬性停止，权限机制因此是在<em>塑造</em>Agent 的行为而不仅是阻断它。其二，图中间的 “Compact (context pressure)” 表示 context 压力大时压缩可以发生在迭代之间。</p>
+<p>官方文档把这一过程描述为 “agentic loop”：规划并执行动作、调用工具、评估结果，直到任务完成<sup class="course-footnote-ref" id="course-footnote-ref-01-6"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-6">6</a></sup>。这个循环对应 ReAct 模式：模型生成推理与工具调用，harness 执行动作，结果喂给下一轮。论文也对比了其他编排模式，如以显式状态图路由控制流的框架、树搜索方法，并指出 Anthropic 的文档列出五种可组合的工作流模式（prompt chaining、routing、parallelization、orchestrator-workers、evaluator-optimizer）<sup class="course-footnote-ref" id="course-footnote-ref-01-7"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-7">7</a></sup>，Claude Code 主要使用其中的 orchestrator-workers 来做 subagent 委派，同时保持核心循环是反应式的。反应式设计用搜索的完备性换取了简单与低延迟：每一轮只承诺一条动作序列，不回溯。</p>
+<p>工具执行还有一个并发细节：论文描述了一种“并发读、串行写”的模型，只读操作可以并行，而修改状态的操作（如 shell 命令）串行化。流式执行器在模型的回复还在流式输出时就开始执行已完整到达的工具调用，以隐藏延迟；任何一个 Bash 工具出错时，兄弟进程会被立即终止。循环的停止条件共有五种：模型只输出文本（主要条件）、达到 <code>maxTurns</code>、API 返回 <code>prompt_too_long</code>、PostToolUse hook 要求停止、显式中止信号。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-039-五层子系统分解"><h4>五层子系统分解</h4>
+<p>把七组件模型放大，论文给出五层结构（图 6）：表面层（各种入口与 UI 渲染）、核心层（Agent loop 与 compaction pipeline）、安全与行动层（权限系统及 auto-mode 分类器、hook 流水线、扩展机制、内置工具与 MCP 工具、shell sandbox、subagent 派生）、状态层（context assembly、运行时状态、会话持久化、<code>CLAUDE.md</code> 与 memory、sidechain transcript）和后端层（执行后端与外部资源）。</p>
+<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig3_layers-a6c6bdd1.webp" alt="五层子系统架构：表面层、核心层、安全与行动层、后端层四个纵向区域，以及底部的状态层；箭头标注了提交、中断、压缩后的 context、工具请求和生命周期事件等数据流。" width="1920" height="715" loading="lazy"><figcaption>五层子系统架构：表面层、核心层、安全与行动层、后端层四个纵向区域，以及底部的状态层；箭头标注了提交、中断、压缩后的 context、工具请求和生命周期事件等数据流。</figcaption></figure>
+<p>这张图把课堂上的各个组件放到了位置上：课上说的 hook、skill、MCP、subagent 全部位于“安全与行动层”，与权限系统相邻，说明它们不只是扩展点，也是策略点；<code>CLAUDE.md</code>、memory 与 sidechain transcript 位于状态层。论文还特别澄清了一个常见误解：<code>QueryEngine</code> 类只是 headless 与 SDK 路径使用的对话包装器，并不是引擎本身；交互式 CLI 绕开了它，共享的代码路径是 <code>query()</code> 与 <code>queryLoop()</code>。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-040-权限闸门-deny-first-与七种模式"><h4>权限闸门：deny-first 与七种模式</h4>
+<p>权限是论文投入最多笔墨的子系统（图 7）。动机来自一个观察：Anthropic 的 auto-mode 分析发现，用户会批准约 93% 的权限弹窗<sup class="course-footnote-ref" id="course-footnote-ref-01-8"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-8">8</a></sup>。这意味着“每步都问用户”在行为上并不可靠（论文另引 Anthropic 沙箱方案的估计：沙箱使权限弹窗的频率下降约 84%<sup class="course-footnote-ref" id="course-footnote-ref-01-9"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-9">9</a></sup>，思路是减少人类需要做的决定，而不是增加提示），审批疲劳会让人类变成橡皮图章，系统必须在不依赖人类警觉的前提下仍然安全。</p>
+<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig4_permission-6a4e9ee1.webp" alt="权限闸门概览及三条设计原则：工具请求经策略核心中的规则、模式与 hook 汇总为 allow、deny、ask 三种决定，ask 交给用户或 auto-mode 分类器；右侧表格解释渐进信任、deny-first 与可组合策略。" width="1920" height="685" loading="lazy"><figcaption>权限闸门概览及三条设计原则：工具请求经策略核心中的规则、模式与 hook 汇总为 allow、deny、ask 三种决定，ask 交给用户或 auto-mode 分类器；右侧表格解释渐进信任、deny-first 与可组合策略。</figcaption></figure>
+<p>图右侧的三条原则是理解整个权限系统的钥匙：<em>渐进信任</em>（Agent 从最小自主权出发，用户通过批准工具调用来扩展，批准会变成永久规则）；<em>deny-first、默认询问</em>（deny 规则永远胜出，即使在更宽松的模式下；默认模式下未匹配的高风险操作会询问用户）；<em>可组合策略</em>（声明式规则、全局信任模式与可编程 hook 三种机制各自独立可配）。</p>
+<p>具体来说，论文列出七种权限模式：<code>plan</code>（先制定计划，用户批准后才执行）、<code>default</code>（标准交互，大多数操作需批准）、<code>acceptEdits</code>（工作目录内的编辑与若干文件系统 shell 命令自动批准）、<code>auto</code>（用 ML 分类器评估无法走快速路径的请求）、<code>dontAsk</code>（不弹窗，原本要问的一律自动拒绝）、<code>bypassPermissions</code>（跳过大多数弹窗，但安全关键检查仍然生效）和仅供内部使用的 <code>bubble</code>（subagent 把权限升级给父终端）。从 <code>plan</code> 到 <code>bypassPermissions</code> 构成一条自主权逐步增大的谱系。</p>
+<p>规则评估严格遵循 deny-first：一个宽泛的 deny（例如“拒绝所有 shell 命令”）不能被一个更窄的 allow（例如“允许 <code>npm test</code>”）覆盖。下面的 Python 风格伪代码把这条语义写出来（伪代码为本讲整理，规则语法如 <code>Bash(prefix:npm)</code> 来自论文）：</p>
+<figure class="course-code-block"><div class="course-code-caption">deny-first 规则评估的伪代码：deny 先于 ask 先于 allow，未被任何规则识别的动作升级给用户，而不是静默放行。</div><pre><code class="language-python">def decide(tool_call, rules, mode):
+    if any(rule.matches(tool_call) for rule in rules.deny):
+        return "deny"                 # a broad deny cannot be overridden by a narrow allow
+    if any(rule.matches(tool_call) for rule in rules.ask):
+        return "ask"
+    if any(rule.matches(tool_call) for rule in rules.allow):   # e.g. Bash(prefix:npm)
+        return "allow"
+    return mode.default_for(tool_call)   # unrecognized actions escalate to the user</code></pre></figure>
+<p>在规则之外，论文说明一个请求须通过<em>七层</em>独立的防线才会执行，任何一层都可以阻断它：工具预过滤（被一律禁止的工具在模型看到工具池之前就被剔除）、deny-first 规则评估、权限模式约束、auto-mode 分类器、shell sandbox、resume 时不恢复会话级权限，以及 hook 拦截。其中 <code>PreToolUse</code> hook 是最灵活的一层：它可以返回一个权限决定（deny 或 ask）、一个理由，或者一份改写后的输入参数。一个重要细节是 hook 返回 allow 并不会绕过后续基于规则的 deny 与安全检查。</p>
+<figure class="course-code-block"><div class="course-code-caption">PreToolUse hook 可返回的字段（示意，字段名取自论文）：可以拒绝或要求确认，也可以改写工具输入；allow 不会绕过后续的 deny 规则与安全检查。</div><pre><code class="language-text">{
+  "permissionDecision": "deny",
+  "permissionDecisionReason": "Writing to the production config is not allowed",
+  "updatedInput": { "...": "optional rewritten tool parameters" }
+}</code></pre></figure>
+<p>论文共统计到源码里定义了 27 种 hook 事件，其中 5 种直接参与权限流程（<code>PreToolUse</code>、<code>PostToolUse</code>、<code>PostToolUseFailure</code>、<code>PermissionDenied</code>、<code>PermissionRequest</code>），其余 22 种服务于生命周期与编排。可持久化配置的 hook 命令有四种类型：shell 命令、LLM prompt、HTTP 请求与 agent 式验证器。此外，shell sandbox 与权限系统工作在不同的轴上：一个命令可以通过了授权仍被沙箱化，也可以被授权拒绝而根本到不了沙箱；前者是授权，后者是隔离。</p>
+<aside class="course-source-callout warning"><h4>纵深防御也会退化</h4><p>论文引用安全研究者的发现：当一条命令包含超过 50 个子命令时，系统出于性能考虑退回到一个通用的批准提示，而不再逐个子命令检查 deny 规则，因为逐个解析曾导致界面卡死。这说明纵深防御有一个隐含假设，即各层相互独立；一旦各层共享同样的性能或成本约束，某一层的失败就可能同时传导给其他层。设计 Agent 的安全层时，应当显式地检查各层是否共享失败模式。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-041-本章小结"><h4>本章小结</h4>
+<p>论文把 Claude Code 概括为“一个简单的 while 循环加围绕它的大量系统”：模型决定做什么，harness 负责授权与执行，七组件与五层结构分别描绘这套系统。权限子系统基于“用户会盲目点同意”这一经验事实，设计为 deny-first、默认询问、多层独立防线，并把拒绝当作路由信号回灌给模型。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-01-heading-042-扩展-context-委派与持久化"><h3>扩展、context、委派与持久化</h3>
+<p>第 2 节的八个组件在论文里被重新组织：skill、hook、MCP 与 plugin 属于<em>扩展</em>，<code>CLAUDE.md</code> 与 memory 属于<em>context构造</em>，subagent 属于<em>委派</em>，transcript 属于<em>持久化</em>。这一节把它们逐一放回源码级的视角。</p>
+<section class="course-source-section level-4" id="lecture-01-heading-043-四种扩展机制-在循环的三个位置注入"><h4>四种扩展机制：在循环的三个位置注入</h4>
+<p>论文用一段伪代码把 Agent loop 的一轮压成三个步骤，并指出所有扩展机制都只插在这三个位置（图 8）：<code>assemble()</code> 决定模型<em>看到什么</em>，<code>model()</code> 决定模型<em>能触及什么</em>，<code>execute()</code> 决定一个动作<em>是否以及如何真正运行</em>。</p>
+<figure class="course-source-figure fig-w-85"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig5_extension-0cc5da31.webp" alt="Claude Code 扩展机制在 Agent loop 中的三处插入点：左侧伪代码给出 assemble、model、execute 三步，右侧三张表分别列出每一步可被 CLAUDE.md、skill、MCP、hook 与权限规则影响的元素。" width="1920" height="1359" loading="lazy"><figcaption>Claude Code 扩展机制在 Agent loop 中的三处插入点：左侧伪代码给出 assemble、model、execute 三步，右侧三张表分别列出每一步可被 CLAUDE.md、skill、MCP、hook 与权限规则影响的元素。</figcaption></figure>
+<p>四种机制各占其位。MCP server 是外部工具集成的主要路径，支持 stdio、SSE、HTTP、WebSocket 等多种传输，每个连接的 server 贡献工具定义。Plugin 既是打包格式也是分发机制，一个 plugin 可以同时携带命令、agent、skill、hook、MCP 与 LSP server 等多类组件。Skill 由带 YAML frontmatter 的 <code>SKILL.md</code> 定义，被调用时由 <code>SkillTool</code> 元工具把指令注入 context。Hook 则在工具授权的生命周期中拦截。表 2 总结了它们各自的独特能力与 context 成本。</p>
+<figure class="course-table-figure"><figcaption>四种扩展机制的独特能力、context 成本与插入点（据论文表 2 整理）。成本按“越靠前越便宜”排列：hook 默认为零，MCP 在工具 schema 加载后成本最高。</figcaption>
+<div class="course-table-wrap"><table class="course-source-table"><tbody><tr><th>机制</th><th>独特能力</th><th>context 成本</th><th>插入点</th></tr><tr><td>Hooks</td><td>生命周期拦截与事件驱动自动化</td><td>默认为零</td><td><code>execute()</code>：工具前后</td></tr><tr><td>Skills</td><td>领域指令加元工具调用</td><td>调用前很低</td><td><code>assemble()</code>：注入 context</td></tr><tr><td>Plugins</td><td>多组件打包与分发</td><td>中等（视内容而定）</td><td>三个位置均可</td></tr><tr><td>MCP servers</td><td>外部服务集成（多种传输）</td><td>工具 schema 加载后较高</td><td><code>model()</code>：工具池</td></tr></tbody></table></div></figure>
+<p>“为什么要四种而不是一种”是一个好的设计问题。论文的回答是：不同的可扩展性对 context 窗口的成本不同，单一机制无法同时覆盖从“零 context 的生命周期 hook”到“带重 schema 的工具服务器”的全部范围。便宜的扩展可以大量铺开而不耗尽 context，昂贵的则留给确实需要新工具面的场景；代价是学习曲线更陡。这与周四课堂“MCP 在前，skill 因渐进披露而后来”的叙述完全吻合。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-044-context如何被组装"><h4>context如何被组装</h4>
+<p>图 9 展示了进入 context window 的所有来源，按加载时机分为六层：(1) 系统层（system prompt、环境信息、输出风格、skill 描述、MCP 工具名），启动时加载；(2) 项目配置（<code>CLAUDE.md</code> 的四种来源与路径限定的规则），启动时或惰性加载；(3) memory（自动 memory 与 compact 摘要），启动时加载；(4) 对话历史与 subagent 摘要，逐轮累积；(5) 运行时产物（读取的文件、命令输出、工具结果），执行时追加；(6) 按需层（延迟加载的工具定义，只有通过 ToolSearch 才加载完整 schema）。</p>
+<figure class="course-source-figure fig-w-85"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig6_context-f0230c3c.webp" alt="context window 的六层构成与加载时机：系统层、项目配置、memory、对话、运行时产物和按需层依次汇入 context，左侧标注各层的可变性由只读逐步增强到惰性加载。" width="1920" height="1135" loading="lazy"><figcaption>context window 的六层构成与加载时机：系统层、项目配置、memory、对话、运行时产物和按需层依次汇入 context，左侧标注各层的可变性由只读逐步增强到惰性加载。</figcaption></figure>
+<p><code>CLAUDE.md</code> 的层级值得单独说明。论文列出四种 memory：</p>
+<ol class="course-enumerate"><li><p><strong>托管级</strong>：面向所有用户的系统策略，例如 Linux 上的 <code>/etc/claude-code/CLAUDE.md</code>。</p></li><li><p><strong>用户级</strong>：私有的全局指令，位于 <code>~/.claude/CLAUDE.md</code>。</p></li><li><p><strong>项目级</strong>：项目根目录的 <code>CLAUDE.md</code>、<code>.claude/CLAUDE.md</code> 与 <code>.claude/rules/*.md</code>，随代码库一起提交。</p></li><li><p><strong>本地级</strong>：<code>CLAUDE.local.md</code>，被 gitignore，用于私有的项目级指令。</p></li></ol>
+<p>发现过程从当前目录向上遍历到根，越靠近当前目录优先级越高，并且文件按“优先级倒序”加载，因为后加载的获得更多模型注意力。位于当前目录之下的嵌套目录规则是<em>惰性</em>加载的，只有当 Agent 读取匹配目录中的文件时才会进入 context，所以指令集会随探索深入而演化。<sup class="course-footnote-ref" id="course-footnote-ref-01-10"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-10">10</a></sup></p>
+<p>这套设计遵循“透明的文件式配置与 memory”原则：memory 是用户可检查、可编辑、可纳入版本控制的纯文本 Markdown，而不是不透明的数据库或向量检索。论文承认这是用表达力换可审计性。它与课堂上“扁平文本 memory 往往足够好”的说法完全一致。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-045-压缩流水线-能便宜就不贵"><h4>压缩流水线：能便宜就不贵</h4>
+<p><code>CLAUDE.md</code>、工具定义与历史都会累积，最终要面对公式 (1) 中 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="C_t"><mrow><msub><mi>C</mi><mi>t</mi></msub></mrow></math></span> 的无界增长。论文发现 Claude Code 把 context 当作<em>绑定约束</em>（binding resource constraint）：旧模型的 context window 为 200K，Claude 4.6 系列为 1M。在每次调用模型之前，有五个 shaper 依次运行，每一个比前一个更激进：</p>
+<ol class="course-enumerate"><li><p><strong>Budget reduction</strong>：限制单个工具结果的大小，把超大输出替换为内容引用。</p></li><li><p><strong>Snip</strong>：轻量地裁掉较旧的历史片段。</p></li><li><p><strong>Microcompact</strong>：细粒度、对 cache 敏感的压缩。</p></li><li><p><strong>Context collapse</strong>：对历史的读时“虚拟投影”，不改写存储的完整历史，模型看到折叠后的视图。</p></li><li><p><strong>Auto-compact</strong>：调用模型生成完整摘要，只有前四步之后 context 仍然超过压力阈值才触发。</p></li></ol>
+<p>用符号表示：设第 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="k"><mrow><mi>k</mi></mrow></math></span> 个 shaper 为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\mathcal{S}_k"><mrow><msub><mi>𝒮</mi><mi>k</mi></msub></mrow></math></span>，压缩前的消息数组为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="M^{(0)}"><mrow><msup><mi>M</mi><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup></mrow></math></span>，阈值为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\tau"><mrow><mi>τ</mi></mrow></math></span>，则</p>
+<figure class="course-math-display" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="\label{eq:shapers} M^{(k)} = \mathcal{S}_k\!\left(M^{(k-1)}\right),\quad k=1,\dots,4;\qquad M^{\ast}=\begin{cases} M^{(4)}, &amp; \lvert M^{(4)}\rvert \le \tau,\\[2pt] \mathcal{S}_5\!\left(M^{(4)}\right), &amp; \lvert M^{(4)}\rvert &gt; \tau, \end{cases}"><mrow><msup><mi>M</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msup><mo>=</mo><msub><mi>𝒮</mi><mi>k</mi></msub><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">(</mo><msup><mi>M</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="true" fence="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1em" /><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>4</mn><mi>;</mi><mspace width="2em" /><msup><mi>M</mi><mrow><mo>*</mo></mrow></msup><mo>=</mo><mrow><mo stretchy="true" fence="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left"><msup><mi>M</mi><mrow><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></msup><mo>,</mo></mtd><mtd columnalign="left"><mo stretchy="false">|</mo><msup><mi>M</mi><mrow><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">|</mo><mo>≤</mo><mi>τ</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left"><mo stretchy="false">[</mo><mn>2pt</mn><mo stretchy="false">]</mo><msub><mi>𝒮</mi><mn>5</mn></msub><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">(</mo><msup><mi>M</mi><mrow><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="true" fence="true" form="postfix">)</mo></mrow><mo>,</mo></mtd><mtd columnalign="left"><mo stretchy="false">|</mo><msup><mi>M</mi><mrow><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">|</mo><mo>&gt;</mo><mi>τ</mi><mo>,</mo></mtd></mtr></mtable></mrow></mrow></math></figure>
+<p>其中 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="\lvert\cdot\rvert"><mrow><mo stretchy="false">|</mo><mo>·</mo><mo stretchy="false">|</mo></mrow></math></span> 表示 token 数。这个公式是本讲对论文文字描述的形式化，用来强调“懒惰降级”（lazy degradation）原则：先用破坏性最小的手段，只有便宜的办法不够时才升级。五层并存的代价是复杂：几层由构建期 feature flag 控制，行为难以被用户完整预测，其中 auto-compact 会在 transcript 里留下可见摘要，microcompact 留下边界标记，而 context collapse 不产生用户可见的输出。</p>
+<p>课堂上的压缩例子可以用同一套符号检验：若把 50 万 token 压缩到 15 万 token，压缩率为 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="150\mathrm{K}/500\mathrm{K}=0.3"><mrow><mn>150</mn><mi>K</mi><mo>/</mo><mn>500</mn><mi>K</mi><mo>=</mo><mn>0.3</mn></mrow></math></span>，此后模型只看到这份摘要。这也是授课人提醒“压缩可能有损，需要时可以自己适配”的原因。摘要生成之后，论文说明 compaction 后的消息结构为 <code>[boundaryMarker, ...summaryMessages, ...messagesToKeep, ...attachments, ...hookResults]</code>，并且是“只追加”的：压缩从不修改或删除已写入的 transcript 行，只追加新的边界与摘要事件。</p>
+<aside class="course-source-callout knowledge"><h4>把 context 当作一等公民</h4><p>除压缩外，论文还列出几处为节省 context 而存在的设计：<code>CLAUDE.md</code> 的嵌套文件惰性加载；启用 ToolSearch 时有些工具只在初始 context 里保留名字，完整 schema 按需再取；subagent 只把摘要文本返回父 Agent；单个工具结果有可配置的大小上限。这些都是同一原则的不同实例：凡是不必现在就进入 context 的东西，就不要现在进入。</p></aside>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-046-子代理委派-用隔离换取-context-预算"><h4>子代理委派：用隔离换取 context 预算</h4>
+<p>当 Claude 判断修复 auth 测试需要先探索认证模块的结构时，它可以把探索委派给 subagent。委派的入口是 Agent 工具（<code>Task</code> 是遗留别名），图 10 展示了它的分派结构：论文列出至多六种内置 subagent 类型（Explore、Plan、General-purpose、Claude Code Guide、Verification、Statusline-setup），用户还可以用 <code>.claude/agents/*.md</code> 定义自己的 subagent：Markdown 正文就是该 Agent 的 system prompt，YAML frontmatter 配置描述、工具白名单、模型、权限模式、hook、最大轮数、memory 范围与隔离模式等。</p>
+<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig7_subagent-3afb4e86.webp" alt="subagent 隔离与委派架构：主对话通过 Agent 工具分派给 Explore、Plan、General 或自定义 subagent，各自在重建权限与工具集的隔离 context 中运行，完整记录写入 sidechain transcript，只有摘要回插主对话。" width="1920" height="872" loading="lazy"><figcaption>subagent 隔离与委派架构：主对话通过 Agent 工具分派给 Explore、Plan、General 或自定义 subagent，各自在重建权限与工具集的隔离 context 中运行，完整记录写入 sidechain transcript，只有摘要回插主对话。</figcaption></figure>
+<p>隔离有三种形态：在 <em>worktree</em> 中为 subagent 创建临时 git worktree，拥有仓库的独立副本；<em>remote</em> 在远程环境运行（仅限内部使用）；默认的 <em>in-process</em> 与父进程共享文件系统，但对话 context 是隔离的。Claude Code 的 worktree 方案不依赖容器编排，借用的是 Git 自带的机制。每个 subagent 把自己的完整记录写入单独的 <code>.jsonl</code> 与 <code>.meta.json</code>（sidechain transcript），既便于调试审计，又不会撑大父会话；父 Agent 只收到最终的回复文本和元数据。</p>
+<p>这种“只返回摘要”的设计是对 context 瓶颈的刻意回应。论文还给出了成本数据：Agent teams 在 plan mode 下消耗的 token 约为标准会话的 7 倍<sup class="course-footnote-ref" id="course-footnote-ref-01-11"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-11">11</a></sup>，这与课堂上“可以并行，但 token 成本上升”的警告相互印证。多实例协调更是用文件锁而非消息中间件：每个队友有自己的收件箱 JSON 文件，写入时持有锁文件，牺牲吞吐换来零外部依赖与完全可调试。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-047-会话持久化-追加式日志与不被恢复的权限"><h4>会话持久化：追加式日志与不被恢复的权限</h4>
+<p>最后一个子系统是持久化（图 11）。会话 transcript 以“基本只追加”的 JSONL 文件保存，位于项目专属路径；另有两条独立的持久化通道：只记录用户 prompt 的全局历史 <code>history.jsonl</code>，以及每个 subagent 的 sidechain。选择追加式 JSONL 是有意的：每个事件都人类可读、可纳入版本控制，无需专门工具即可检查，代价是查询能力不如数据库。</p>
+<figure class="course-source-figure fig-w-90"><img src="./assets/courses/cs146s/lecture-01/figures/paper_fig8_session-148ec849.webp" alt="会话持久化与压缩：上半部分是 context window 临近容量时的 compaction 流程（移除旧工具输出、生成会话摘要、标记 compact 边界），下半部分是写入磁盘的 transcript 支持 rewind、resume 与 fork；右侧表格概括两条原则。" width="1920" height="587" loading="lazy"><figcaption>会话持久化与压缩：上半部分是 context window 临近容量时的 compaction 流程（移除旧工具输出、生成会话摘要、标记 compact 边界），下半部分是写入磁盘的 transcript 支持 rewind、resume 与 fork；右侧表格概括两条原则。</figcaption></figure>
+<p>图右侧的两条原则点明其价值：<em>会话比 context 活得更久</em>（compaction 回收实时视图而不终结对话）和<em>对话不应局限于单一路径</em>（追加式 transcript 让用户 rewind、resume 或 fork 出新分支而不丢失先前工作）。一个值得注意的安全细节是：transcript 记录消息、工具结果与 compact 边界，却<em>不</em>记录会话级权限，所以用 <code>–resume</code> 在新进程里恢复会话时，用户必须重新授权。论文认为这是刻意的保守选择：从 transcript 恢复先前授予的权限虽然方便，但可能把陈旧的信任决定带进已经变化的环境。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-048-本章小结"><h4>本章小结</h4>
+<p>扩展、context、委派与持久化四件事，在论文里被统一到一条主线上：context 是稀缺资源，凡能延后、隔离、压缩、外置的，都不应常驻 context。四种扩展机制按 context 成本分层，context按加载时机分六层，压缩按破坏性分五级，subagent 通过隔离只返回摘要，持久化用追加式日志保证会话能够比 context 活得更久。</p>
+</section>
+</section>
+<section class="course-source-section level-3" id="lecture-01-heading-049-总结与延伸-harness-设计原则与实践"><h3>总结与延伸：Harness 设计原则与实践</h3>
+<section class="course-source-section level-4" id="lecture-01-heading-050-把课堂原则与论文证据对齐"><h4>把课堂原则与论文证据对齐</h4>
+<p>周四最后一页幻灯片给出了高效 harness 的三条原则，把它们与论文中的结构性证据放在一起，可以得到一份可操作的核对表。</p>
+<ol class="course-enumerate"><li><p><strong>简洁。</strong>课堂：更少而更强的工具优先（SQL、Bash 之类）。论文：<code>CLAUDE_CODE_SIMPLE</code> 模式下只保留 Bash、Read、Edit；deduplicate 时内置工具优先于同名 MCP 工具；“最小脚手架、最大运行时设施”是十三条原则之一。</p></li><li><p><strong>留意 context window，避开“愚蠢区间”（dumb zone）。</strong>课堂：小心工具膨胀，更多的 context 工程留待后续讲授。论文：五级压缩、惰性加载、延迟 schema、subagent 摘要回传。“dumb zone”是授课人对 LLM 开始变得不那么有效的非正式叫法，并非严格定义的术语。</p></li><li><p><strong>prompt 的内容与长度会演化，要便于适配。</strong>课堂：当下趋势是更短的 prompt，既避免 context 膨胀，也更易随任务调整。论文：<code>CLAUDE.md</code> 是用户可编辑的纯文本，而不是编译进系统的常量。</p></li></ol>
+<p>论文还系统整理了价值之间的张力，其中与本讲关系最密切的两条是：授权与安全之间的“审批疲劳 versus 保护”（93% 批准率削弱了人类的警觉，必须靠分类器与沙箱补偿），以及能力与可靠性之间的“速度 versus 连贯”（有界的 context 使得完整的代码库认知不可能，subagent 隔离也限制了跨 Agent 的一致性）。另一条值得写进个人笔记的是“长期开发者能力”的问题：论文引用 Anthropic 对 132 名工程师的研究所指出的“监督悖论”，即过度依赖 AI 可能侵蚀监督它所需的技能；并引用独立研究，称在 AI 辅助条件下开发者的理解测试得分低 17%<sup class="course-footnote-ref" id="course-footnote-ref-01-12"><a href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-01-12">12</a></sup>。这与第一周开头的信息一脉相承：理解你自己的代码库，才有资格驾驭 Agent。</p>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-051-思考题与实践练习"><h4>思考题与实践练习</h4>
+<ol class="course-enumerate"><li><p>在代码清单 4 的循环中加入最大迭代轮数与单次工具结果的字符上限，并解释它们分别对应论文中哪一条停止条件和哪一级 shaper。</p></li><li><p>把代码清单 3 的文本协议替换为厂商 API 的结构化 tool calling。比较两种方案在“格式错误时的失败方式”上的差别，并说明为什么论文强调 harness 要在执行前校验 <code>tool_use</code>。</p></li><li><p>为 <code>edit_file</code> 增加授权层：实现一个小型的 deny-first 规则引擎（参考代码清单 9），要求一条宽泛的 deny 规则不能被窄的 allow 规则覆盖，并为它写三条单元测试。</p></li><li><p>按第一次作业的思路，用抓包工具运行一次 Claude Code 会话，找出：<code>system</code> 块的行数、<code>tools</code> 块里原生工具与 <code>mcp__</code> 工具各有多少个，并估算它们占 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="C_t"><mrow><msub><mi>C</mi><mi>t</mi></msub></mrow></math></span> 的比例，对照公式 (1) 讨论 <span class="course-math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="S"><mrow><mi>S</mi></mrow></math></span> 的量级。</p></li><li><p>选一个你常用的 MCP server，统计它暴露的工具数。若只保留三到五个“瑞士军刀”式工具，你会保留哪些？这会如何改变 context 成本与表 2 中的权衡？</p></li><li><p>论文称 <code>CLAUDE.md</code> 的遵守是概率性的、权限规则是确定性的。请列出你项目里三条“必须永远成立”的约束，并判断它们应该写进 <code>CLAUDE.md</code> 还是写成 hook 或权限规则。</p></li></ol>
+</section>
+<section class="course-source-section level-4" id="lecture-01-heading-052-拓展阅读"><h4>拓展阅读</h4>
+<ul class="course-itemize"><li><p>Claude Code 官方文档对 agentic loop 的描述：<a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener noreferrer">How Claude Code works</a>。论文以其为参照，并将循环概括为“收集 context、采取行动、验证结果”三阶段。</p></li><li><p>论文配套仓库与完整源码索引：<a href="https://github.com/VILA-Lab/Dive-into-Claude-Code" target="_blank" rel="noopener noreferrer">VILA-Lab/Dive-into-Claude-Code</a>。其附录给出关键源文件的体量表与社区复现项目清单。</p></li><li><p>沙箱与权限的工程背景：David Dworken 与 Oliver Weller-Davies 的 <a href="https://www.anthropic.com/engineering/claude-code-sandboxing" target="_blank" rel="noopener noreferrer">Beyond permission prompts</a>，论文引用其中“沙箱使权限弹窗频率下降约 84%”的估计。</p></li><li><p>课程作业仓库：<a href="https://github.com/mihail911/modern-software-dev-assignments" target="_blank" rel="noopener noreferrer">modern-software-dev-assignments</a>，第一周作业即抓包与拆解 Claude Code 请求。</p></li></ul>
 </section>
 </section>
 <section class="course-footnotes" id="course-footnotes"><h3>脚注与参考资料</h3><ol>
-<li id="course-footnote-01-1">课程官方开源档案：<a href="https://themodernsoftware.dev/fall2025" target="_blank" rel="noopener noreferrer">Stanford CS146S: The Modern Software Developer (Fall 2025 Archive)</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-1" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-2">CS146S 官方周作业仓库：<a href="https://github.com/mihail911/modern-software-dev-assignments" target="_blank" rel="noopener noreferrer">mihail911/modern-software-dev-assignments</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-2" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-3">Transformer 原始论文：Ashish Vaswani et al., <em>Attention Is All You Need</em>, NeurIPS 2017, <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">arXiv:1706.03762</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-3" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-4">核采样原始论文：Ari Holtzman et al., <em>The Curious Case of Neural Text Degeneration</em>, ICLR 2020, <a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener noreferrer">arXiv:1904.09751</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-4" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-5">InstructGPT / RLHF 代表性论文：Long Ouyang et al., <em>Training language models to follow instructions with human feedback</em>, NeurIPS 2022, <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">arXiv:2203.02155</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-5" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-6">CoT 原始论文：Jason Wei et al., <em>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</em>, NeurIPS 2022, <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener noreferrer">arXiv:2201.11903</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-6" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-7">零样本CoT原始论文：Takeshi Kojima et al., <em>Large Language Models are Zero-Shot Reasoners</em>, NeurIPS 2022, <a href="https://arxiv.org/abs/2205.11916" target="_blank" rel="noopener noreferrer">arXiv:2205.11916</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-7" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-8">Self-Consistency 原始论文：Xuezhi Wang et al., <em>Self-Consistency Improves Chain of Thought Reasoning in Language Models</em>, ICLR 2023, <a href="https://arxiv.org/abs/2203.11171" target="_blank" rel="noopener noreferrer">arXiv:2203.11171</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-8" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-9">RAG 原始论文：Patrick Lewis et al., <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>, NeurIPS 2020, <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">arXiv:2005.11401</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-9" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-10">Reflexion 原始论文：Noah Shinn et al., <em>Reflexion: Language Agents with Verbal Reinforcement Learning</em>, NeurIPS 2023, <a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener noreferrer">arXiv:2303.11366</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-10" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-11">Anthropic 官方 prompt 优化文档：<a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prompt-improver" target="_blank" rel="noopener noreferrer">Anthropic Prompt Improver Guide</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-11" aria-label="返回正文">↩</a></li>
-<li id="course-footnote-01-12">OpenAI 官方工程实践指南：<a href="https://cdn.openai.com/pdf/6a2631dc-783e-479b-b1a4-af0cfbd38630/how-openai-uses-codex.pdf" target="_blank" rel="noopener noreferrer">How OpenAI Uses Codex (Official PDF)</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-12" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-1">课程官方材料：课程主页 <a href="https://themodernsoftware.dev" target="_blank" rel="noopener noreferrer">themodernsoftware.dev</a>；周二幻灯片 <a href="https://docs.google.com/presentation/d/1uztIhjHAG6O_9QOD1N_3wdhwhABml1fANXEN2dGwdbg/edit?usp=drive_link" target="_blank" rel="noopener noreferrer">Course Intro + Build Claude Code in 200 Lines</a>；周四幻灯片 <a href="https://docs.google.com/presentation/d/1RZu-p18Qybbgm8WVP2RH04ESc4Bn377B-T9j5-TBFdQ/edit?usp=drive_link" target="_blank" rel="noopener noreferrer">System Prompts Deep Dive</a>；周四逐字稿 <a href="https://themodernsoftware.dev/materials/9-24-26-transcript.txt" target="_blank" rel="noopener noreferrer">9-24-26-transcript.txt</a>。本单元收录的逐字稿只有周四一份，因此对周二内容的叙述以幻灯片和课后公布的完整代码为准。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-1" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-2">周二完整示例代码：<a href="https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view?usp=drive_link" target="_blank" rel="noopener noreferrer">week01_tue_completed_code.py</a>（共 192 行，使用 OpenAI Python SDK 的 Responses 接口）。课程配套作业见 <a href="https://github.com/mihail911/modern-software-dev-assignments" target="_blank" rel="noopener noreferrer">github.com/mihail911/modern-software-dev-assignments</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-2" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-3">幻灯片对该约定的外链：<a href="http://agents.md" target="_blank" rel="noopener noreferrer">agents.md</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-3" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-4">Jiacheng Liu, Xiaohan Zhao, Xinyi Shang, Zhiqiang Shen, <em>Dive into Claude Code: The Design Space of Today's and Future AI Agent Systems</em>，<a href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener noreferrer">arXiv:2604.14228</a>；配套仓库 <a href="https://github.com/VILA-Lab/Dive-into-Claude-Code" target="_blank" rel="noopener noreferrer">github.com/VILA-Lab/Dive-into-Claude-Code</a>。论文分析的是公开可得的 TypeScript 源码（v2.1.88），并声明所有材料均来自公开来源，源码的知识产权属于 Anthropic。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-4" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-5">Anthropic, <em>Claude's constitution</em>：<a href="https://anthropic.com/constitution" target="_blank" rel="noopener noreferrer">anthropic.com/constitution</a>，论文引用其中“培养可情境化应用的良好判断与价值观”的表述，作为“价值优先于规则”原则的依据。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-5" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-6">Anthropic, <em>How Claude Code works</em>：<a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener noreferrer">code.claude.com/docs/en/how-claude-code-works</a>；论文据此把循环概括为“收集 context、采取行动、验证结果”三个阶段。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-6" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-7">Erik Schluntz and Barry Zhang, <em>Building effective agents</em>, Anthropic Research, 2024：<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">anthropic.com/research/building-effective-agents</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-7" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-8">Anthropic Engineering 2026 年文章（作者 John Hughes）：<a href="https://www.anthropic.com/engineering/claude-code-auto-mode" target="_blank" rel="noopener noreferrer">Claude Code auto mode: A safer way to skip permissions</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-8" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-9">David Dworken and Oliver Weller-Davies, <em>Beyond permission prompts: Making Claude Code more secure and autonomous</em>, Anthropic Engineering, 2025：<a href="https://www.anthropic.com/engineering/claude-code-sandboxing" target="_blank" rel="noopener noreferrer">anthropic.com/engineering/claude-code-sandboxing</a>。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-9" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-10">关于 <code>CLAUDE.md</code> 与 auto memory 的官方说明：<a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener noreferrer">code.claude.com/docs/en/memory</a>，论文将其列为参考文献。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-10" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-11">Anthropic, <em>Orchestrate teams of Claude Code sessions</em>：<a href="https://code.claude.com/docs/en/agent-teams" target="_blank" rel="noopener noreferrer">code.claude.com/docs/en/agent-teams</a>，论文引用其中的 token 消耗数据。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-11" aria-label="返回正文">↩</a></li>
+<li id="course-footnote-01-12">Judy Hanwen Shen and Alex Tamkin, <em>How AI impacts skill formation</em>, <a href="https://arxiv.org/abs/2601.20245" target="_blank" rel="noopener noreferrer">arXiv:2601.20245</a>，2026。<a class="course-footnote-back" href="#courses?course=cs146s&amp;lecture=lecture-01&amp;section=course-footnote-ref-01-12" aria-label="返回正文">↩</a></li>
 </ol></section>

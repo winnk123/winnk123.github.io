@@ -4,48 +4,48 @@
   "lectures": [
     {
       "lectureId": "lecture-01",
-      "lead": "本讲基于 Stanford CS146S Fall 2025 公开归档，纵览软件工程向 AI 原生开发的范式跃迁：梳理大语言模型的数学机理、推理引擎与预训练到推理模型的演进边界，并系统总结高阶提示工程模式与 OpenAI 内部 Codex 工程实践。",
-      "takeaway": "将自然语言提示转化为具备明确输入契约、上下文边界与验证标准的可编程接口，是现代软件开发者驾驭编程大模型的底座技能。"
+      "lead": "拆解 Coding Agent 的真实底层骨架：从 Mihail Eric 现场编写的 200 行极简 Claude Code 主循环与核心四工具（read/write/edit/bash）出发，结合官方课堂逐字稿与 arXiv:2604.14228 剖析生产级 system prompt、权限门控、上下文预算与工具编排设计。",
+      "takeaway": "决定现代 Coding Agent 能力上限的不是炫酷包装，而是极简稳定的 while-loop、正交可组合的工具原语，以及把安全边界与行为约束编码进 system prompt 的工程纪律。"
     },
     {
       "lectureId": "lecture-02",
-      "lead": "本讲由内而外解剖编程Agent的核心架构：从最小化工具循环讲起，系统阐释模型上下文协议（MCP）的动机与标准化演进，深入 MCP 的三大原语、传输层与安全认证机制，并揭示为何不能把传统 REST API 直接照搬为Agent工具。",
-      "takeaway": "面向Agent的工具接口必须围绕“高语义意图、精简返回负载与可恢复错误提示”重新设计，才能真正发挥 MCP 的跨生态组合优势。"
+      "lead": "结合周二与周四两份完整课堂逐字稿系统梳理高级上下文工程与 MCP 协议：深入剖析 Context Tax 压缩时机、RePPIT 与 Spec-Driven Development 规格驱动范式，拆解 MCP 从 M×N 到 M+N 的标准化架构、Code Mode 工具设计及 Cloudflare 企业级 MCP 实践。",
+      "takeaway": "先把上下文当稀缺预算治理（先研究、提案、规划再编码），再用面向语义意图而非原始 REST API 的 MCP 工具接口扩展能力边界，是从“氛围编程”迈向可靠工程的关键分水岭。"
     },
     {
       "lectureId": "lecture-03",
-      "lead": "本讲结合主讲课件与 Cognition 一线工程分享，深入剖析 AI IDE 的系统架构演进、规格驱动开发（PRD）与代码库上下文治理体系，系统诊断长上下文中的检索退化与注意力稀释失效模式，并探讨面向非确定性Agent的工具人机工程学。",
-      "takeaway": "决定 AI IDE 产出上限的往往不是单一模型跑分，而是高信噪比的上下文工程、结构化需求规格与面向失败恢复的交互设计。"
+      "lead": "聚焦 Agent Skills、CLI 与可靠执行架构：系统拆解 SKILL.md 渐进式披露、Web Skills 与 browse.sh 浏览器自动化，并结合 SpaceX 客座讲师 Lee Robinson 的 46 页一线实战课件深入剖析前缀缓存、持久工作流（durable workflow）、工具幂等性与现代 Agent 产品的八块基础设施积木。",
+      "takeaway": "把团队重复性工作流沉淀为按需加载的 Skill 与可验证 CLI，配合前缀缓存与可恢复的 durable workflow，才能让 Agent 从玩具对话脚本进化为可长期稳定运行的工程系统。"
     },
     {
       "lectureId": "lecture-04",
-      "lead": "本讲联合 Anthropic Claude Code 核心架构师分享，系统探讨软件工程师从“亲自编写每一行代码”向“多 Agent 任务编排与管理者”的角色跃迁，深入解剖 Claude Code 的极简架构哲学、多端形态、确定性护栏（Hooks/权限）与自动化验证闭环。",
-      "takeaway": "优秀的编程Agent不追求过度复杂的隐式魔法，而是通过简洁工具原语、明确上下文纪律与确定性验证闭环把可靠性牢牢锚定在真实代码库中。"
+      "lead": "深入定制 Coding Agent 与仓库级治理体系：厘清 CLAUDE.md 与 AGENTS.md 的分层职责与避坑清单，拆解 PreToolUse/PostToolUse 确定性 Hooks 拦截闭环与 Planner/Implementer/Reviewer 多 subagent 上下文隔离模式，并对比 MCP 与 Skills 的工程取舍边界。",
+      "takeaway": "把软性偏好留在精简的 CLAUDE.md/AGENTS.md，把不可违背的 lint/测试/安全红线交给确定性 Hooks，把重上下文探索隔离到独立 subagent，是大规模驾驭 Coding Agent 的黄金分工。"
     },
     {
       "lectureId": "lecture-05",
-      "lead": "本讲基于公开周一主讲课件，聚焦现代智能终端与爆发式 AI 开发者产品的系统设计哲学：提炼打造现象级开发者工具的七大核心原则——涵盖低摩擦入口、零配置体验、意图抽象与代理闭环，并剖析分发机制、护城河与评测-遥测数据飞轮。",
-      "takeaway": "能真正留住开发者的 AI 工具必须深度融入终端与现有工作流，把每一次人工修正自然沉淀为持续提升产品准确率的遥测与评测资产。"
+      "lead": "联合 Factory CTO Eno Reyes 一线架构分享，系统回答“怎样的代码库才真正对 Agent 友好”：从 Guess-and-Check 数学验证模型出发，拆解验证粒度、快速反馈吞吐、九大工程支柱与五级 Agent Readiness 成熟度飞轮。",
+      "takeaway": "与其指望模型凭空猜对，不如把仓库改造成具备清晰结构、快速确定性检查与可观测反馈回路的“可验证环境”——环境检查越快越准，Agent 自主交付率呈指数级放大。"
     },
     {
       "lectureId": "lecture-06",
-      "lead": "本讲系统构建 AI 辅助开发时代的质量保障与安全防线：串联经典应用安全测试体系（SAST、DAST、IAST、RASP 与 SCA）与 AI 自动化 QA，深入剖析提示注入、工具投毒与远程代码执行等Agent新型攻击面，并实证对比 Claude Code、Codex 与传统静态扫描的漏洞检出权衡。",
-      "takeaway": "高速 AI 生成代码放大了传统漏洞与供应链风险，必须将确定性安全扫描、沙箱权限隔离与Agent深度审计组合成纵深防线。"
+      "lead": "全面解剖 Agentic Code Review 的工程架构与落地实践：从代码审查需求金字塔与风险分层 PR 工作流出发展开，结合 Cloudflare 5,169 仓库 30 天实证数据拆解多专家审查 Agent 协同编排、自定义规则与降噪过滤防线，以及上下文组装与模型选型权衡。",
+      "takeaway": "AI 代码审查的价值不在于多发评论，而在于按变更风险分层路由、用专精审查 Agent 捕捉真实缺陷并把误报率压到开发者愿意长期信赖的阈值以下。"
     },
     {
       "lectureId": "lecture-07",
-      "lead": "本讲结合主讲内容与 Graphite 客座工程实践，剖析现代代码审查的经济学本质与协作流演进，深入讨论 AI 代码审查的信噪比博弈、误报疲劳与开发者信任校准，并以 Google AutoCommenter 为工业级案例拆解规模化部署经验。",
-      "takeaway": "AI 代码审查成败的核心指标不是评论数量而是高精准率与低噪音——只有经由严格过滤且可直接采纳的建议才能赢得团队长期信任。"
+      "lead": "对应课程 Week 8（注：Week 7 安全专题因假期与客座无公开课件未独立成讲），深入异步云端 Background Agents 与并行 Agent 舰队管理：拆解 Issue-to-PR 触发管线、Generator-Verifier 闭环、Cloudflare Rajesh Bhatia 的 Off-the-Laptop 云端架构，以及 Spotify 等一线团队规模化迁移实战。",
+      "takeaway": "把 Coding Agent 从开发者笔记本解放到隔离云端沙箱后，核心工程挑战从单次交互提示转向异步调度、确定性验证门控与高吞吐 PR 审阅带宽。"
     },
     {
       "lectureId": "lecture-08",
-      "lead": "本讲基于公开周一主讲课件（注：周五受限 HTTP 401 客座链接已按合规原则排除），系统剖析自动化 UI 与全栈应用生成的架构流水线：涵盖浏览器内 WebContainer 沙箱、系统提示编排、视觉闭环验证，以及快速原型向生产级代码库交接的结构性边界与安全风险。",
-      "takeaway": "单提示全栈生成器极大压缩了从构想到可交互原型的周期，但要真正跨入生产环境仍需严守架构可维护性、状态安全与人工代码交接防线。"
+      "lead": "对应课程 Week 9，系统阐述 Software Factory（软件工厂）这一全新软件研发运营范式：拆解从 Triage、Spec、Implement、Review、Verify 到 Ship 与 Monitoring 的自治闭环、人机交接边界、AI Judges 与私有评测集建设，并结合 WarpBench 与 OpenInspect 量化剖析自治工厂的成本与吞吐跃迁。",
+      "takeaway": "Software Factory 不是“无人的黑盒魔法”，而是把人类工程师的时间聚焦到高杠杆的规格定义、架构评审与产品验收上，让隔离沙箱与自动化验证流水线承担持续运转的重体力环节。"
     },
     {
       "lectureId": "lecture-09",
-      "lead": "本讲聚焦软件上线后的“困难 70%”——运维、可观测性与自动化事件响应：系统夯实黄金信号、分布式追踪与 SRE 错误预算基础，剖析值班排障生命周期的结构性瓶颈，并结合 Resolve AI 实战案例深入多 Agent AI SRE 根因定位架构。",
-      "takeaway": "AI 赋能软件工程的终点不止于写代码，更在于把日志、指标、追踪与代码变更打通，让多 Agent 在生产故障的黄金响应窗口内协同定位并验证修复。"
+      "lead": "对应课程 Week 10 收官双讲，从组织架构与工程品味双重视角展望 AI 原生团队：周二剖析企业级 MCP Portals、LLM Gateways、多模型路由与成本-通过率帕累托前沿；周四探讨 SlopCodeBench 揭示的长期代码熵增现象、FDE 角色演进与 AI 时代依然不可替代的人类软件品味。",
+      "takeaway": "当代码生成边际成本趋近于零，团队真正的护城河不再是写代码速度，而是网关层的成本与权限治理能力，以及能够抵御长期“代码垃圾化（slop）”的系统架构品味与问题定义能力。"
     }
   ]
 }

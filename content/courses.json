@@ -2770,7 +2770,7 @@
           "id": "lecture-01",
           "number": 1,
           "title": "Course Introduction: Foundation Models, Agents & Self-Evolution",
-          "summary": "从静态基座模型局限出发，回溯六年Agent演进与哥德尔机谱系，建立“上下文—脚手架—模型—环境”四层演化框架。",
+          "summary": "从静态基座模型局限与测试时算力成本塌缩出发，建立统一闭环动力学，回溯六年 Agent 演进与哥德尔机谱系，确立“上下文—Harness—模型—环境”四层演化框架。",
           "instructor": "Paul Liang",
           "date": "2026-09-09",
           "resources": [

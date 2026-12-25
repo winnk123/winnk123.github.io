@@ -9,8 +9,8 @@
     },
     {
       "lectureId": "lecture-02",
-      "lead": "不改动任何一行模型权重，仅靠演化输入上下文能让 Agent 变强多少？本讲由 Paul Liang 与 Qizheng Zhang 联合展开，系统贯通 prompt 脆弱性、APE/TextGrad/DSPy/GEPA 自动上下文优化、长上下文稀疏与外推，以及 ReasoningBank 与 ACE 增量式策略本演化。",
-      "takeaway": "上下文演化是一条极低成本的自适应快车道：通过将执行反馈提炼为结构化增量记忆与防坍缩策略本，Agent 无需梯度更新即可在持续运行中积累可复用经验。"
+      "lead": "不改动任何一行模型权重，仅靠演化输入上下文能让 Agent 变强多少？本讲由 Paul Liang 与 Qizheng Zhang 联合展开，系统贯通 prompt 脆弱性、APE/TextGrad（含官方 Week 2 TextGrad 端到端 5 步代码拆解、BBH Object Counting 验证回滚实证与免 API 本地适配）/DSPy/GEPA 自动上下文优化、长上下文稀疏与外推，以及 ReasoningBank 与 ACE 增量式策略本演化。",
+      "takeaway": "上下文演化是一条极低成本的自适应快车道：通过文本自动微分配合验证门控回滚，并将执行反馈提炼为结构化增量记忆与防坍缩策略本，Agent 无需梯度更新即可在持续运行中积累可复用经验。"
     },
     {
       "lectureId": "lecture-03",
@@ -46,6 +46,16 @@
       "lectureId": "lecture-09",
       "lead": "承接环境合成与课程生成，本讲基于 Week 11 全部 7 篇官方核心论文，深入探索面向开放式自我演化的世界模型与动态评测奖励体系：回溯 Ha & Schmidhuber 世界模型与 POET 环境-策略协同进化，剖析 Genie 与 Dreamer 4 交互式世界模型及 Agent World Model 无限合成可执行环境，并系统解析 Rubrics as Rewards 与 DR Tulu 演化评分标准驱动的深度研究 RL。",
       "takeaway": "要让 Agent 在脱离静态人工评测集后持续进化，必须同时构造高保真、可交互的世界模型与随能力前沿同步升级的动态 Verifier 和演化评分标准，彻底闭合环境与智能的双重共同演化环路。"
+    },
+    {
+      "lectureId": "lecture-10",
+      "lead": "本实验篇深度拆解 MIT MAS.S62 官方 Homework 2（Evolve a Harness）：围绕 ~100 行 mini-swe-agent 种子代码与 Terminal-Bench 2.0 Harbor 容器沙箱，系统剖析档案库可见性隔离、三大外环演化 TODO（Greedy/DGM/RRSI/Meta-Harness）、噪声信噪比与 Trace 归因分析方法论，并完整给出摆脱付费 API Key、面向 AGY/Codex 与本地 GPU 的 Agent-Native 改造蓝图。",
+      "takeaway": "Harness 自动演化是一场严格受控的系统实验：唯有把外环搜索策略、反过拟合 Critic 门控与测试集物理防火墙做成硬约束，才能辨别真正的工程泛化增益与基准噪声，并借助 AGY/Codex 状态机与本地模型低成本复现完整演化闭环。"
+    },
+    {
+      "lectureId": "lecture-11",
+      "lead": "本实验篇系统解析 MIT MAS.S62 官方 Homework 3（Self-Distillation）：围绕 ToolAlpaca 技能习得与 IFEval/HumanEval 抗遗忘评测，深入剖析单卡零拷贝 LoRA 教师/学生热切换、6 处核心 TODO 源码与 token 级优势热力图诊断，完整推导并数值验算 Part 4 三大概率与策略梯度证明，并提供原生免 API 的消费级 16GB 单卡与 AGY/Codex 协作分析方案。",
+      "takeaway": "On-policy 自蒸馏（SDFT）的本质是以 token 级对数概率比作为密集奖励的强化学习：反向 KL 的模式寻优特性能最小化参数漂移并抑制对不可达特权信息的凭空编造，而良好的特权上下文必须落于学生可由问题推导的可达边界内。"
     }
   ]
 }

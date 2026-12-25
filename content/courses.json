@@ -2713,7 +2713,7 @@
         "Harness 与优化",
         "自博弈与环境"
       ],
-      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》全学期 9 讲完整笔记（已完结）。汇集 13 份官方课件与 46 篇一手核心 arXiv 论文（其中 Week 11 官网课件链接留空，严格基于该周 7 篇官方核心论文精读构建），沿“上下文演化 → Harness 演化 → 模型权重演化 → 交互环境与世界模型演化”四层闭环系统梳理自我改进 AI 谱系。",
+      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》全学期 9 讲正课 + 3 项官方实操实验完整笔记（共 11 篇，已完结）。汇集 13 份官方课件、46 篇一手核心 arXiv 论文、Week 2 TextGrad 官方 Colab 实战与 HW2 / HW3 官方实验仓库，沿“上下文演化 → Harness 演化 → 模型权重演化 → 交互环境与世界模型演化 → 动手实验与工程实战”系统贯通自我改进 AI 全谱系。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -2755,6 +2755,14 @@
             8,
             9
           ]
+        },
+        {
+          "title": "动手实验与工程实战（Labs & Homeworks）",
+          "summary": "深入剖析官方 HW2（Meta-Harness 终端演化闭环与免 API AGY/Codex 改造）与 HW3（SDFT vs SFT 源码、热力图诊断与 Part 4 理论证明全解）。",
+          "lectures": [
+            10,
+            11
+          ]
         }
       ],
       "cover": {
@@ -2785,7 +2793,7 @@
           "id": "lecture-02",
           "number": 2,
           "title": "Context Evolution I: Prompt Optimization, Memory, Tools & Knowledge",
-          "summary": "系统贯通提示脆弱性、APE/TextGrad/DSPy/GEPA 自动上下文优化、长上下文扩展及 ReasoningBank/ACE 策略本演化。",
+          "summary": "系统贯通提示脆弱性、APE/TextGrad（含官方 Week 2 TextGrad 端到端代码实战与 BBH 验证回滚剖析）/DSPy/GEPA 自动上下文优化、长上下文扩展及 ReasoningBank/ACE 策略本演化。",
           "instructor": "Paul Liang, Qizheng Zhang",
           "date": "2026-09-16",
           "resources": [
@@ -2793,6 +2801,11 @@
               "label": "MAS.S62 lec2 - context.pdf",
               "kind": "slides",
               "url": "https://mit-mi.github.io/how2ai-course/fall2026/schedule/lec2%20-%20context.pdf"
+            },
+            {
+              "label": "Week 2 TextGrad Tutorial (Google Colab)",
+              "kind": "interactive",
+              "url": "https://colab.research.google.com/drive/1rL24Ydm9yQKRUPoGXHr2-zJumFbBRfvJ"
             },
             {
               "label": "MAS.S62 context_guest.pdf",
@@ -3189,6 +3202,86 @@
               "label": "DR Tulu: Reinforcement Learning with Evolving Rubrics for Deep Research",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2511.19399"
+            }
+          ]
+        },
+        {
+          "id": "lecture-10",
+          "number": 10,
+          "title": "Lab / Homework 2: Evolve a Harness (Meta-Harness & Terminal-Bench)",
+          "summary": "官方 HW2 深度实战导读：拆解 mini-swe-agent 种子与 Harbor 容器基础设施、三大外环演化 TODO（Greedy/DGM/RRSI/Meta-Harness）、噪声统计与 Trace 归因分析，并给出免 API Key 的 AGY/Codex Agent-Native 本地化改造架构。",
+          "instructor": "Paul Liang, Ao Qu",
+          "date": "2026-10-14",
+          "resources": [
+            {
+              "label": "MIT-MI/ai4ai-homework-2 (GitHub)",
+              "kind": "repository",
+              "url": "https://github.com/MIT-MI/ai4ai-homework-2"
+            },
+            {
+              "label": "Meta-Harness",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.28052"
+            },
+            {
+              "label": "Darwin Gödel Machine",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2505.22954"
+            },
+            {
+              "label": "RRSI: Regularized Recursive Self-Improvement",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2609.24972"
+            },
+            {
+              "label": "ADAS: Automated Design of Agentic Systems",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2408.08435"
+            }
+          ]
+        },
+        {
+          "id": "lecture-11",
+          "number": 11,
+          "title": "Lab / Homework 3: Self-Distillation (SDFT vs SFT & RL's Razor)",
+          "summary": "官方 HW3 深度实验与理论全解：剖析单卡零拷贝 LoRA 教师/学生热切换、6 处核心 TODO 源码与 token 级优势热力图诊断，完整推导并数值验算 Part 4 三大概率/策略梯度证明，并提供原生免 API 的 16GB 单卡与 AGY/Codex 协作分析指南。",
+          "instructor": "Paul Liang, Ao Qu, Idan Shenfeld",
+          "date": "2026-10-21",
+          "resources": [
+            {
+              "label": "MIT-MI/ai4ai-homework-3 (GitHub)",
+              "kind": "repository",
+              "url": "https://github.com/MIT-MI/ai4ai-homework-3"
+            },
+            {
+              "label": "Self-Distillation Enables Continual Learning (SDFT)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.19897"
+            },
+            {
+              "label": "RL's Razor",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.04259"
+            },
+            {
+              "label": "Self-Distilled Reasoner (OPSD)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.18734"
+            },
+            {
+              "label": "Reinforcement Learning via Self-Distillation (SDPO)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.20802"
+            },
+            {
+              "label": "Privileged Information Distillation",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.04942"
+            },
+            {
+              "label": "Rethinking OPSD for Thinking Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.05184"
             }
           ]
         }

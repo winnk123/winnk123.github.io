@@ -1619,7 +1619,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "Agent Harness: Agent Workflow Memory and OpenHands Software Agent SDK",
-          "summary": "拆解 Agent Workflow Memory（AWM）的在线工作流归纳与 OpenHands Software Agent SDK 的事件溯源、沙箱隔离与工程脚手架设计。",
+          "summary": "拆解 Agent Workflow Memory（AWM）的在线工作流归纳与 OpenHands Software Agent SDK 的事件溯源、沙箱隔离与工程 Harness 设计。",
           "instructor": "Wei Xu",
           "date": "2026-02-23",
           "resources": [
@@ -1649,7 +1649,7 @@
           "id": "lecture-09",
           "number": 9,
           "title": "Long-Context: Efficient Streaming Language Models with Attention Sinks",
-          "summary": "深度剖析 Attention Sinks 成因与 StreamingLLM 滚动 KV cache 机制，打通 400 万token流式推理及 Softpick 等无汇聚注意力演进。",
+          "summary": "深度剖析 Attention Sinks 成因与 StreamingLLM 滚动 KV cache 机制，打通 400 万 token 流式推理及 Softpick 等无汇聚注意力演进。",
           "instructor": "Wei Xu",
           "date": "2026-02-25",
           "resources": [
@@ -1729,7 +1729,7 @@
           "id": "lecture-12",
           "number": 12,
           "title": "Reasoning Systems: Optimas for Compound AI Systems",
-          "summary": "精读 Optimas 复合 AI 系统全局对齐局部奖励函数框架，统一优化包含异构 prompt、权重与超参数的复杂多组件Agent流水线。",
+          "summary": "精读 Optimas 复合 AI 系统全局对齐局部奖励函数框架，统一优化包含异构 prompt、权重与超参数的复杂多组件 Agent 流水线。",
           "instructor": "Wei Xu",
           "date": "2026-03-09",
           "resources": [
@@ -1989,7 +1989,7 @@
           "id": "lecture-22",
           "number": 22,
           "title": "Calibration: Active Task Disambiguation and Confidence Token Routing",
-          "summary": "统一建模任务意图不确定性与模型认知不确定性：精读期望信息增益主动任务消歧（ATD）与置信度token路由（Self-REF）。",
+          "summary": "统一建模任务意图不确定性与模型认知不确定性：精读期望信息增益主动任务消歧（ATD）与置信度 token 路由（Self-REF）。",
           "instructor": "Wei Xu",
           "date": "2026-04-20",
           "resources": [
@@ -2060,7 +2060,7 @@
         "评测与数据",
         "安全与前沿"
       ],
-      "summary": "Stanford University 2026 秋季《CS 329Z: Engineering AI Agents》全学期 19 讲完整笔记。由 Diyi Yang、Michael Ryan、John Yang 联袂 Andrew Ng、Terminal-Bench 与 SWE-bench 核心作者讲授，完整贯通模型与检索基石、工具与框架编排、记忆与多 Agent 架构、提示与权重优化、数据与评测基建、安全护栏以及编程与主动式Agent前沿。",
+      "summary": "Stanford University 2026 秋季《CS 329Z: Engineering AI Agents》全学期 19 讲完整笔记。由 Diyi Yang、Michael Ryan、John Yang 联袂 Andrew Ng、Terminal-Bench 与 SWE-bench 核心作者讲授，完整贯通模型与检索基石、工具与框架编排、记忆与多 Agent 架构、提示与权重优化、数据与评测基建、安全护栏以及编程与主动式 Agent 前沿。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -2072,7 +2072,7 @@
           "label": "Lecture 5 框架实战代码仓库",
           "kind": "repository",
           "url": "https://github.com/stanford-cs329z/lecture5-frameworks",
-          "description": "第 5 讲官方 DSPy、LangGraph 与手写Agent循环对照代码"
+          "description": "第 5 讲官方 DSPy、LangGraph 与手写 Agent 循环对照代码"
         }
       ],
       "stages": [
@@ -2133,7 +2133,7 @@
           "id": "lecture-01",
           "number": 1,
           "title": "Introduction — What Are Agentic Systems?",
-          "summary": "建立Agent系统的整体坐标系，拆解规划、推理、记忆与工具四大核心能力及复合式 AI 三层工程栈。",
+          "summary": "建立 Agent 系统的整体坐标系，拆解规划、推理、记忆与工具四大核心能力及复合式 AI 三层工程栈。",
           "instructor": "Diyi Yang",
           "date": "2026-09-23",
           "resources": [
@@ -2253,7 +2253,7 @@
           "id": "lecture-05",
           "number": 5,
           "title": "Frameworks & Orchestration",
-          "summary": "对照官方代码仓库，深度比较零框架循环、DSPy 声明式编译、LangGraph 状态图与开源脚手架权衡。",
+          "summary": "对照官方代码仓库，深度比较零框架循环、DSPy 声明式编译、LangGraph 状态图与开源 Harness 权衡。",
           "instructor": "Michael Ryan",
           "date": "2026-10-07",
           "resources": [
@@ -2283,7 +2283,7 @@
           "id": "lecture-06",
           "number": 6,
           "title": "Agent Design Patterns & Scaffolds",
-          "summary": "从软件工程设计模式视角梳理工作流—Agent 光谱、推理行动循环与上下文裁剪压缩脚手架模式。",
+          "summary": "从软件工程设计模式视角梳理工作流—Agent 光谱、推理行动循环与上下文裁剪压缩 Harness 模式。",
           "instructor": "Michael Ryan",
           "date": "2026-10-12",
           "resources": [
@@ -2388,7 +2388,7 @@
           "id": "lecture-09",
           "number": 9,
           "title": "Optimization: Prompts vs. Weights",
-          "summary": "对比提示上下文优化（DSPy/TextGrad/GEPA）与权重优化（SFT/RLVR/蒸馏），前瞻Agent自主优化。",
+          "summary": "对比提示上下文优化（DSPy/TextGrad/GEPA）与权重优化（SFT/RLVR/蒸馏），前瞻 Agent 自主优化。",
           "instructor": "Michael Ryan",
           "date": "2026-10-21",
           "resources": [
@@ -2448,7 +2448,7 @@
           "id": "lecture-11",
           "number": 11,
           "title": "What Data Do Agents Need?",
-          "summary": "剖析轨迹、环境与奖励验证三大Agent数据支柱，系统对比人工演示、数字资产挖掘与环境仿真路线。",
+          "summary": "剖析轨迹、环境与奖励验证三大 Agent 数据支柱，系统对比人工演示、数字资产挖掘与环境仿真路线。",
           "instructor": "John Yang",
           "date": "2026-10-28",
           "resources": [
@@ -2503,7 +2503,7 @@
           "id": "lecture-13",
           "number": 13,
           "title": "Evaluation Fundamentals & Benchmark Design",
-          "summary": "建立Agent评测方法论，直面 Goodhart 定律与数据污染暗面，形式化拆解任务构造与评测协议。",
+          "summary": "建立 Agent 评测方法论，直面 Goodhart 定律与数据污染暗面，形式化拆解任务构造与评测协议。",
           "instructor": "John Yang",
           "date": "2026-11-04",
           "resources": [
@@ -2533,7 +2533,7 @@
           "id": "lecture-14",
           "number": 14,
           "title": "Fireside Chat with Andrew Ng",
-          "summary": "Andrew Ng 炉边深度对谈：错误分析纪律、锯齿状智能、代码Agent时代能力重构与 AI 原生教育。",
+          "summary": "Andrew Ng 炉边深度对谈：错误分析纪律、锯齿状智能、代码 Agent 时代能力重构与 AI 原生教育。",
           "instructor": "Andrew Ng, Diyi Yang",
           "date": "2026-11-09",
           "resources": [
@@ -2600,7 +2600,7 @@
           "id": "lecture-17",
           "number": 17,
           "title": "Agent Safety & Guardrails",
-          "summary": "建立Agent安全威胁模型，覆盖自主事故、提示注入、隐私泄露（PrivacyLens）、合谋与护栏纵深防御。",
+          "summary": "建立 Agent 安全威胁模型，覆盖自主事故、提示注入、隐私泄露（PrivacyLens）、合谋与护栏纵深防御。",
           "instructor": "Diyi Yang",
           "date": "2026-11-18",
           "resources": [
@@ -2640,7 +2640,7 @@
           "id": "lecture-18",
           "number": 18,
           "title": "Coding & Software Agents",
-          "summary": "回溯程序综合到软件工程Agent演进，深入 SWE-agent 的 ACI 接口设计、OpenHands 事件流与基准谱系。",
+          "summary": "回溯程序综合到软件工程 Agent 演进，深入 SWE-agent 的 ACI 接口设计、OpenHands 事件流与基准谱系。",
           "instructor": "John Yang",
           "date": "2026-11-30",
           "resources": [
@@ -2671,7 +2671,7 @@
           "id": "lecture-19",
           "number": 19,
           "title": "Proactive Agents",
-          "summary": "剖析常驻主动式Agent的 Horvitz 介入效用理论、通用用户建模（GUM/GUMBO）、下一动作预测与端侧隐私。",
+          "summary": "剖析常驻主动式 Agent 的 Horvitz 介入效用理论、通用用户建模（GUM/GUMBO）、下一动作预测与端侧隐私。",
           "instructor": "Diyi Yang",
           "date": "2026-12-02",
           "resources": [
@@ -3522,7 +3522,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "Advanced Agent Design I: Cost and Performance Optimization",
-          "summary": "基于 116 亿token真实遥测建立Agent成本经济学，覆盖 97.6% 缓存主导律、轨迹瘦身、级联路由与投机工具执行。",
+          "summary": "基于 116 亿 token 真实遥测建立 Agent 成本经济学，覆盖 97.6% 缓存主导律、轨迹瘦身、级联路由与投机工具执行。",
           "instructor": "Juncheng Yang",
           "date": "2026-10-07",
           "resources": [
@@ -4348,7 +4348,7 @@
           "id": "lecture-03",
           "number": 3,
           "title": "Serving Systems for LLMs and AI Agents",
-          "summary": "纵贯 vLLM/PagedAttention、SGLang/RadixAttention、数据中心热电与相分离能效及Agent工作流物理计划编译。",
+          "summary": "纵贯 vLLM/PagedAttention、SGLang/RadixAttention、数据中心热电与相分离能效及 Agent 工作流物理计划编译。",
           "instructor": "Jovan Stojkovic, Zishen Wan",
           "date": "2026-09-25",
           "resources": [
@@ -4588,7 +4588,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "AI for Software Systems: Compilers and GPU Kernels",
-          "summary": "聚焦 AI 赋能底层软件与核函数优化，深度拆解 AlphaDev 汇编发现、AlphaEvolve 进化Agent与 KernelBench 诊断。",
+          "summary": "聚焦 AI 赋能底层软件与核函数优化，深度拆解 AlphaDev 汇编发现、AlphaEvolve 进化 Agent 与 KernelBench 诊断。",
           "instructor": "Zishen Wan",
           "date": "2026-10-30",
           "resources": [
@@ -5084,7 +5084,7 @@
       "stages": [
         {
           "title": "Agent 导论与四大核心能力",
-          "summary": "建立Agent闭环心智模型，系统掌握工具调用与 MCP、长上下文缓存经济学、技能记忆与规划协调。",
+          "summary": "建立 Agent 闭环心智模型，系统掌握工具调用与 MCP、长上下文缓存经济学、技能记忆与规划协调。",
           "lectures": [
             1,
             2,
@@ -5141,7 +5141,7 @@
           "id": "lecture-01",
           "number": 1,
           "title": "Course Overview: What Is an Agent?",
-          "summary": "建立 AI Agent 的环境交互闭环形式化定义，辨析模型、脚手架与环境边界，并鸟瞰全学期五大课程支柱。",
+          "summary": "建立 AI Agent 的环境交互闭环形式化定义，辨析模型、Harness 与环境边界，并鸟瞰全学期五大课程支柱。",
           "instructor": "Daniel Fried, Graham Neubig",
           "date": "2026-08-25",
           "resources": [
@@ -5211,7 +5211,7 @@
           "id": "lecture-03",
           "number": 3,
           "title": "Agent Capabilities 2: Context Management for Long-Context Agents",
-          "summary": "量化长程Agent上下文二次膨胀，拆解 KV Cache 前缀缓存命中纪律、压缩遮蔽策略与真实 API 定价架构。",
+          "summary": "量化长程 Agent 上下文二次膨胀，拆解 KV Cache 前缀缓存命中纪律、压缩遮蔽策略与真实 API 定价架构。",
           "instructor": "Graham Neubig",
           "date": "2026-09-01",
           "resources": [
@@ -5246,7 +5246,7 @@
           "id": "lecture-04",
           "number": 4,
           "title": "Agent Capabilities 3: Skills and Memory",
-          "summary": "以“归纳技能”串联Agent记忆与技能，剖析 MemGPT 分页记忆及 AWM、ASI、ReasoningBank、SAGE 自演化方法。",
+          "summary": "以“归纳技能”串联 Agent 记忆与技能，剖析 MemGPT 分页记忆及 AWM、ASI、ReasoningBank、SAGE 自演化方法。",
           "instructor": "Daniel Fried",
           "date": "2026-09-03",
           "resources": [
@@ -5441,7 +5441,7 @@
           "id": "lecture-08",
           "number": 8,
           "title": "Training 1: Supervised Fine-Tuning (SFT)",
-          "summary": "剖析轨迹掩码与拒绝采样微调（RFT），通过 Agent Data Protocol（ADP）解决多源Agent训练数据格式碎片化。",
+          "summary": "剖析轨迹掩码与拒绝采样微调（RFT），通过 Agent Data Protocol（ADP）解决多源 Agent 训练数据格式碎片化。",
           "instructor": "Yueqi Song",
           "date": "2026-09-17",
           "resources": [
@@ -5516,7 +5516,7 @@
           "id": "lecture-10",
           "number": 10,
           "title": "Domains 3: Deep Research Agents",
-          "summary": "构建开放网络深度研究Agent架构，解析 BrowseComp 基准及 Search-R1、Tongyi DeepResearch 的可验证 RL 训练。",
+          "summary": "构建开放网络深度研究 Agent 架构，解析 BrowseComp 基准及 Search-R1、Tongyi DeepResearch 的可验证 RL 训练。",
           "instructor": "Akari Asai",
           "date": "2026-09-24",
           "resources": [
@@ -5686,7 +5686,7 @@
           "id": "lecture-15",
           "number": 15,
           "title": "Frameworks 2: Orchestration and Monitoring",
-          "summary": "结合 LangGraph 状态图编排、持久化检查点与 Docent/Hodoscope 无监督轨迹分布挖掘，打造可运维Agent流水线。",
+          "summary": "结合 LangGraph 状态图编排、持久化检查点与 Docent/Hodoscope 无监督轨迹分布挖掘，打造可运维 Agent 流水线。",
           "instructor": "Daniel Fried",
           "date": "2026-10-20",
           "resources": [
@@ -5936,7 +5936,7 @@
           "id": "lecture-21",
           "number": 21,
           "title": "How to Trust Your AI Agents",
-          "summary": "沿五阶验证阶梯剖析基准双重效度陷阱（ABC），提出以持续评测、证据包与五级渐进自治为核心的可信Agent架构。",
+          "summary": "沿五阶验证阶梯剖析基准双重效度陷阱（ABC），提出以持续评测、证据包与五级渐进自治为核心的可信 Agent 架构。",
           "instructor": "Karthik Narasimhan",
           "date": "2026-11-19",
           "resources": [

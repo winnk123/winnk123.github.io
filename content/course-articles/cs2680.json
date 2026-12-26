@@ -9,17 +9,17 @@
     },
     {
       "lectureId": "lecture-02",
-      "lead": "以生产级终端编码 Agent Claude Code 为解剖样本，本讲逐层拆解“模型提议—脚手架执行”的多轮控制循环、四级权限模型与上下文压缩机制、四层 CLAUDE.md 与 MEMORY.md 索引式持久记忆，以及 Skills、MCP、Hooks 与 Plugins 四层可扩展控制平面。",
-      "takeaway": "一流编码Agent的核心竞争力来自精炼可控的 Harness 基建：通过分层记忆、渐进技能加载、生命周期钩子与 MCP 网关，将无状态大模型转化为可审计、可扩展的工程协作体。"
+      "lead": "以生产级终端编码 Agent Claude Code 为解剖样本，本讲逐层拆解“模型提议—Harness 执行”的多轮控制循环、四级权限模型与上下文压缩机制、四层 CLAUDE.md 与 MEMORY.md 索引式持久记忆，以及 Skills、MCP、Hooks 与 Plugins 四层可扩展控制平面。",
+      "takeaway": "一流编码 Agent 的核心竞争力来自精炼可控的 Harness 基建：通过分层记忆、渐进技能加载、生命周期钩子与 MCP 网关，将无状态大模型转化为可审计、可扩展的工程协作体。"
     },
     {
       "lectureId": "lecture-03",
       "lead": "单个终端会话只是起点，如何借助多 Agent 编排跃升为 100x 工程师？本讲通过 Superpowers 与 Caveman 扩展实战、Subagents/Agent Teams/Dynamic Workflows 并发边界、16 Agent 并行构建十万行 Rust C 编译器案例，以及 OpenAI 内部长程任务实证，系统勾勒 Software 3.0 工程范式。",
-      "takeaway": "大规模自治编码成败的关键不在堆叠Agent数量，而在清晰的任务隔离、确定性测试预言机（Oracle）与可控的权限及恢复机制——人类工程师正转向规约制定与验证系统设计。"
+      "takeaway": "大规模自治编码成败的关键不在堆叠 Agent 数量，而在清晰的任务隔离、确定性测试预言机（Oracle）与可控的权限及恢复机制——人类工程师正转向规约制定与验证系统设计。"
     },
     {
       "lectureId": "lecture-04",
-      "lead": "深入Agent系统内部设计，本讲系统剖析 ReAct 及超越 ReAct 的控制循环、代码搜索与编辑工具接口（ACI）的鲁棒性—Token 权衡、从提示工程到目标工程的四阶段演进，以及面对 Context Rot 与 Lost-in-the-Middle 的四级上下文治理（准入、卸载、变换、压缩）与五类失效模式。",
+      "lead": "深入 Agent 系统内部设计，本讲系统剖析 ReAct 及超越 ReAct 的控制循环、代码搜索与编辑工具接口（ACI）的鲁棒性—Token 权衡、从提示工程到目标工程的四阶段演进，以及面对 Context Rot 与 Lost-in-the-Middle 的四级上下文治理（准入、卸载、变换、压缩）与五类失效模式。",
       "takeaway": "context window 既是稀缺的算力预算，也是极易被噪声毒化的推理工作台：靠四级上下文管道控制信噪比并维护前缀缓存稳定，往往比盲目更换更贵模型带来更大的准确率跃升。"
     },
     {
@@ -29,18 +29,18 @@
     },
     {
       "lectureId": "lecture-06",
-      "lead": "围绕有状态Agent的长期记忆与高可靠运行，本讲系统梳理记忆生命周期与存储后端、MemGPT 虚拟上下文分页架构与评测，并结合五层 26 类系统故障归因矩阵及《Where LLM Agents Fail》（AgentDebug）根因定位与自动修复实证，建立面向失败设计的工程防线。",
+      "lead": "围绕有状态 Agent 的长期记忆与高可靠运行，本讲系统梳理记忆生命周期与存储后端、MemGPT 虚拟上下文分页架构与评测，并结合五层 26 类系统故障归因矩阵及《Where LLM Agents Fail》（AgentDebug）根因定位与自动修复实证，建立面向失败设计的工程防线。",
       "takeaway": "在长程多步执行中，微小的单步失误会按指数级连环放大；将分层记忆管理与细粒度故障归因、断言护栏及可回滚检查点内置到系统骨架中，才能撑起生产级可靠性。"
     },
     {
       "lectureId": "lecture-07",
-      "lead": "结合课程官方长文专著（agent-evaluation），本讲系统建立Agent评测与基准工程体系：从全栈性能函数与基准演进史出发，严格推导无偏超几何 pass@k / pass^k 与配对 Bootstrap 统计检验，横评 SWE-bench、GAIA、τ-bench、METR 时间视界等 17 大基准，并拆解九维污染泄漏审计。",
-      "takeaway": "只看单次榜单分数的评测极具欺骗性：唯有同时报告无偏可靠性指标、单次成功成本帕累托前沿与严格防泄漏审计，评测才能真正指引Agent系统演进。"
+      "lead": "结合课程官方长文专著（agent-evaluation），本讲系统建立 Agent 评测与基准工程体系：从全栈性能函数与基准演进史出发，严格推导无偏超几何 pass@k / pass^k 与配对 Bootstrap 统计检验，横评 SWE-bench、GAIA、τ-bench、METR 时间视界等 17 大基准，并拆解九维污染泄漏审计。",
+      "takeaway": "只看单次榜单分数的评测极具欺骗性：唯有同时报告无偏可靠性指标、单次成功成本帕累托前沿与严格防泄漏审计，评测才能真正指引 Agent 系统演进。"
     },
     {
       "lectureId": "lecture-08",
-      "lead": "结合官方专著（cost-effective-agents）与真实课程作业 116 亿token遥测日志，本讲完整建立Agent降本增效的量化经济学：从六因子成本分解与 97.6% 缓存命中主导规律出发，系统剖析轨迹瘦身、前缀缓存保护、模型级联路由、关键路径并行编排与投机工具执行。",
-      "takeaway": "多轮Agent的成本按轮次呈二次方膨胀，且前缀缓存一旦失效账单便瞬间暴涨逾 7 倍；先护住缓存前缀与轨迹长度，再用轻量路由与并行关键路径优化，方能实现质量、成本与延迟的三赢。"
+      "lead": "结合官方专著（cost-effective-agents）与真实课程作业 116 亿 token 遥测日志，本讲完整建立 Agent 降本增效的量化经济学：从六因子成本分解与 97.6% 缓存命中主导规律出发，系统剖析轨迹瘦身、前缀缓存保护、模型级联路由、关键路径并行编排与投机工具执行。",
+      "takeaway": "多轮 Agent 的成本按轮次呈二次方膨胀，且前缀缓存一旦失效账单便瞬间暴涨逾 7 倍；先护住缓存前缀与轨迹长度，再用轻量路由与并行关键路径优化，方能实现质量、成本与延迟的三赢。"
     },
     {
       "lectureId": "lecture-09",

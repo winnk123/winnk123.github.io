@@ -14,8 +14,8 @@
     },
     {
       "lectureId": "lecture-03",
-      "lead": "本讲纵贯大规模 LLM 与Agent服务系统的四层创新：拆解 vLLM/PagedAttention 的虚拟分页 KV Cache 管理与 SGLang/RadixAttention 的前缀树复用，深入数据中心级相分离与热电协同能效设计，并剖析多步Agent工作流的调度瓶颈与物理执行计划编译。",
-      "takeaway": "现代服务系统正从“单次无状态请求调度”演进为“面向有状态多步Agent程序的全栈编译器与跨集群热电协同底座”。"
+      "lead": "本讲纵贯大规模 LLM 与 Agent 服务系统的四层创新：拆解 vLLM/PagedAttention 的虚拟分页 KV Cache 管理与 SGLang/RadixAttention 的前缀树复用，深入数据中心级相分离与热电协同能效设计，并剖析多步 Agent 工作流的调度瓶颈与物理执行计划编译。",
+      "takeaway": "现代服务系统正从“单次无状态请求调度”演进为“面向有状态多步 Agent 程序的全栈编译器与跨集群热电协同底座”。"
     },
     {
       "lectureId": "lecture-04",
@@ -39,7 +39,7 @@
     },
     {
       "lectureId": "lecture-08",
-      "lead": "本讲正式转向“AI 赋能计算系统”下半场，聚焦编译器与 GPU 核函数自动生成：深入拆解深度强化学习结合 MCTS 发现更优汇编排序算法的 AlphaDev、进化式编程Agent优化底层基础设施的 AlphaEvolve，以及评估大模型编写高性能 GPU 核函数能力的 KernelBench 基准与瓶颈诊断。",
+      "lead": "本讲正式转向“AI 赋能计算系统”下半场，聚焦编译器与 GPU 核函数自动生成：深入拆解深度强化学习结合 MCTS 发现更优汇编排序算法的 AlphaDev、进化式编程 Agent 优化底层基础设施的 AlphaEvolve，以及评估大模型编写高性能 GPU 核函数能力的 KernelBench 基准与瓶颈诊断。",
       "takeaway": "AI 赋能底层软件系统的关键在于构造低成本、确定性的性能验证器与进化搜索闭环，让大模型超越“语法正确”迈向逼近手工专家级算子的硬件利用率。"
     },
     {

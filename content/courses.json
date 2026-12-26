@@ -2713,7 +2713,7 @@
         "Harness 与优化",
         "自博弈与环境"
       ],
-      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》全学期 9 讲正课 + 3 项官方实操实验完整笔记（共 11 篇，已完结）。汇集 13 份官方课件、46 篇一手核心 arXiv 论文、Week 2 TextGrad 官方 Colab 实战与 HW2 / HW3 官方实验仓库，沿“上下文演化 → Harness 演化 → 模型权重演化 → 交互环境与世界模型演化 → 动手实验与工程实战”系统贯通自我改进 AI 全谱系。",
+      "summary": "MIT 2026 秋季 Paul Liang 教授前沿专题课《MAS.S62: Self-Evolving AI / How to AI an AI》全学期 9 讲正课 + 3 项官方实操实验完整笔记（共 11 篇，已完结）。汇集 13 份官方课件、46 篇一手核心 arXiv 论文、Week 2 TextGrad 官方 Colab 实战与 HW2 / HW3 官方实验仓库，按课程进度沿“上下文演化（含 TextGrad）→ Harness 演化（含 HW2）→ 模型权重演化与自博弈（含 HW3）→ 交互环境与世界模型演化”四阶段编排。",
       "resources": [
         {
           "label": "官方课程主页",
@@ -2731,7 +2731,7 @@
       "stages": [
         {
           "title": "全景导论与上下文演化",
-          "summary": "确立四层自我演化坐标系，贯通 prompt 与记忆演化（DSPy/GEPA/ACE）及 LLM 程序搜索（FunSearch/AlphaEvolve）。",
+          "summary": "确立四层自我演化坐标系，贯通 prompt 与记忆演化（含 Week 2 TextGrad 实战、DSPy/GEPA/ACE）及 LLM 程序搜索（FunSearch/AlphaEvolve）。",
           "lectures": [
             1,
             2,
@@ -2740,25 +2740,25 @@
         },
         {
           "title": "Harness 与多 Agent 协同演化",
-          "summary": "深入记忆/工具/技能、递归语言模型（RLM）、Darwin Gödel Machine、Harness 工程实战与 CORAL 多 Agent 演化。",
+          "summary": "深入记忆/工具/技能、递归语言模型（RLM）、Darwin Gödel Machine、Harness 工程与 CORAL，并紧接 HW2 终端 Harness 自动演化实战。",
           "lectures": [
             4,
-            5
+            5,
+            6
           ]
         },
         {
-          "title": "模型权重演化、自博弈与环境/世界模型演化",
-          "summary": "系统推导 RLVR/TTT/SDPO、零数据自博弈（AZR/R-Zero/Goedel-Code-Prover）、自适应合成环境与世界模型/演化评测。",
+          "title": "模型权重演化与自博弈",
+          "summary": "系统推导 RLVR/TTT/RL's Razor 与 SDPO，紧接 HW3 自蒸馏源码、热力图诊断与理论证明全解，再延伸至 verl 实践与零数据自博弈。",
           "lectures": [
-            6,
             7,
             8,
             9
           ]
         },
         {
-          "title": "动手实验与工程实战（Labs & Homeworks）",
-          "summary": "深入剖析官方 HW2（Meta-Harness 终端演化闭环与免 API AGY/Codex 改造）与 HW3（SDFT vs SFT 源码、热力图诊断与 Part 4 理论证明全解）。",
+          "title": "交互环境、世界模型与演化评测",
+          "summary": "贯通自适应可执行环境合成（AutoEnvScaling/SPADE）、世界模型（POET/Genie/Dreamer 4/AWM）及动态评测奖励演化（RaR/DR Tulu）。",
           "lectures": [
             10,
             11
@@ -3002,6 +3002,41 @@
         {
           "id": "lecture-06",
           "number": 6,
+          "title": "Lab / Homework 2: Evolve a Harness (Meta-Harness & Terminal-Bench)",
+          "summary": "官方 HW2 深度实战导读：拆解 mini-swe-agent 种子与 Harbor 容器基础设施、三大外环演化 TODO（Greedy/DGM/RRSI/Meta-Harness）、噪声统计与 Trace 归因分析，并给出免 API Key 的 AGY/Codex Agent-Native 本地化改造架构。",
+          "instructor": "Paul Liang, Ao Qu",
+          "date": "2026-10-14",
+          "resources": [
+            {
+              "label": "MIT-MI/ai4ai-homework-2 (GitHub)",
+              "kind": "repository",
+              "url": "https://github.com/MIT-MI/ai4ai-homework-2"
+            },
+            {
+              "label": "Meta-Harness",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2603.28052"
+            },
+            {
+              "label": "Darwin Gödel Machine",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2505.22954"
+            },
+            {
+              "label": "RRSI: Regularized Recursive Self-Improvement",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2609.24972"
+            },
+            {
+              "label": "ADAS: Automated Design of Agentic Systems",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2408.08435"
+            }
+          ]
+        },
+        {
+          "id": "lecture-07",
+          "number": 7,
           "title": "Model Evolution I: Reinforcement Learning, Distillation & Test-Time Training",
           "summary": "推导 PPO/GRPO/RLVR 数学基础、TTT/TTRL/TTT-Discover 测试时学习、RL 抗遗忘机理（RL's Razor）与 OPSD/SDPO 自蒸馏。",
           "instructor": "Paul Liang, Idan Shenfeld",
@@ -3070,8 +3105,53 @@
           ]
         },
         {
-          "id": "lecture-07",
-          "number": 7,
+          "id": "lecture-08",
+          "number": 8,
+          "title": "Lab / Homework 3: Self-Distillation (SDFT vs SFT & RL's Razor)",
+          "summary": "官方 HW3 深度实验与理论全解：剖析单卡零拷贝 LoRA 教师/学生热切换、6 处核心 TODO 源码与 token 级优势热力图诊断，完整推导并数值验算 Part 4 三大概率/策略梯度证明，并提供原生免 API 的 16GB 单卡与 AGY/Codex 协作分析指南。",
+          "instructor": "Paul Liang, Ao Qu, Idan Shenfeld",
+          "date": "2026-10-21",
+          "resources": [
+            {
+              "label": "MIT-MI/ai4ai-homework-3 (GitHub)",
+              "kind": "repository",
+              "url": "https://github.com/MIT-MI/ai4ai-homework-3"
+            },
+            {
+              "label": "Self-Distillation Enables Continual Learning (SDFT)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.19897"
+            },
+            {
+              "label": "RL's Razor",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2509.04259"
+            },
+            {
+              "label": "Self-Distilled Reasoner (OPSD)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.18734"
+            },
+            {
+              "label": "Reinforcement Learning via Self-Distillation (SDPO)",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2601.20802"
+            },
+            {
+              "label": "Privileged Information Distillation",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2602.04942"
+            },
+            {
+              "label": "Rethinking OPSD for Thinking Models",
+              "kind": "reading",
+              "url": "https://arxiv.org/abs/2607.05184"
+            }
+          ]
+        },
+        {
+          "id": "lecture-09",
+          "number": 9,
           "title": "Model Evolution II: RL in Practice & Self-Play Approaches",
           "summary": "结合 verl 分布式 RL 工程实践，贯通 AlphaZero 到 Absolute Zero、R-Zero、Language Self-Play 与 Goedel-Code-Prover 自博弈。",
           "instructor": "Paul Liang, Ao Qu, Alex Wilf",
@@ -3120,8 +3200,8 @@
           ]
         },
         {
-          "id": "lecture-08",
-          "number": 8,
+          "id": "lecture-10",
+          "number": 10,
           "title": "Environment Evolution I: Synthetic Data, Tasks & Environment Generation",
           "summary": "剖析环境演化范式：AutoEnvScaling 双角色终端环境协同 RL、SPADE 自适应难度自博弈及 XLand/Paper2Agent/SOTOPIA。",
           "instructor": "Simon Yu",
@@ -3160,8 +3240,8 @@
           ]
         },
         {
-          "id": "lecture-09",
-          "number": 9,
+          "id": "lecture-11",
+          "number": 11,
           "title": "Environment Evolution II: World Models & Evolving Evaluation and Rewards",
           "summary": "基于 Week 11 全部 7 篇官方核心论文，系统贯通 World Models、POET、Genie 与 Dreamer 4 交互世界模型、Agent World Model 无限合成环境，以及 Rubrics as Rewards 与 DR Tulu 演化评测奖励体系。",
           "instructor": "Paul Liang",
@@ -3202,86 +3282,6 @@
               "label": "DR Tulu: Reinforcement Learning with Evolving Rubrics for Deep Research",
               "kind": "reading",
               "url": "https://arxiv.org/abs/2511.19399"
-            }
-          ]
-        },
-        {
-          "id": "lecture-10",
-          "number": 10,
-          "title": "Lab / Homework 2: Evolve a Harness (Meta-Harness & Terminal-Bench)",
-          "summary": "官方 HW2 深度实战导读：拆解 mini-swe-agent 种子与 Harbor 容器基础设施、三大外环演化 TODO（Greedy/DGM/RRSI/Meta-Harness）、噪声统计与 Trace 归因分析，并给出免 API Key 的 AGY/Codex Agent-Native 本地化改造架构。",
-          "instructor": "Paul Liang, Ao Qu",
-          "date": "2026-10-14",
-          "resources": [
-            {
-              "label": "MIT-MI/ai4ai-homework-2 (GitHub)",
-              "kind": "repository",
-              "url": "https://github.com/MIT-MI/ai4ai-homework-2"
-            },
-            {
-              "label": "Meta-Harness",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2603.28052"
-            },
-            {
-              "label": "Darwin Gödel Machine",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2505.22954"
-            },
-            {
-              "label": "RRSI: Regularized Recursive Self-Improvement",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2609.24972"
-            },
-            {
-              "label": "ADAS: Automated Design of Agentic Systems",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2408.08435"
-            }
-          ]
-        },
-        {
-          "id": "lecture-11",
-          "number": 11,
-          "title": "Lab / Homework 3: Self-Distillation (SDFT vs SFT & RL's Razor)",
-          "summary": "官方 HW3 深度实验与理论全解：剖析单卡零拷贝 LoRA 教师/学生热切换、6 处核心 TODO 源码与 token 级优势热力图诊断，完整推导并数值验算 Part 4 三大概率/策略梯度证明，并提供原生免 API 的 16GB 单卡与 AGY/Codex 协作分析指南。",
-          "instructor": "Paul Liang, Ao Qu, Idan Shenfeld",
-          "date": "2026-10-21",
-          "resources": [
-            {
-              "label": "MIT-MI/ai4ai-homework-3 (GitHub)",
-              "kind": "repository",
-              "url": "https://github.com/MIT-MI/ai4ai-homework-3"
-            },
-            {
-              "label": "Self-Distillation Enables Continual Learning (SDFT)",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2601.19897"
-            },
-            {
-              "label": "RL's Razor",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2509.04259"
-            },
-            {
-              "label": "Self-Distilled Reasoner (OPSD)",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2601.18734"
-            },
-            {
-              "label": "Reinforcement Learning via Self-Distillation (SDPO)",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2601.20802"
-            },
-            {
-              "label": "Privileged Information Distillation",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2602.04942"
-            },
-            {
-              "label": "Rethinking OPSD for Thinking Models",
-              "kind": "reading",
-              "url": "https://arxiv.org/abs/2607.05184"
             }
           ]
         }

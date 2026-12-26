@@ -29,33 +29,33 @@
     },
     {
       "lectureId": "lecture-06",
-      "lead": "当 Harness 与上下文演化触顶，必须直抵模型权重本身的持续更新。Paul Liang 与 Idan Shenfeld 系统推导 PPO/GRPO/RLVR 策略优化数学基础、测试时训练与测试时强化学习（TTT/TTRL/TTT-Discover），以及 RL 抗遗忘之谜（RL's Razor）与 OPSD/SDPO 同策略自蒸馏。",
-      "takeaway": "在线策略强化学习与密集文字反馈自蒸馏（SDPO）兼顾了强泛化与低遗忘：结合测试时权重自适应，模型能够在面对前所未见的棘手难题时当场完成针对性能力跃迁。"
-    },
-    {
-      "lectureId": "lecture-07",
-      "lead": "本讲由 Paul Liang、Ao Qu 与 Alex Wilf 联合呈现，前半程落脚于 verl 分布式 RL 与自蒸馏训练的工程调优实践，后半程系统贯通从 AlphaZero 到 Absolute Zero、R-Zero、Language Self-Play、Self-Challenging Agents 与 Goedel-Code-Prover 的零数据自博弈演化谱系。",
-      "takeaway": "利用“生成难于验证（G-V Gap）”的非对称特性，让模型在可执行代码、形式化定理与工具沙箱中自己出题、自己攻克并互相博弈，正打通摆脱人类标注天花板的自我进化主航道。"
-    },
-    {
-      "lectureId": "lecture-08",
-      "lead": "如果连交互环境与评测任务都由 Agent 自主合成与演化，自我进化闭环将如何真正闭合？Simon Yu 系统拆解 AutoEnvScaling 将环境构造转化为终端任务并执行双角色协同 RL、SPADE 自适应难度对齐自博弈，以及 XLand、Paper2Agent 与 SOTOPIA 跨领域环境生成。",
-      "takeaway": "数据瓶颈的终极解法是“环境生成与课程演化”：通过严格的无作弊 Verifier 过滤与贴合求解器能力前沿的自适应难度调节，合成可执行环境能够驱动递归式自我改进。"
-    },
-    {
-      "lectureId": "lecture-09",
-      "lead": "承接环境合成与课程生成，本讲基于 Week 11 全部 7 篇官方核心论文，深入探索面向开放式自我演化的世界模型与动态评测奖励体系：回溯 Ha & Schmidhuber 世界模型与 POET 环境-策略协同进化，剖析 Genie 与 Dreamer 4 交互式世界模型及 Agent World Model 无限合成可执行环境，并系统解析 Rubrics as Rewards 与 DR Tulu 演化评分标准驱动的深度研究 RL。",
-      "takeaway": "要让 Agent 在脱离静态人工评测集后持续进化，必须同时构造高保真、可交互的世界模型与随能力前沿同步升级的动态 Verifier 和演化评分标准，彻底闭合环境与智能的双重共同演化环路。"
-    },
-    {
-      "lectureId": "lecture-10",
       "lead": "本实验篇深度拆解 MIT MAS.S62 官方 Homework 2（Evolve a Harness）：围绕 ~100 行 mini-swe-agent 种子代码与 Terminal-Bench 2.0 Harbor 容器沙箱，系统剖析档案库可见性隔离、三大外环演化 TODO（Greedy/DGM/RRSI/Meta-Harness）、噪声信噪比与 Trace 归因分析方法论，并完整给出摆脱付费 API Key、面向 AGY/Codex 与本地 GPU 的 Agent-Native 改造蓝图。",
       "takeaway": "Harness 自动演化是一场严格受控的系统实验：唯有把外环搜索策略、反过拟合 Critic 门控与测试集物理防火墙做成硬约束，才能辨别真正的工程泛化增益与基准噪声，并借助 AGY/Codex 状态机与本地模型低成本复现完整演化闭环。"
     },
     {
-      "lectureId": "lecture-11",
+      "lectureId": "lecture-07",
+      "lead": "当 Harness 与上下文演化触顶，必须直抵模型权重本身的持续更新。Paul Liang 与 Idan Shenfeld 系统推导 PPO/GRPO/RLVR 策略优化数学基础、测试时训练与测试时强化学习（TTT/TTRL/TTT-Discover），以及 RL 抗遗忘之谜（RL's Razor）与 OPSD/SDPO 同策略自蒸馏。",
+      "takeaway": "在线策略强化学习与密集文字反馈自蒸馏（SDPO）兼顾了强泛化与低遗忘：结合测试时权重自适应，模型能够在面对前所未见的棘手难题时当场完成针对性能力跃迁。"
+    },
+    {
+      "lectureId": "lecture-08",
       "lead": "本实验篇系统解析 MIT MAS.S62 官方 Homework 3（Self-Distillation）：围绕 ToolAlpaca 技能习得与 IFEval/HumanEval 抗遗忘评测，深入剖析单卡零拷贝 LoRA 教师/学生热切换、6 处核心 TODO 源码与 token 级优势热力图诊断，完整推导并数值验算 Part 4 三大概率与策略梯度证明，并提供原生免 API 的消费级 16GB 单卡与 AGY/Codex 协作分析方案。",
       "takeaway": "On-policy 自蒸馏（SDFT）的本质是以 token 级对数概率比作为密集奖励的强化学习：反向 KL 的模式寻优特性能最小化参数漂移并抑制对不可达特权信息的凭空编造，而良好的特权上下文必须落于学生可由问题推导的可达边界内。"
+    },
+    {
+      "lectureId": "lecture-09",
+      "lead": "本讲由 Paul Liang、Ao Qu 与 Alex Wilf 联合呈现，前半程落脚于 verl 分布式 RL 与自蒸馏训练的工程调优实践，后半程系统贯通从 AlphaZero 到 Absolute Zero、R-Zero、Language Self-Play、Self-Challenging Agents 与 Goedel-Code-Prover 的零数据自博弈演化谱系。",
+      "takeaway": "利用“生成难于验证（G-V Gap）”的非对称特性，让模型在可执行代码、形式化定理与工具沙箱中自己出题、自己攻克并互相博弈，正打通摆脱人类标注天花板的自我进化主航道。"
+    },
+    {
+      "lectureId": "lecture-10",
+      "lead": "如果连交互环境与评测任务都由 Agent 自主合成与演化，自我进化闭环将如何真正闭合？Simon Yu 系统拆解 AutoEnvScaling 将环境构造转化为终端任务并执行双角色协同 RL、SPADE 自适应难度对齐自博弈，以及 XLand、Paper2Agent 与 SOTOPIA 跨领域环境生成。",
+      "takeaway": "数据瓶颈的终极解法是“环境生成与课程演化”：通过严格的无作弊 Verifier 过滤与贴合求解器能力前沿的自适应难度调节，合成可执行环境能够驱动递归式自我改进。"
+    },
+    {
+      "lectureId": "lecture-11",
+      "lead": "承接环境合成与课程生成，本讲基于 Week 11 全部 7 篇官方核心论文，深入探索面向开放式自我演化的世界模型与动态评测奖励体系：回溯 Ha & Schmidhuber 世界模型与 POET 环境-策略协同进化，剖析 Genie 与 Dreamer 4 交互式世界模型及 Agent World Model 无限合成可执行环境，并系统解析 Rubrics as Rewards 与 DR Tulu 演化评分标准驱动的深度研究 RL。",
+      "takeaway": "要让 Agent 在脱离静态人工评测集后持续进化，必须同时构造高保真、可交互的世界模型与随能力前沿同步升级的动态 Verifier 和演化评分标准，彻底闭合环境与智能的双重共同演化环路。"
     }
   ]
 }
